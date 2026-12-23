@@ -1,0 +1,46 @@
+[
+  {
+    "mode": "load",
+    "seconds": 1.121037527
+  },
+  {
+    "mode": "packing",
+    "seconds": 0.503925047
+  },
+  {
+    "mode": "single_thread",
+    "seconds": 2.464291666
+  },
+  {
+    "mode": "spsc_64",
+    "seconds": 2.868780352
+  },
+  {
+    "mode": "spsc_256",
+    "seconds": 3.000595357
+  },
+  {
+    "mode": "spsc_64",
+    "seconds": 2.849609455
+  },
+  {
+    "mode": "spsc_256",
+    "seconds": 3.012528321
+  },
+  {
+    "mode": "single_thread",
+    "seconds": 2.463888128
+  },
+  {
+    "mode": "spsc_256",
+    "seconds": 3.064516288
+  },
+  {
+    "mode": "single_thread",
+    "seconds": 2.467208489
+  },
+  {
+    "mode": "spsc_64",
+    "seconds": 2.987533922
+  }
+]

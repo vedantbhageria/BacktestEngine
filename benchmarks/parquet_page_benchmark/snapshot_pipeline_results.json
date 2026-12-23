@@ -1,0 +1,72 @@
+{
+  "candles": 13104000,
+  "fifo_slot_bytes": 50400,
+  "indicators": 14,
+  "load_seconds": 0.886436727,
+  "measurements": [
+    {
+      "mode": "single_thread",
+      "seconds": 2.419890821
+    },
+    {
+      "mode": "spsc_64",
+      "seconds": 2.820349557
+    },
+    {
+      "mode": "snapshot_64",
+      "seconds": 2.73335733
+    },
+    {
+      "mode": "spsc_256",
+      "seconds": 3.039150202
+    },
+    {
+      "mode": "snapshot_256",
+      "seconds": 2.993181463
+    },
+    {
+      "mode": "spsc_64",
+      "seconds": 2.931602794
+    },
+    {
+      "mode": "snapshot_64",
+      "seconds": 2.923561462
+    },
+    {
+      "mode": "spsc_256",
+      "seconds": 3.14997148
+    },
+    {
+      "mode": "snapshot_256",
+      "seconds": 3.088812317
+    },
+    {
+      "mode": "single_thread",
+      "seconds": 2.489246395
+    },
+    {
+      "mode": "snapshot_64",
+      "seconds": 2.990321155
+    },
+    {
+      "mode": "spsc_256",
+      "seconds": 3.197068696
+    },
+    {
+      "mode": "snapshot_256",
+      "seconds": 2.9993836529999998
+    },
+    {
+      "mode": "single_thread",
+      "seconds": 2.415667953
+    },
+    {
+      "mode": "spsc_64",
+      "seconds": 2.933337247
+    }
+  ],
+  "packing_seconds": 0.436986352,
+  "retained_snapshot_bytes": 48000,
+  "snapshot_slot_bytes": 52800,
+  "timestamps": 131040
+}

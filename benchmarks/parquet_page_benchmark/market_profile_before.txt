@@ -1,0 +1,27 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 27K of event 'cycles:u'
+# Event count (approx.): 145341908068
+#
+# Overhead  Command          Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                        
+# ........  ...............  ....................  ..............................................................................................................................................................................................................................................................................................................................................................................................
+#
+    54.19%  ring_indicators  ring_indicators       [.] _RNvMsd_NtCs4lik2bZx5dn_15backtest_engine14indicator_planINtB5_14IndicatorStateINtNtCs5SeityxpVkl_5alloc3vec3VecNtB5_14IndicatorValueEE15update_snapshot
+    13.03%  ring_indicators  ring_indicators       [.] _RNvMs0_NtCs4lik2bZx5dn_15backtest_engine7rollingNtB5_14RollingExtrema6update
+     5.45%  ring_indicators  ring_indicators       [.] _RINvNtNtCs6dJFaLZZr4u_3std6thread6scoped5scopeNCNvCs8WZl4hCGfOd_15ring_indicators12run_pipelines0_0INtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEEBM_
+     4.80%  ring_indicators  ring_indicators       [.] _RINvMs0_NtCs4lik2bZx5dn_15backtest_engine12event_engineNtB6_17IndicatorProducer4fillINtNtNtNtCsiNekjdl96nZ_4core4iter8adapters3map3MapINtNtB1p_9enumerate9EnumerateINtNtNtB1t_5slice4iter4IterNtCs8WZl4hCGfOd_15ring_indicators9PackedBarEENCNCNCNvB34_12run_pipelines0_000EEB34_
+     4.14%  ring_indicators  ring_indicators       [.] _RNvXs6_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_15VerifySnapshotsNtNtCs4lik2bZx5dn_15backtest_engine12event_engine8Strategy11on_snapshot
+     3.39%  ring_indicators  ring_indicators       [.] _RNvMsf_NtCs4lik2bZx5dn_15backtest_engine14indicator_planINtB5_14IndicatorStateINtNtCs5SeityxpVkl_5alloc3vec3VecNtB5_14IndicatorValueEE12update_innerCs8WZl4hCGfOd_15ring_indicators
+     2.95%  ring_indicators  ring_indicators       [.] _RNvMs3_NtCs4lik2bZx5dn_15backtest_engine12event_engineINtB5_18CentralEventEngineNtCs8WZl4hCGfOd_15ring_indicators16PipelineStrategyE7processB1i_
+     1.96%  ring_indicators  ring_indicators       [.] _RNvXs4_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16PipelineStrategyNtNtCs4lik2bZx5dn_15backtest_engine12event_engine8Strategy11on_snapshot
+     1.57%  ring_indicators  ring_indicators       [.] _RNvMs3_NtCs4lik2bZx5dn_15backtest_engine6marketNtB5_10BarColumns6update
+     1.41%  ring_indicators  ring_indicators       [.] _RINvMs5_NtCs4lik2bZx5dn_15backtest_engine7rollingNtB6_19SharedRollingWindow12update_innerKb1_ECs8WZl4hCGfOd_15ring_indicators
+     1.28%  ring_indicators  ring_indicators       [.] _RNvMs0_NtCs4lik2bZx5dn_15backtest_engine7rollingNtB5_14RollingExtrema6update
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

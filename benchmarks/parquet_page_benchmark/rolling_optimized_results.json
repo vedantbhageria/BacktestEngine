@@ -1,0 +1,51 @@
+{
+  "instruments": 100,
+  "timestamps": 131040,
+  "candles": 13104000,
+  "load_seconds": 0.970827811,
+  "history_capacity": 101,
+  "history_value_bytes": 969600,
+  "maximum_relative_error": 0.0,
+  "measurements": [
+    {
+      "mode": "packing",
+      "seconds": 0.42185253
+    },
+    {
+      "mode": "packed_batches",
+      "seconds": 2.239299174
+    },
+    {
+      "mode": "fused_scalar",
+      "seconds": 1.690312507
+    },
+    {
+      "mode": "fused_avx2",
+      "seconds": 1.523771964
+    },
+    {
+      "mode": "fused_scalar",
+      "seconds": 1.6246637210000001
+    },
+    {
+      "mode": "fused_avx2",
+      "seconds": 1.636252703
+    },
+    {
+      "mode": "packed_batches",
+      "seconds": 2.372397007
+    },
+    {
+      "mode": "fused_avx2",
+      "seconds": 1.583081264
+    },
+    {
+      "mode": "packed_batches",
+      "seconds": 2.291822463
+    },
+    {
+      "mode": "fused_scalar",
+      "seconds": 1.696226155
+    }
+  ]
+}

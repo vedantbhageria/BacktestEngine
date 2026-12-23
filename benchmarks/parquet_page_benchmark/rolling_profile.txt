@@ -1,0 +1,393 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 7K of event 'cycles:u'
+# Event count (approx.): 51580118905
+#
+# Overhead  Symbol                                                                                                                                                                                                                                                                                                                                                                                          Source:Line                                                                                                                                                                                                                                                                                                                                                                                      IPC   [IPC Coverage]
+# ........  ..............................................................................................................................................................................................................................................................................................................................................................................................  ...............................................................................................................................................................................................................................................................................................................................................................................................  ....................
+#
+    19.19%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_                                                                                                                                                                                                                                                                                                                                 _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_+383                                                                                                                                                                                                                                                                                                                                  -      -            
+            |
+            ---_RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     7.71%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_                                                                                                                                                                                                                                                                                                                                 _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_+405                                                                                                                                                                                                                                                                                                                                  -      -            
+            |
+            ---_RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     4.26%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_                                                                                                                                                                                                                                                                                                                                 _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_+415                                                                                                                                                                                                                                                                                                                                  -      -            
+            |
+            ---_RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     4.00%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_                                                                                                                                                                                                                                                                                                                                 _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_+421                                                                                                                                                                                                                                                                                                                                  -      -            
+            |
+            ---_RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     2.79%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_                                                                                                                                                                                                                                                                                                                                 _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_+399                                                                                                                                                                                                                                                                                                                                  -      -            
+            |
+            ---_RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     2.35%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_                                                                                                                                                                                                                                                                                                                                 _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_+641                                                                                                                                                                                                                                                                                                                                  -      -            
+            |
+            ---_RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     2.19%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_                                                                                                                                                                                                                                                                                                                                 _RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_+544                                                                                                                                                                                                                                                                                                                                  -      -            
+            |
+            ---_RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     2.11%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+1413                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.76%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+632                                                                                                                                                                                                                                                                                                                        -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.63%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+2014                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.53%  [.] _RNvMs_NtCs4lik2bZx5dn_15backtest_engine7historyNtB4_10BarHistory4push                                                                                                                                                                                                                                                                                                                      _RNvMs_NtCs4lik2bZx5dn_15backtest_engine7historyNtB4_10BarHistory4push+423                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.44%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+2806                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.43%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+73                                                                                                                                                                                                                                                                                                                         -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.34%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+1005                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.26%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+1580                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.22%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+2010                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.16%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+1032                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.15%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+760                                                                                                                                                                                                                                                                                                                        -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     1.03%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+2638                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.99%  [.] _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update                                                                                                                                                                                                                                                                                                                             _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update+660                                                                                                                                                                                                                                                                                                                              -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.97%  [.] _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update                                                                                                                                                                                                                                                                                                                             _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update+366                                                                                                                                                                                                                                                                                                                              -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.94%  [.] _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update                                                                                                                                                                                                                                                                                                                             _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update+610                                                                                                                                                                                                                                                                                                                              -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.89%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+877                                                                                                                                                                                                                                                                                                                        -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.87%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+1019                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.79%  [.] _RNvMs_NtCs4lik2bZx5dn_15backtest_engine7historyNtB4_10BarHistory4push                                                                                                                                                                                                                                                                                                                      _RNvMs_NtCs4lik2bZx5dn_15backtest_engine7historyNtB4_10BarHistory4push+708                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.79%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+2208                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.76%  [.] _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update                                                                                                                                                                                                                                                                                                                             _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update+872                                                                                                                                                                                                                                                                                                                              -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.74%  [.] _RNvMs_NtCs4lik2bZx5dn_15backtest_engine7historyNtB4_10BarHistory4push                                                                                                                                                                                                                                                                                                                      _RNvMs_NtCs4lik2bZx5dn_15backtest_engine7historyNtB4_10BarHistory4push+569                                                                                                                                                                                                                                                                                                                       -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.72%  [.] _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update                                                                                                                                                                                                                                                                                                                             _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update+179                                                                                                                                                                                                                                                                                                                              -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.72%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+901                                                                                                                                                                                                                                                                                                                        -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.71%  [.] _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update                                                                                                                                                                                                                                                                                                                       _RNvMs1_Cs8WZl4hCGfOd_15ring_indicatorsNtB5_16RollingLookbacks6update+883                                                                                                                                                                                                                                                                                                                        -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+     0.69%  [.] _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update                                                                                                                                                                                                                                                                                                                             _RNvMs_Cs8WZl4hCGfOd_15ring_indicatorsNtB4_11Incremental6update+598                                                                                                                                                                                                                                                                                                                              -      -            
+            |
+            ---_RINvCs8WZl4hCGfOd_15ring_indicators6replayKb1_Kb0_KBF_EB2_
+               _RNvCs8WZl4hCGfOd_15ring_indicators4main
+               _RINvNtNtCs6dJFaLZZr4u_3std3sys9backtrace28___rust_begin_short_backtraceFEINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEB19_ECs8WZl4hCGfOd_15ring_indicators
+               _RNCINvNtCs6dJFaLZZr4u_3std2rt10lang_startINtNtCsiNekjdl96nZ_4core6result6ResultuNtCs3vIn7kdK2m1_6anyhow5ErrorEE0Cs8WZl4hCGfOd_15ring_indicators.llvm.12820476085630701336
+               _RNvNtCs6dJFaLZZr4u_3std2rt19lang_start_internal
+               main
+               0x733b9c42a1ca
+               __libc_start_main
+               _start
+
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

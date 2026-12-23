@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backtest Engine — Charting</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/arrow.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="logo">∿</span> Backtest Engine <span class="divider"></span><span class="section">Charting</span></div><div id="status" class="status">Connecting…</div></header>
+  <main>
+    <form id="controls" class="toolbar">
+      <label>Instrument<select id="symbol" required><option>BTCUSDT</option></select></label>
+      <label id="chart-control" hidden>Chart instrument<select id="chart-symbol"></select></label>
+      <label>Fast EMA<input id="fast" type="number" min="1" max="9999" value="20" required></label>
+      <label>Slow EMA<input id="slow" type="number" min="2" max="10000" value="50" required></label>
+      <label>Order quantity<input id="quantity" type="number" min="0.001" max="1000" step="0.001" value="0.05" required></label>
+      <button type="submit" class="primary" id="run">Run strategy</button>
+      <button type="button" class="secondary" id="clear-schedule">Clear replay index</button>
+      <div class="computation"><span>Computation time</span><strong id="compute-time">—</strong></div>
+      <span class="environment">Synthetic Binance · 1 minute · UTC</span>
+    </form>
+    <div class="layout">
+      <section class="panel chart-panel">
+        <div class="panel-header"><div><h1 id="title">BTCUSDT</h1><span class="muted">EMA crossover · Long only</span></div><div id="ranges" class="segmented"><button data-days="1">1D</button><button data-days="7" class="active">7D</button><button data-days="30">30D</button><button data-days="91">All</button></div></div>
+        <div class="chart-tools"><div class="legend"><span class="fast">━ EMA <b id="fast-label">20</b></span><span class="slow">━ EMA <b id="slow-label">50</b></span><span class="buy">△ Buy signal</span><span class="sell">▽ Sell signal</span><span>● Fill</span></div><div class="segmented"><button id="minus" title="Zoom out">−</button><button id="plus" title="Zoom in">+</button><button id="latest">Latest</button></div></div>
+        <div id="readout" class="readout">Waiting for replay</div>
+        <div class="chart-area"><canvas id="chart" aria-label="Candlestick chart with moving averages and trade markers"></canvas><div id="loading" class="loading">Loading market data…</div></div>
+        <div class="chart-footer"><span id="window">Drag to pan · Scroll to zoom</span><span>Volume · UTC</span></div>
+        <div class="equity-header"><strong>Portfolio equity curve</strong><span id="equity-range" class="muted"></span></div><canvas id="equity" aria-label="Portfolio equity curve"></canvas>
+      </section>
+      <aside>
+        <section class="panel metrics"><div class="panel-header"><h2>Strategy results</h2><span id="scope-label" class="tag">Full dataset</span></div>
+          <div class="metric-main"><span>Final equity (USDT)</span><strong id="equity-value">—</strong><span id="return">—</span></div>
+          <dl><dt>Candles processed</dt><dd id="total-bars">—</dd><dt>Initial equity</dt><dd id="initial">—</dd><dt>Cash</dt><dd id="cash">—</dd><dt>Open instruments</dt><dd id="open-positions">—</dd><dt>Chart position</dt><dd id="position">—</dd><dt>Signals</dt><dd id="signals">—</dd><dt>Orders / fills</dt><dd id="orders">—</dd><dt>Rejected orders</dt><dd id="rejected">—</dd><dt>Fees (USDT)</dt><dd id="fees">—</dd></dl>
+          <div class="conditions"><h3>Sandbox settings</h3><div>Execution <b>Next bar open</b></div><div>Slippage <b id="slippage">—</b></div><div>Commission <b>0.10%</b></div><div>Liquidity <b>10% participation</b></div></div>
+        </section>
+        <section class="panel trades"><div class="panel-header"><h2 id="fills-title">Recent fills</h2><span id="fill-count" class="muted"></span></div><table><thead><tr><th>Time (UTC)</th><th>Side</th><th>Price</th><th>Qty</th></tr></thead><tbody id="fills"></tbody></table></section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

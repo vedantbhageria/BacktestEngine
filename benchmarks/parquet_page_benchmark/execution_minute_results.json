@@ -1,0 +1,183 @@
+{
+  "dataset": "crypto_1m",
+  "events": 13104000,
+  "fixed_liquidity_lots": 20,
+  "indicators": 14,
+  "latency_ns": 5000000,
+  "max_batch_events": 100,
+  "measurements": [
+    {
+      "mode": "baseline",
+      "outcome": {
+        "cancelled_orders": 0,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 0,
+        "filled_lots": 0,
+        "filled_orders": 0,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 0,
+        "partial_reports": 0,
+        "report_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 3.350798712
+    },
+    {
+      "mode": "volume_participation",
+      "outcome": {
+        "cancelled_orders": 1409,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 48408,
+        "filled_lots": 2414134,
+        "filled_orders": 48282,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 49691,
+        "partial_reports": 126,
+        "report_checksum": 3275269742639436374,
+        "timestamps": 131040
+      },
+      "seconds": 3.737438924
+    },
+    {
+      "mode": "fixed_liquidity",
+      "outcome": {
+        "cancelled_orders": 1970,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 142254,
+        "filled_lots": 2373480,
+        "filled_orders": 47160,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 49130,
+        "partial_reports": 95094,
+        "report_checksum": 13275942828308286302,
+        "timestamps": 131040
+      },
+      "seconds": 3.734478315
+    },
+    {
+      "mode": "volume_participation",
+      "outcome": {
+        "cancelled_orders": 1409,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 48408,
+        "filled_lots": 2414134,
+        "filled_orders": 48282,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 49691,
+        "partial_reports": 126,
+        "report_checksum": 3275269742639436374,
+        "timestamps": 131040
+      },
+      "seconds": 3.736578696
+    },
+    {
+      "mode": "fixed_liquidity",
+      "outcome": {
+        "cancelled_orders": 1970,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 142254,
+        "filled_lots": 2373480,
+        "filled_orders": 47160,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 49130,
+        "partial_reports": 95094,
+        "report_checksum": 13275942828308286302,
+        "timestamps": 131040
+      },
+      "seconds": 4.404901908
+    },
+    {
+      "mode": "baseline",
+      "outcome": {
+        "cancelled_orders": 0,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 0,
+        "filled_lots": 0,
+        "filled_orders": 0,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 0,
+        "partial_reports": 0,
+        "report_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 3.153835051
+    },
+    {
+      "mode": "fixed_liquidity",
+      "outcome": {
+        "cancelled_orders": 1970,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 142254,
+        "filled_lots": 2373480,
+        "filled_orders": 47160,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 49130,
+        "partial_reports": 95094,
+        "report_checksum": 13275942828308286302,
+        "timestamps": 131040
+      },
+      "seconds": 3.107937479
+    },
+    {
+      "mode": "baseline",
+      "outcome": {
+        "cancelled_orders": 0,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 0,
+        "filled_lots": 0,
+        "filled_orders": 0,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 0,
+        "partial_reports": 0,
+        "report_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 3.038633965
+    },
+    {
+      "mode": "volume_participation",
+      "outcome": {
+        "cancelled_orders": 1409,
+        "crossovers": 130571,
+        "events": 13104000,
+        "fill_reports": 48408,
+        "filled_lots": 2414134,
+        "filled_orders": 48282,
+        "indicator_checksum": 1779277500852469894,
+        "open_orders": 0,
+        "orders": 49691,
+        "partial_reports": 126,
+        "report_checksum": 3275269742639436374,
+        "timestamps": 131040
+      },
+      "seconds": 3.14850539
+    }
+  ],
+  "missing_trade_volume_lots": 200,
+  "order_interval_per_instrument": 256,
+  "order_quantity_lots": 50,
+  "participation_percent": 10.0,
+  "price_tick": 1e-8,
+  "quantity_lot": 0.001,
+  "queue_slots": 64,
+  "rounds": 3,
+  "slippage_percent": 5.0,
+  "spread_percent": 0.1,
+  "timestamps": 131040
+}
