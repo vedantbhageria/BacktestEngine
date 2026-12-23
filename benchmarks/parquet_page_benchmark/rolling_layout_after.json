@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "packing",
+    "seconds": 0.400355521
+  },
+  {
+    "mode": "symbol_major",
+    "seconds": 3.251300067
+  },
+  {
+    "mode": "packed_batches",
+    "seconds": 1.8148163990000001
+  },
+  {
+    "mode": "symbol_major",
+    "seconds": 3.148481539
+  },
+  {
+    "mode": "packed_batches",
+    "seconds": 1.8412939590000001
+  },
+  {
+    "mode": "symbol_major",
+    "seconds": 3.143498296
+  },
+  {
+    "mode": "packed_batches",
+    "seconds": 1.782544331
+  }
+]

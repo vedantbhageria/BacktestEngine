@@ -1,0 +1,112 @@
+{
+  "rounds": 5,
+  "control": {
+    "bytes": 1042.0,
+    "first_byte_ms": 0.39,
+    "body_ms": 0.007,
+    "total_ms": 0.398,
+    "ipc_ms": 0.118
+  },
+  "compute_ms": 4547.597457,
+  "run_request": {
+    "bytes": 1478,
+    "first_byte_ms": 4548.272356041707,
+    "body_ms": 0.019280938431620598,
+    "total_ms": 4548.291636980139
+  },
+  "total_bars": 13104000,
+  "summary": {
+    "initial_equity": 100000.0,
+    "final_equity": 81766.57045768197,
+    "cash": 81750.92522503097,
+    "open_positions": 32,
+    "realized_pnl": -6375.57784169833,
+    "fees": 11857.8623508692,
+    "signals": 260885,
+    "orders": 260586,
+    "rejected_orders": 0,
+    "fills": 260586
+  },
+  "charts": [
+    {
+      "name": "viewport",
+      "symbol": "BTCUSDT",
+      "bytes": 19602,
+      "first_byte_ms": 0.486,
+      "body_ms": 0.028,
+      "total_ms": 0.508,
+      "ipc_ms": 0.167,
+      "mmap_ms": 0.039
+    },
+    {
+      "name": "1 day",
+      "symbol": "BTCUSDT",
+      "bytes": 112866,
+      "first_byte_ms": 0.656,
+      "body_ms": 0.051,
+      "total_ms": 0.718,
+      "ipc_ms": 0.264,
+      "mmap_ms": 0.036
+    },
+    {
+      "name": "7 days",
+      "symbol": "BTCUSDT",
+      "bytes": 779034,
+      "first_byte_ms": 1.596,
+      "body_ms": 0.488,
+      "total_ms": 2.794,
+      "ipc_ms": 0.917,
+      "mmap_ms": 0.056
+    },
+    {
+      "name": "all",
+      "symbol": "BTCUSDT",
+      "bytes": 10008058,
+      "first_byte_ms": 12.788,
+      "body_ms": 13.076,
+      "total_ms": 35.586,
+      "ipc_ms": 12.05,
+      "mmap_ms": 0.082
+    },
+    {
+      "name": "switch instrument",
+      "symbol": "ETHUSDT",
+      "bytes": 771850,
+      "first_byte_ms": 1.845,
+      "body_ms": 0.245,
+      "total_ms": 2.094,
+      "ipc_ms": 0.894,
+      "mmap_ms": 0.066
+    }
+  ],
+  "previous_direct_json_vm": [
+    {
+      "first_byte_ms": 76.989,
+      "name": "1 day",
+      "bytes": 207356,
+      "total_ms": 77.182
+    },
+    {
+      "first_byte_ms": 81.98,
+      "name": "7 days",
+      "bytes": 1452105,
+      "total_ms": 82.711
+    },
+    {
+      "first_byte_ms": 132.163,
+      "name": "all",
+      "bytes": 19041544,
+      "total_ms": 140.634
+    }
+  ],
+  "laptop_chrome_ssh_tunnel": {
+    "one_day_chart_ms": 73.9,
+    "switch_instrument_7d_ms": 372.3,
+    "total_bars": 13104000,
+    "backtest_and_initial_chart_ms": 5483.1,
+    "full_chart_ms": 3587.1,
+    "chart_calls": 4,
+    "all_instruments_compute_ms": 4193.37,
+    "backtest_calls": 1
+  }
+}

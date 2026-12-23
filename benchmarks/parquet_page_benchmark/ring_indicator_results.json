@@ -1,0 +1,46 @@
+{
+  "instruments": 100,
+  "timestamps": 131040,
+  "candles": 13104000,
+  "load_seconds": 1.195859892,
+  "history_capacity": 101,
+  "history_value_bytes": 969600,
+  "measurements": [
+    {
+      "mode": "ring_only",
+      "seconds": 1.467047711
+    },
+    {
+      "mode": "incremental",
+      "seconds": 1.75048739
+    },
+    {
+      "mode": "all_functions",
+      "seconds": 10.300121134
+    },
+    {
+      "mode": "incremental",
+      "seconds": 1.760724991
+    },
+    {
+      "mode": "all_functions",
+      "seconds": 10.445007316
+    },
+    {
+      "mode": "ring_only",
+      "seconds": 1.341683124
+    },
+    {
+      "mode": "all_functions",
+      "seconds": 10.297919024
+    },
+    {
+      "mode": "ring_only",
+      "seconds": 1.367790426
+    },
+    {
+      "mode": "incremental",
+      "seconds": 1.7820480509999999
+    }
+  ]
+}

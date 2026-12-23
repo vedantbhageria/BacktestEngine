@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "load",
+    "seconds": 0.839877998
+  },
+  {
+    "mode": "packing",
+    "seconds": 0.397099666
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 1.494264425
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.023548742
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.019820125
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 1.495899467
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 1.489630585
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.014296687
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.033083441
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 1.50717122
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 1.556412135
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.067688657
+  }
+]

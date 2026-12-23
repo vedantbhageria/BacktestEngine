@@ -1,0 +1,157 @@
+{
+  "events": 20000000,
+  "buckets": 18777504,
+  "synthetic_price_bytes": 160000000,
+  "measurements": [
+    {
+      "method": "local_scalar",
+      "emas": 2,
+      "seconds": 0.206660995,
+      "state_bytes": 6432
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 2,
+      "seconds": 0.209664493,
+      "state_bytes": 4832
+    },
+    {
+      "method": "local_scalar",
+      "emas": 8,
+      "seconds": 0.307762639,
+      "state_bytes": 9664
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 8,
+      "seconds": 0.318027625,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_avx2",
+      "emas": 8,
+      "seconds": 0.305195745,
+      "state_bytes": 9664
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 2,
+      "seconds": 0.215079568,
+      "state_bytes": 4832
+    },
+    {
+      "method": "local_scalar",
+      "emas": 8,
+      "seconds": 0.298279816,
+      "state_bytes": 9664
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 8,
+      "seconds": 0.297253003,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_avx2",
+      "emas": 8,
+      "seconds": 0.299874507,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_scalar",
+      "emas": 2,
+      "seconds": 0.209846571,
+      "state_bytes": 6432
+    },
+    {
+      "method": "local_scalar",
+      "emas": 8,
+      "seconds": 0.301255303,
+      "state_bytes": 9664
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 8,
+      "seconds": 0.297541026,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_avx2",
+      "emas": 8,
+      "seconds": 0.305635107,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_scalar",
+      "emas": 2,
+      "seconds": 0.20905363,
+      "state_bytes": 6432
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 2,
+      "seconds": 0.208669205,
+      "state_bytes": 4832
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 8,
+      "seconds": 0.295090344,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_avx2",
+      "emas": 8,
+      "seconds": 0.297760127,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_scalar",
+      "emas": 2,
+      "seconds": 0.207867354,
+      "state_bytes": 6432
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 2,
+      "seconds": 0.211749142,
+      "state_bytes": 4832
+    },
+    {
+      "method": "local_scalar",
+      "emas": 8,
+      "seconds": 0.300103165,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_avx2",
+      "emas": 8,
+      "seconds": 0.307483966,
+      "state_bytes": 9664
+    },
+    {
+      "method": "local_scalar",
+      "emas": 2,
+      "seconds": 0.209982049,
+      "state_bytes": 6432
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 2,
+      "seconds": 0.217172949,
+      "state_bytes": 4832
+    },
+    {
+      "method": "local_scalar",
+      "emas": 8,
+      "seconds": 0.310576414,
+      "state_bytes": 9664
+    },
+    {
+      "method": "parameter_major_scalar",
+      "emas": 8,
+      "seconds": 0.302563873,
+      "state_bytes": 9664
+    }
+  ]
+}

@@ -1,0 +1,404 @@
+{
+  "aosoa_block_width": 8,
+  "cross_section_workload": "local workload plus count prices above threshold across all instruments at every timestamp",
+  "dataset": "crypto_1m",
+  "events": 13104000,
+  "instruments": 100,
+  "local_workload": "apply all updates for each timestamp, then read updated instruments",
+  "measurements": [
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.063469628,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.060860783,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.078586963,
+      "state_bytes": 12480,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.063022703,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.080094948,
+      "state_bytes": 12480,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.066157344,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.081777733,
+      "state_bytes": 12480,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.063029453,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.062155146,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.062420638,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.060099145,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.076751285,
+      "state_bytes": 12480,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.061933653,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.078017527,
+      "state_bytes": 12480,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 0,
+        "timestamps": 131040
+      },
+      "seconds": 0.064931791,
+      "state_bytes": 12032,
+      "workload": "local"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.067241544,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.075270552,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.082005246,
+      "state_bytes": 12480,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.078456211,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.088873632,
+      "state_bytes": 12480,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.066796341,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.081905774,
+      "state_bytes": 12480,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.06781934,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.075622966,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.071934189,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.076904937,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.082119287,
+      "state_bytes": 12480,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "soa",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.074980068,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aosoa8",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.082280497,
+      "state_bytes": 12480,
+      "workload": "cross_section"
+    },
+    {
+      "final_state_checksum": 796983489735007299,
+      "layout": "aos",
+      "replay": {
+        "events": 13104000,
+        "local_checksum": 11462242988602071484,
+        "scan_checksum": 1211324,
+        "timestamps": 131040
+      },
+      "seconds": 0.06672444,
+      "state_bytes": 12032,
+      "workload": "cross_section"
+    }
+  ],
+  "memory_scope": "allocated fixed market state including alignment and padding, excluding input data and indicator snapshots",
+  "rounds": 5,
+  "state_schema": "OHLCV and bar timestamp; last trade price, quantity, timestamp; bid/ask prices and quantities, quote timestamp; snapshot handle",
+  "timestamps": 131040
+}

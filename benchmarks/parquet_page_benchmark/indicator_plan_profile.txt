@@ -1,0 +1,19 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 10K of event 'cycles:u'
+# Event count (approx.): 37039993815
+#
+# Overhead  Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              IPC   [IPC Coverage]
+# ........  ..................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................  ....................
+#
+    91.32%  [.] _RINvCs8WZl4hCGfOd_15ring_indicators26replay_selected_indicatorsKb1_EB2_                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        -      -            
+     3.36%  [.] _RNvMs1_NtCs4lik2bZx5dn_15backtest_engine7historyNtB5_10BarHistory4push                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         -      -            
+     1.21%  [.] _RNvMs_NtCs4lik2bZx5dn_15backtest_engine14indicator_planNtB4_14IndicatorValue6scalar                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            -      -            
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

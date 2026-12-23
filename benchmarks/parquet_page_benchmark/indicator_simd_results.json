@@ -1,0 +1,96 @@
+{
+  "instruments": 100,
+  "timestamps": 131040,
+  "bars": 13104000,
+  "indicators": [
+    "EMA20",
+    "EMA50",
+    "Wilder RSI14"
+  ],
+  "close_load_seconds": 0.119853849,
+  "transpose_seconds": 0.076927696,
+  "close_layout_bytes": 104832000,
+  "maximum_absolute_error": 0.0,
+  "measurements": [
+    {
+      "mode": "scalar_gather",
+      "seconds": 0.173253783
+    },
+    {
+      "mode": "avx2_gather",
+      "seconds": 0.173409756
+    },
+    {
+      "mode": "scalar_contiguous",
+      "seconds": 0.037592517
+    },
+    {
+      "mode": "avx2_contiguous",
+      "seconds": 0.034702964
+    },
+    {
+      "mode": "avx2_gather",
+      "seconds": 0.172134103
+    },
+    {
+      "mode": "scalar_contiguous",
+      "seconds": 0.039026363
+    },
+    {
+      "mode": "avx2_contiguous",
+      "seconds": 0.035387986
+    },
+    {
+      "mode": "scalar_gather",
+      "seconds": 0.16879747
+    },
+    {
+      "mode": "scalar_contiguous",
+      "seconds": 0.036992455
+    },
+    {
+      "mode": "avx2_contiguous",
+      "seconds": 0.036004947
+    },
+    {
+      "mode": "scalar_gather",
+      "seconds": 0.174253978
+    },
+    {
+      "mode": "avx2_gather",
+      "seconds": 0.174268239
+    },
+    {
+      "mode": "avx2_contiguous",
+      "seconds": 0.036942844
+    },
+    {
+      "mode": "scalar_gather",
+      "seconds": 0.180255178
+    },
+    {
+      "mode": "avx2_gather",
+      "seconds": 0.181093752
+    },
+    {
+      "mode": "scalar_contiguous",
+      "seconds": 0.042867232
+    },
+    {
+      "mode": "scalar_gather",
+      "seconds": 0.182298823
+    },
+    {
+      "mode": "avx2_gather",
+      "seconds": 0.180955357
+    },
+    {
+      "mode": "scalar_contiguous",
+      "seconds": 0.043240608
+    },
+    {
+      "mode": "avx2_contiguous",
+      "seconds": 0.040150382
+    }
+  ]
+}

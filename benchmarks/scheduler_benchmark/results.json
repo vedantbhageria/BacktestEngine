@@ -1,0 +1,227 @@
+[
+  {
+    "method": "direct",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.00001621,
+    "index_bytes": 0,
+    "runtime_scheduler_bytes": 1600,
+    "build_working_bytes": 1600,
+    "rss_before_build": 162447360,
+    "rss_after_build": 162516992,
+    "peak_rss_after_build": 162516992,
+    "replay_seconds": 1.586426677,
+    "replay_samples": [
+      1.572169751,
+      1.586426677,
+      1.629025618
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "heap",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.0000193,
+    "index_bytes": 0,
+    "runtime_scheduler_bytes": 2872,
+    "build_working_bytes": 2872,
+    "rss_before_build": 162410496,
+    "rss_after_build": 162545664,
+    "peak_rss_after_build": 162545664,
+    "replay_seconds": 0.622460317,
+    "replay_samples": [
+      0.622460317,
+      0.619345844,
+      0.639220068
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "bucket",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.66014418,
+    "index_bytes": 20000000,
+    "runtime_scheduler_bytes": 20000832,
+    "build_working_bytes": 20002904,
+    "rss_before_build": 162467840,
+    "rss_after_build": 182538240,
+    "peak_rss_after_build": 182538240,
+    "replay_seconds": 0.076007079,
+    "replay_samples": [
+      0.082632516,
+      0.075695475,
+      0.076007079
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "heap",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.00002085,
+    "index_bytes": 0,
+    "runtime_scheduler_bytes": 2872,
+    "build_working_bytes": 2872,
+    "rss_before_build": 162406400,
+    "rss_after_build": 162541568,
+    "peak_rss_after_build": 162541568,
+    "replay_seconds": 0.65146544,
+    "replay_samples": [
+      0.62680778,
+      0.654403491,
+      0.65146544
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "bucket",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.675905897,
+    "index_bytes": 20000000,
+    "runtime_scheduler_bytes": 20000832,
+    "build_working_bytes": 20002904,
+    "rss_before_build": 162476032,
+    "rss_after_build": 182546432,
+    "peak_rss_after_build": 182546432,
+    "replay_seconds": 0.074622709,
+    "replay_samples": [
+      0.075428385,
+      0.074622709,
+      0.073123187
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "direct",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.00001779,
+    "index_bytes": 0,
+    "runtime_scheduler_bytes": 1600,
+    "build_working_bytes": 1600,
+    "rss_before_build": 162406400,
+    "rss_after_build": 162541568,
+    "peak_rss_after_build": 162541568,
+    "replay_seconds": 1.550365791,
+    "replay_samples": [
+      1.550365791,
+      1.559299678,
+      1.538399879
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "bucket",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.823078016,
+    "index_bytes": 20000000,
+    "runtime_scheduler_bytes": 20000832,
+    "build_working_bytes": 20002904,
+    "rss_before_build": 162459648,
+    "rss_after_build": 182530048,
+    "peak_rss_after_build": 182530048,
+    "replay_seconds": 0.083615594,
+    "replay_samples": [
+      0.091927753,
+      0.075251664,
+      0.083615594
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "direct",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.00001682,
+    "index_bytes": 0,
+    "runtime_scheduler_bytes": 1600,
+    "build_working_bytes": 1600,
+    "rss_before_build": 162369536,
+    "rss_after_build": 162504704,
+    "peak_rss_after_build": 162504704,
+    "replay_seconds": 1.523410632,
+    "replay_samples": [
+      1.512417669,
+      1.523410632,
+      1.534853156
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  },
+  {
+    "method": "heap",
+    "ticks": 20000000,
+    "symbols": 100,
+    "market_timestamp_bytes": 160000000,
+    "setup_seconds": 0.000015609,
+    "index_bytes": 0,
+    "runtime_scheduler_bytes": 2872,
+    "build_working_bytes": 2872,
+    "rss_before_build": 162451456,
+    "rss_after_build": 162521088,
+    "peak_rss_after_build": 162521088,
+    "replay_seconds": 0.621482835,
+    "replay_samples": [
+      0.620106673,
+      0.630288859,
+      0.621482835
+    ],
+    "result": {
+      "events": 20000000,
+      "buckets": 18777504,
+      "checksum": 11830472503923099572,
+      "last_timestamp": 86399995855627
+    }
+  }
+]

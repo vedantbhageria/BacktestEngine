@@ -1,0 +1,70 @@
+[
+  {
+    "mode": "load",
+    "seconds": 0.943935523
+  },
+  {
+    "mode": "packing",
+    "seconds": 0.43060723
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 2.426957186
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.899249701
+  },
+  {
+    "mode": "rolling_plan_packed",
+    "seconds": 2.535723926
+  },
+  {
+    "mode": "full_plan_symbol_major",
+    "seconds": 3.602096429
+  },
+  {
+    "mode": "full_plan_compact",
+    "seconds": 2.6429413840000002
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.229126708
+  },
+  {
+    "mode": "rolling_plan_packed",
+    "seconds": 2.2847056439999998
+  },
+  {
+    "mode": "full_plan_symbol_major",
+    "seconds": 4.301765166
+  },
+  {
+    "mode": "full_plan_compact",
+    "seconds": 2.881339217
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 1.831943654
+  },
+  {
+    "mode": "rolling_plan_packed",
+    "seconds": 2.624679831
+  },
+  {
+    "mode": "full_plan_symbol_major",
+    "seconds": 4.779846475
+  },
+  {
+    "mode": "full_plan_compact",
+    "seconds": 2.837345866
+  },
+  {
+    "mode": "manual_fused_packed",
+    "seconds": 1.7741734930000002
+  },
+  {
+    "mode": "full_plan_packed",
+    "seconds": 2.354533398
+  }
+]

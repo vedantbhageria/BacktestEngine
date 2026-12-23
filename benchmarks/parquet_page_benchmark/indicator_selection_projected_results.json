@@ -1,0 +1,66 @@
+[
+  {
+    "mode": "full_parquet_load",
+    "seconds": 0.9974125
+  },
+  {
+    "mode": "projected_parquet_load",
+    "seconds": 0.085098073
+  },
+  {
+    "mode": "projected_parquet_load",
+    "seconds": 0.080894836
+  },
+  {
+    "mode": "projected_parquet_load",
+    "seconds": 0.083547405
+  },
+  {
+    "mode": "full_history",
+    "seconds": 1.370211335
+  },
+  {
+    "mode": "close_history",
+    "seconds": 0.292548337
+  },
+  {
+    "mode": "manual_close_indicators",
+    "seconds": 0.509035901
+  },
+  {
+    "mode": "planned_close_indicators",
+    "seconds": 0.807241459
+  },
+  {
+    "mode": "close_history",
+    "seconds": 0.282299775
+  },
+  {
+    "mode": "manual_close_indicators",
+    "seconds": 0.50366672
+  },
+  {
+    "mode": "planned_close_indicators",
+    "seconds": 0.802255082
+  },
+  {
+    "mode": "full_history",
+    "seconds": 1.446864514
+  },
+  {
+    "mode": "manual_close_indicators",
+    "seconds": 0.579301266
+  },
+  {
+    "mode": "planned_close_indicators",
+    "seconds": 0.945112584
+  },
+  {
+    "mode": "full_history",
+    "seconds": 1.416700008
+  },
+  {
+    "mode": "close_history",
+    "seconds": 0.285157923
+  }
+]

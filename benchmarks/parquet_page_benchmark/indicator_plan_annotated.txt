@@ -1,0 +1,883 @@
+ Percent |	Source code & Disassembly of ring_indicators for cycles:u (8924 samples, percent: local period)
+---------------------------------------------------------------------------------------------------------------
+         :
+         :
+         :
+         : 3      Disassembly of section .text:
+         :
+         : 5      00000000001882b0 <ring_indicators::replay_selected_indicators::<true>>:
+    0.00 :   1882b0: push   %rbp
+    0.00 :   1882b1: mov    %rsp,%rbp
+    0.00 :   1882b4: push   %r15
+    0.00 :   1882b6: push   %r14
+    0.00 :   1882b8: push   %r13
+    0.00 :   1882ba: push   %r12
+    0.00 :   1882bc: push   %rbx
+    0.00 :   1882bd: sub    $0x138,%rsp
+    0.00 :   1882c4: lea    -0x128(%rbp),%r14
+    0.00 :   1882cb: mov    %rdi,-0xd0(%rbp)
+    0.00 :   1882d2: mov    %rdx,%rbx
+    0.00 :   1882d5: mov    %rsi,-0x50(%rbp)
+    0.00 :   1882d9: mov    %r14,%rdi
+    0.00 :   1882dc: call   18b070 <ring_indicators::close_plan>
+    0.00 :   1882e1: movq   $0x0,-0xb8(%rbp)
+    0.00 :   1882ec: movq   $0x64,-0xb0(%rbp)
+    0.00 :   1882f7: mov    %r14,-0xc0(%rbp)
+    0.00 :   1882fe: lea    -0x48(%rbp),%rdi
+    0.00 :   188302: lea    -0xc0(%rbp),%rsi
+    0.00 :   188309: call   1989a0 <<alloc::vec::Vec<backtest_engine::indicator_plan::InstrumentIndicators> as alloc::vec::spec_from_iter::SpecFromIter<backtest_engine::indicator_plan::InstrumentIndicators, core::iter::adapters::map::Map<core::ops::range::Range<usize>, ring_indicators::replay_selected_indicators<false>::{closure#0}>>>::from_iter>
+    0.00 :   18830e: movq   $0x0,-0xb8(%rbp)
+    0.00 :   188319: movq   $0x64,-0xb0(%rbp)
+    0.00 :   188324: mov    %r14,-0xc0(%rbp)
+    0.00 :   18832b: lea    -0x70(%rbp),%rdi
+    0.00 :   18832f: lea    -0xc0(%rbp),%rsi
+    0.00 :   188336: call   198f70 <<alloc::vec::Vec<(backtest_engine::history::BarHistory, backtest_engine::indicators::Ema, backtest_engine::indicators::Ema, backtest_engine::indicators::Rsi)> as alloc::vec::spec_from_iter::SpecFromIter<(backtest_engine::history::BarHistory, backtest_engine::indicators::Ema, backtest_engine::indicators::Ema, backtest_engine::indicators::Rsi), core::iter::adapters::map::Map<core::ops::range::Range<usize>, ring_indicators::replay_selected_indicators<false>::{closure#1}>>>::from_iter>
+    0.00 :   18833b: call   *0x4ce4d7(%rip)        # 656818 <_DYNAMIC+0x240>
+    0.00 :   188341: mov    %rax,-0x138(%rbp)
+    0.00 :   188348: mov    %edx,-0x130(%rbp)
+    0.00 :   18834e: test   %rbx,%rbx
+    0.00 :   188351: je     188dcd <ring_indicators::replay_selected_indicators::<true>+0xb1d>
+    0.00 :   188357: imul   $0x78,%rbx,%rax
+    0.00 :   18835b: add    -0x50(%rbp),%rax
+    0.00 :   18835f: mov    -0x40(%rbp),%rbx
+    0.00 :   188363: mov    -0x38(%rbp),%rcx
+    0.00 :   188367: xor    %r15d,%r15d
+    0.00 :   18836a: mov    %rcx,-0x58(%rbp)
+    0.00 :   18836e: mov    %rbx,-0xd8(%rbp)
+    0.00 :   188375: mov    %rax,-0xe8(%rbp)
+    0.00 :   18837c: jmp    188394 <ring_indicators::replay_selected_indicators::<true>+0xe4>
+    0.00 :   18837e: xchg   %ax,%ax
+    0.00 :   188380: mov    -0xc8(%rbp),%r15
+    0.06 :   188387: cmp    $0x1ffe0,%r15
+    0.00 :   18838e: je     188dcd <ring_indicators::replay_selected_indicators::<true>+0xb1d>
+    0.01 :   188394: imul   $0xea60,%r15,%rcx
+    0.00 :   18839b: add    -0xd0(%rbp),%rcx
+    0.00 :   1883a2: lea    0x1(%r15),%rax
+    0.00 :   1883a6: mov    -0x50(%rbp),%r12
+    0.01 :   1883aa: xor    %r13d,%r13d
+    0.00 :   1883ad: mov    %r15,-0xe0(%rbp)
+    0.00 :   1883b4: mov    %rax,-0xc8(%rbp)
+    0.00 :   1883bb: imul   $0xf4240,%rcx,%rax
+    0.00 :   1883c2: mov    %rax,-0xf0(%rbp)
+    0.00 :   1883c9: jmp    1883f5 <ring_indicators::replay_selected_indicators::<true>+0x145>
+    0.00 :   1883cb: nopl   0x0(%rax,%rax,1)
+    0.00 :   1883d0: mov    %rcx,-0x158(%rbp)
+    0.00 :   1883d7: mov    %rax,-0x150(%rbp)
+    0.00 :   1883de: lea    -0x158(%rbp),%rax
+    0.00 :   1883e5: add    $0x78,%r12
+    0.00 :   1883e9: inc    %r13
+    0.01 :   1883ec: cmp    -0xe8(%rbp),%r12
+    0.46 :   1883f3: je     188380 <ring_indicators::replay_selected_indicators::<true>+0xd0>
+    0.00 :   1883f5: mov    0x58(%r12),%rsi
+    0.09 :   1883fa: cmp    %rsi,%r15
+    0.00 :   1883fd: jae    188faf <ring_indicators::replay_selected_indicators::<true>+0xcff>
+    0.00 :   188403: mov    0x50(%r12),%rax
+    0.04 :   188408: vxorps %xmm1,%xmm1,%xmm1
+    0.00 :   18840c: vmovsd (%rax,%r15,8),%xmm0
+   44.98 :   188412: vmovsd (%rax,%r15,8),%xmm2
+    0.04 :   188418: mov    -0xf0(%rbp),%rax
+    0.00 :   18841f: mov    %rax,-0xc0(%rbp)
+    0.00 :   188426: lea    -0xb8(%rbp),%rax
+    0.00 :   18842d: vmovups %xmm1,(%rax)
+    0.00 :   188431: movq   $0x0,0x10(%rax)
+    0.00 :   188439: vmovsd %xmm0,-0x30(%rbp)
+    0.48 :   18843e: vmovupd %xmm2,-0xa0(%rbp)
+    0.48 :   188446: cmp    -0x58(%rbp),%r13
+    0.01 :   18844a: je     188fb8 <ring_indicators::replay_selected_indicators::<true>+0xd08>
+    0.00 :   188450: imul   $0xc8,%r13,%r14
+    0.00 :   188457: lea    0x48(%rbx,%r14,1),%rdi
+    0.00 :   18845c: lea    -0xc0(%rbp),%rsi
+    0.00 :   188463: vzeroupper
+    1.00 :   188466: call   196530 <<backtest_engine::history::BarHistory>::push>
+    0.01 :   18846b: add    %rbx,%r14
+    0.00 :   18846e: mov    0x30(%r14),%rdx
+    0.46 :   188472: mov    0x28(%r14),%rax
+    0.00 :   188476: vmovupd 0x18(%r14),%xmm0
+    0.02 :   18847c: mov    0x20(%r14),%rcx
+    0.01 :   188480: mov    %rdx,0x18(%r14)
+    0.00 :   188484: vmovupd 0x38(%r14),%xmm1
+    0.00 :   18848a: vmovupd %xmm0,0x30(%r14)
+    0.18 :   188490: vmovupd %xmm1,0x20(%r14)
+    0.00 :   188496: mov    %rax,0x40(%r14)
+    0.44 :   18849a: mov    0x10(%r14),%rdx
+    0.01 :   18849e: test   %rdx,%rdx
+    0.00 :   1884a1: je     1883d0 <ring_indicators::replay_selected_indicators::<true>+0x120>
+    0.00 :   1884a7: mov    0x8(%r14),%r15
+    0.02 :   1884ab: mov    %r12,-0x100(%rbp)
+    0.00 :   1884b2: lea    (%rdx,%rdx,2),%r12
+    0.00 :   1884b6: mov    %r13,-0xf8(%rbp)
+    0.03 :   1884bd: xor    %r13d,%r13d
+    0.01 :   1884c0: shl    $0x5,%r12
+    0.44 :   1884c4: add    %r15,%r12
+    0.00 :   1884c7: nopw   0x0(%rax,%rax,1)
+    0.00 :   1884d0: mov    0x40(%r14),%rdx
+    0.02 :   1884d4: cmp    %rdx,%r13
+    0.00 :   1884d7: ja     188db3 <ring_indicators::replay_selected_indicators::<true>+0xb03>
+    0.00 :   1884dd: mov    (%r15),%rax
+    0.09 :   1884e0: mov    $0x2,%edx
+    0.00 :   1884e5: lea    -0x1296fc(%rip),%rsi        # 5edf0 <anon.f0cca079d14d9dc707393f7ff2f78418.28.llvm.5732265450459157005+0x80>
+    0.66 :   1884ec: mov    %rax,%rcx
+    0.39 :   1884ef: sub    $0x2,%rcx
+    0.00 :   1884f3: cmovb  %rdx,%rcx
+    0.01 :   1884f7: movslq (%rsi,%rcx,4),%rcx
+    0.83 :   1884fb: add    %rsi,%rcx
+    0.40 :   1884fe: jmp    *%rcx
+    0.00 :   188500: mov    0x20(%r15),%rax
+    0.00 :   188504: mov    0x30(%r15),%rcx
+    0.00 :   188508: cmp    %rax,%rcx
+    0.00 :   18850b: jne    188a58 <ring_indicators::replay_selected_indicators::<true>+0x7a8>
+    0.00 :   188511: mov    0x18(%r15),%rsi
+    0.00 :   188515: mov    0x28(%r15),%rdx
+    0.00 :   188519: cmp    %rsi,%rdx
+    0.00 :   18851c: jae    188fc8 <ring_indicators::replay_selected_indicators::<true>+0xd18>
+    0.00 :   188522: mov    0x10(%r15),%rdi
+    0.00 :   188526: vmovsd (%rdi,%rdx,8),%xmm0
+    0.00 :   18852b: jmp    188a68 <ring_indicators::replay_selected_indicators::<true>+0x7b8>
+    0.00 :   188530: mov    0x28(%r14),%rsi
+    0.00 :   188534: mov    0x8(%r15),%rdi
+    0.00 :   188538: cmp    %rsi,%rdi
+    0.00 :   18853b: jae    188f7c <ring_indicators::replay_selected_indicators::<true>+0xccc>
+    0.00 :   188541: mov    0x20(%r14),%r9
+    0.00 :   188545: mov    %rdi,%rdx
+    0.00 :   188548: shl    $0x5,%rdx
+    0.00 :   18854c: movzbl (%r9,%rdx,1),%eax
+    0.00 :   188551: cmp    $0x1,%al
+    0.00 :   188553: jne    18855e <ring_indicators::replay_selected_indicators::<true>+0x2ae>
+    0.00 :   188555: lea    (%r9,%rdx,1),%rcx
+    0.00 :   188559: vmovsd 0x8(%rcx),%xmm0
+    0.00 :   18855e: mov    0x10(%r15),%r8
+    0.00 :   188562: cmp    %rsi,%r8
+    0.00 :   188565: jae    188f61 <ring_indicators::replay_selected_indicators::<true>+0xcb1>
+    0.00 :   18856b: mov    %r8,%rcx
+    0.00 :   18856e: shl    $0x5,%rcx
+    0.00 :   188572: movzbl (%r9,%rcx,1),%esi
+    0.00 :   188577: cmp    $0x1,%sil
+    0.00 :   18857b: jne    188586 <ring_indicators::replay_selected_indicators::<true>+0x2d6>
+    0.00 :   18857d: add    %rcx,%r9
+    0.00 :   188580: vmovsd 0x8(%r9),%xmm1
+    0.00 :   188586: cmp    %r13,%rdi
+    0.00 :   188589: jae    188f6d <ring_indicators::replay_selected_indicators::<true>+0xcbd>
+    0.00 :   18858f: mov    0x38(%r14),%rdi
+    0.00 :   188593: movzbl (%rdi,%rdx,1),%r9d
+    0.00 :   188598: cmp    $0x1,%r9b
+    0.00 :   18859c: jne    1885a6 <ring_indicators::replay_selected_indicators::<true>+0x2f6>
+    0.00 :   18859e: add    %rdi,%rdx
+    0.00 :   1885a1: vmovsd 0x8(%rdx),%xmm2
+    0.00 :   1885a6: cmp    %r13,%r8
+    0.00 :   1885a9: jae    188f94 <ring_indicators::replay_selected_indicators::<true>+0xce4>
+    0.00 :   1885af: cmp    $0x1,%r9b
+    0.00 :   1885b3: jne    188bd6 <ring_indicators::replay_selected_indicators::<true>+0x926>
+    0.00 :   1885b9: cmp    $0x1,%al
+    0.00 :   1885bb: jne    188bd6 <ring_indicators::replay_selected_indicators::<true>+0x926>
+    0.00 :   1885c1: cmp    $0x1,%sil
+    0.00 :   1885c5: jne    188bd6 <ring_indicators::replay_selected_indicators::<true>+0x926>
+    0.00 :   1885cb: cmpb   $0x1,(%rdi,%rcx,1)
+    0.00 :   1885cf: jne    188bd6 <ring_indicators::replay_selected_indicators::<true>+0x926>
+    0.00 :   1885d5: add    %rcx,%rdi
+    0.00 :   1885d8: vcmplesd %xmm1,%xmm0,%xmm0
+    0.00 :   1885dd: vmovsd 0x8(%rdi),%xmm3
+    0.00 :   1885e2: vcmpltsd %xmm2,%xmm3,%xmm1
+    0.00 :   1885e7: vandpd %xmm1,%xmm0,%xmm0
+    0.00 :   1885eb: vmovd  %xmm0,%eax
+    0.00 :   1885ef: and    $0x1,%al
+    0.00 :   1885f1: mov    %al,-0x8f(%rbp)
+    0.00 :   1885f7: movb   $0x3,-0x90(%rbp)
+    0.00 :   1885fe: jmp    188d53 <ring_indicators::replay_selected_indicators::<true>+0xaa3>
+    0.00 :   188603: lea    0x8(%r15),%rdi
+    0.00 :   188607: vmovsd -0x30(%rbp),%xmm0
+    0.00 :   18860c: vzeroupper
+    0.00 :   18860f: call   195c40 <<backtest_engine::rolling::WeightedMovingAverage>::update>
+    0.00 :   188614: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188619: lea    0x8(%r15),%rdi
+    0.00 :   18861d: lea    -0xc0(%rbp),%rsi
+    0.00 :   188624: vzeroupper
+    0.00 :   188627: call   196da0 <<backtest_engine::rolling::RollingBarVwap>::update>
+    0.00 :   18862c: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188631: vmovsd 0x8(%r15),%xmm0
+    0.00 :   188637: vmovsd -0x30(%rbp),%xmm1
+    0.40 :   18863c: movq   $0x1,(%r15)
+    0.00 :   188643: vmovsd %xmm1,0x8(%r15)
+    0.00 :   188649: cmp    $0x1,%eax
+    0.00 :   18864c: jne    188d3e <ring_indicators::replay_selected_indicators::<true>+0xa8e>
+    0.00 :   188652: vsubsd %xmm0,%xmm1,%xmm1
+    0.00 :   188656: mov    0x20(%r15),%rcx
+    0.00 :   18865a: mov    0x30(%r15),%rax
+    0.00 :   18865e: vxorpd %xmm0,%xmm0,%xmm0
+    0.00 :   188662: vmaxsd %xmm0,%xmm1,%xmm0
+    0.48 :   188666: cmp    %rcx,%rax
+    0.00 :   188669: jae    188be2 <ring_indicators::replay_selected_indicators::<true>+0x932>
+    0.00 :   18866f: vmulsd 0x28(%r15),%xmm0,%xmm0
+    0.00 :   188675: inc    %rax
+    0.00 :   188678: vaddsd 0x38(%r15),%xmm0,%xmm0
+    0.00 :   18867e: vmovsd %xmm0,0x38(%r15)
+    0.00 :   188684: mov    %rax,0x30(%r15)
+    0.00 :   188688: jmp    188bfc <ring_indicators::replay_selected_indicators::<true>+0x94c>
+    0.00 :   18868d: vmovsd -0x30(%rbp),%xmm0
+    0.00 :   188692: vmovsd 0x10(%r15),%xmm1
+    0.00 :   188698: mov    0x8(%r15),%eax
+    0.00 :   18869c: movq   $0x1,0x8(%r15)
+    0.00 :   1886a4: vmovsd %xmm0,0x10(%r15)
+    0.00 :   1886aa: vxorpd %xmm0,%xmm0,%xmm0
+    0.00 :   1886ae: cmp    $0x1,%eax
+    0.00 :   1886b1: jne    1886c3 <ring_indicators::replay_selected_indicators::<true>+0x413>
+    0.00 :   1886b3: vandpd -0x12ceeb(%rip),%xmm1,%xmm0        # 5b7d0 <__abi_tag+0x5b4d4>
+    0.00 :   1886bb: vxorpd %xmm1,%xmm1,%xmm1
+    0.00 :   1886bf: vmaxsd %xmm1,%xmm0,%xmm0
+    0.00 :   1886c3: mov    0x18(%r15),%rcx
+    0.00 :   1886c7: mov    0x28(%r15),%rdx
+    0.00 :   1886cb: cmp    %rcx,%rdx
+    0.00 :   1886ce: jae    188a31 <ring_indicators::replay_selected_indicators::<true>+0x781>
+    0.00 :   1886d4: vmulsd 0x20(%r15),%xmm0,%xmm0
+    0.00 :   1886da: inc    %rdx
+    0.00 :   1886dd: vaddsd 0x30(%r15),%xmm0,%xmm0
+    0.00 :   1886e3: vmovsd %xmm0,0x30(%r15)
+    0.00 :   1886e9: mov    %rdx,0x28(%r15)
+    0.00 :   1886ed: jmp    188a4b <ring_indicators::replay_selected_indicators::<true>+0x79b>
+    0.00 :   1886f2: mov    0xb8(%r14),%rsi
+    0.00 :   1886f9: mov    $0x0,%eax
+    0.00 :   1886fe: mov    $0x0,%edi
+    0.00 :   188703: cmp    0xa8(%r14),%rsi
+    0.00 :   18870a: jne    188713 <ring_indicators::replay_selected_indicators::<true>+0x463>
+    0.00 :   18870c: mov    0xb0(%r14),%rdi
+    0.00 :   188713: mov    0x88(%r14),%rcx
+    0.00 :   18871a: test   %rcx,%rcx
+    0.00 :   18871d: je     188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188723: mov    0x90(%r14),%rdx
+    0.00 :   18872a: mov    %rdi,%rax
+    0.00 :   18872d: add    %rsi,%rax
+    0.00 :   188730: jb     188f3a <ring_indicators::replay_selected_indicators::<true>+0xc8a>
+    0.00 :   188736: cmp    %rdx,%rax
+    0.00 :   188739: ja     188f3a <ring_indicators::replay_selected_indicators::<true>+0xc8a>
+    0.00 :   18873f: mov    0x8(%r15),%rax
+    0.00 :   188743: cmp    %rax,%rsi
+    0.00 :   188746: jbe    188d3e <ring_indicators::replay_selected_indicators::<true>+0xa8e>
+    0.00 :   18874c: not    %rax
+    0.00 :   18874f: add    %rsi,%rax
+    0.00 :   188752: jae    188fd7 <ring_indicators::replay_selected_indicators::<true>+0xd27>
+    0.00 :   188758: lea    (%rcx,%rdi,8),%rcx
+    0.00 :   18875c: vxorpd %xmm1,%xmm1,%xmm1
+    0.00 :   188760: vmovsd (%rcx,%rax,8),%xmm0
+    0.00 :   188765: vucomisd %xmm1,%xmm0
+    0.00 :   188769: jne    188771 <ring_indicators::replay_selected_indicators::<true>+0x4c1>
+    0.00 :   18876b: jnp    188d3e <ring_indicators::replay_selected_indicators::<true>+0xa8e>
+    0.00 :   188771: vmovsd -0x8(%rcx,%rsi,8),%xmm1
+    0.00 :   188777: mov    $0x1,%eax
+    0.00 :   18877c: vdivsd %xmm0,%xmm1,%xmm0
+    0.00 :   188780: vaddsd -0x129e10(%rip),%xmm0,%xmm0        # 5e978 <anon.693926021048ba112fc4da988e564857.178.llvm.5461762705126479257+0x18>
+    0.00 :   188788: vmulsd -0x129c38(%rip),%xmm0,%xmm0        # 5eb58 <anon.5c823424d3595971d2d381600a7d3dc7.66.llvm.2913150595386119293+0x30>
+    0.00 :   188790: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.57 :   188795: vmovsd -0x30(%rbp),%xmm0
+    0.16 :   18879a: cmpb   $0x0,0x8(%r15)
+    0.58 :   18879f: je     1887ba <ring_indicators::replay_selected_indicators::<true>+0x50a>
+    0.01 :   1887a1: vmovsd 0x10(%r15),%xmm0
+    0.06 :   1887a7: vmovsd -0x30(%rbp),%xmm1
+    0.49 :   1887ac: vsubsd %xmm0,%xmm1,%xmm1
+    1.74 :   1887b0: vmulsd 0x18(%r15),%xmm1,%xmm1
+    2.37 :   1887b6: vaddsd %xmm1,%xmm0,%xmm0
+    1.28 :   1887ba: movq   $0x1,0x8(%r15)
+    0.01 :   1887c2: vmovsd %xmm0,0x10(%r15)
+    0.44 :   1887c8: vmovsd %xmm0,-0x88(%rbp)
+    0.58 :   1887d0: movb   $0x1,-0x90(%rbp)
+    0.00 :   1887d7: jmp    188d53 <ring_indicators::replay_selected_indicators::<true>+0xaa3>
+    0.00 :   1887dc: mov    0x30(%r15),%rbx
+    0.00 :   1887e0: mov    0x28(%r15),%rax
+    0.00 :   1887e4: lea    0x8(%r15),%rdi
+    0.00 :   1887e8: mov    %rbx,%r8
+    0.00 :   1887eb: lea    0x1(%rbx),%rcx
+    0.00 :   1887ef: sub    %rax,%r8
+    0.00 :   1887f2: mov    %rcx,0x30(%r15)
+    0.00 :   1887f6: jae    188af3 <ring_indicators::replay_selected_indicators::<true>+0x843>
+    0.00 :   1887fc: mov    0x20(%r15),%rcx
+    0.00 :   188800: test   %rcx,%rcx
+    0.00 :   188803: je     188c9e <ring_indicators::replay_selected_indicators::<true>+0x9ee>
+    0.00 :   188809: mov    0x18(%r15),%rdx
+    0.00 :   18880d: mov    0x8(%r15),%rax
+    0.00 :   188811: mov    0x10(%r15),%rsi
+    0.00 :   188815: movzbl 0x38(%r15),%r8d
+    0.00 :   18881a: lea    -0x1(%rdx),%r9
+    0.00 :   18881e: add    %rcx,%rdx
+    0.00 :   188821: shl    $0x4,%rdx
+    0.00 :   188825: lea    -0x8(%rsi,%rdx,1),%rdx
+    0.00 :   18882a: nopw   0x0(%rax,%rax,1)
+    0.00 :   188830: lea    (%r9,%rcx,1),%rsi
+    0.00 :   188834: mov    %rdx,%r10
+    0.00 :   188837: vxorpd %xmm1,%xmm1,%xmm1
+    0.00 :   18883b: cmp    %rax,%rsi
+    0.00 :   18883e: mov    $0x0,%esi
+    0.00 :   188843: cmovae %rax,%rsi
+    0.00 :   188847: shl    $0x4,%rsi
+    0.00 :   18884b: sub    %rsi,%r10
+    0.00 :   18884e: xor    %esi,%esi
+    0.00 :   188850: vmovsd (%r10),%xmm0
+    0.00 :   188855: vucomisd %xmm1,%xmm0
+    0.00 :   188859: setae  %sil
+    0.00 :   18885d: xor    %r10d,%r10d
+    0.00 :   188860: vucomisd %xmm0,%xmm1
+    0.00 :   188864: setae  %r10b
+    0.00 :   188868: test   %r8b,%r8b
+    0.00 :   18886b: cmovne %esi,%r10d
+    0.00 :   18886f: test   %r10b,%r10b
+    0.00 :   188872: je     188ca3 <ring_indicators::replay_selected_indicators::<true>+0x9f3>
+    0.00 :   188878: add    $0xfffffffffffffff0,%rdx
+    0.00 :   18887c: dec    %rcx
+    0.00 :   18887f: mov    %rcx,0x20(%r15)
+    0.00 :   188883: jne    188830 <ring_indicators::replay_selected_indicators::<true>+0x580>
+    0.00 :   188885: jmp    188ca1 <ring_indicators::replay_selected_indicators::<true>+0x9f1>
+    0.00 :   18888a: mov    0x30(%r15),%rbx
+    0.00 :   18888e: mov    0x28(%r15),%rax
+    0.00 :   188892: lea    0x8(%r15),%rdi
+    0.00 :   188896: mov    %rbx,%r8
+    0.00 :   188899: lea    0x1(%rbx),%rcx
+    0.00 :   18889d: sub    %rax,%r8
+    0.00 :   1888a0: mov    %rcx,0x30(%r15)
+    0.00 :   1888a4: jae    188b59 <ring_indicators::replay_selected_indicators::<true>+0x8a9>
+    0.00 :   1888aa: mov    0x20(%r15),%rcx
+    0.00 :   1888ae: test   %rcx,%rcx
+    0.00 :   1888b1: je     188cb2 <ring_indicators::replay_selected_indicators::<true>+0xa02>
+    0.00 :   1888b7: mov    0x18(%r15),%rdx
+    0.00 :   1888bb: mov    0x8(%r15),%rax
+    0.00 :   1888bf: mov    0x10(%r15),%rsi
+    0.00 :   1888c3: movzbl 0x38(%r15),%r8d
+    0.00 :   1888c8: lea    -0x1(%rdx),%r9
+    0.00 :   1888cc: add    %rcx,%rdx
+    0.00 :   1888cf: shl    $0x4,%rdx
+    0.00 :   1888d3: lea    -0x8(%rsi,%rdx,1),%rdx
+    0.00 :   1888d8: nopl   0x0(%rax,%rax,1)
+    0.00 :   1888e0: lea    (%r9,%rcx,1),%rsi
+    0.00 :   1888e4: mov    %rdx,%r10
+    0.00 :   1888e7: vxorpd %xmm1,%xmm1,%xmm1
+    0.00 :   1888eb: cmp    %rax,%rsi
+    0.00 :   1888ee: mov    $0x0,%esi
+    0.00 :   1888f3: cmovae %rax,%rsi
+    0.00 :   1888f7: shl    $0x4,%rsi
+    0.00 :   1888fb: sub    %rsi,%r10
+    0.00 :   1888fe: xor    %esi,%esi
+    0.00 :   188900: vmovsd (%r10),%xmm0
+    0.00 :   188905: vucomisd %xmm1,%xmm0
+    0.00 :   188909: setae  %sil
+    0.00 :   18890d: xor    %r10d,%r10d
+    0.00 :   188910: vucomisd %xmm0,%xmm1
+    0.00 :   188914: setae  %r10b
+    0.00 :   188918: test   %r8b,%r8b
+    0.00 :   18891b: cmovne %esi,%r10d
+    0.00 :   18891f: test   %r10b,%r10b
+    0.00 :   188922: je     188cb7 <ring_indicators::replay_selected_indicators::<true>+0xa07>
+    0.00 :   188928: add    $0xfffffffffffffff0,%rdx
+    0.00 :   18892c: dec    %rcx
+    0.00 :   18892f: mov    %rcx,0x20(%r15)
+    0.00 :   188933: jne    1888e0 <ring_indicators::replay_selected_indicators::<true>+0x630>
+    0.00 :   188935: jmp    188cb5 <ring_indicators::replay_selected_indicators::<true>+0xa05>
+    0.00 :   18893a: mov    0xb8(%r14),%rcx
+    0.00 :   188941: mov    $0x0,%eax
+    0.00 :   188946: mov    $0x0,%edi
+    0.00 :   18894b: cmp    0xa8(%r14),%rcx
+    0.00 :   188952: jne    18895b <ring_indicators::replay_selected_indicators::<true>+0x6ab>
+    0.00 :   188954: mov    0xb0(%r14),%rdi
+    0.00 :   18895b: mov    0x88(%r14),%rsi
+    0.00 :   188962: test   %rsi,%rsi
+    0.00 :   188965: je     188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   18896b: mov    0x90(%r14),%rdx
+    0.00 :   188972: mov    %rdi,%rax
+    0.00 :   188975: add    %rcx,%rax
+    0.00 :   188978: jb     188f3a <ring_indicators::replay_selected_indicators::<true>+0xc8a>
+    0.00 :   18897e: cmp    %rdx,%rax
+    0.00 :   188981: ja     188f3a <ring_indicators::replay_selected_indicators::<true>+0xc8a>
+    0.00 :   188987: mov    0x10(%r15),%rax
+    0.00 :   18898b: lea    -0x1(%rax),%rdx
+    0.00 :   18898f: cmp    %rcx,%rdx
+    0.00 :   188992: jae    188d3e <ring_indicators::replay_selected_indicators::<true>+0xa8e>
+    0.00 :   188998: vmovsd -0x129e40(%rip),%xmm0        # 5eb60 <anon.5c823424d3595971d2d381600a7d3dc7.66.llvm.2913150595386119293+0x38>
+    0.00 :   1889a0: mov    0x8(%r15),%rdx
+    0.00 :   1889a4: lea    (%rsi,%rdi,8),%rsi
+    0.00 :   1889a8: sub    %rax,%rcx
+    0.00 :   1889ab: lea    (%rsi,%rcx,8),%rcx
+    0.00 :   1889af: xor    %esi,%esi
+    0.00 :   1889b1: data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+    0.00 :   1889c0: vmovsd (%rcx,%rsi,8),%xmm1
+    0.00 :   1889c5: vmulsd 0x10(%rdx,%rsi,8),%xmm1,%xmm1
+    0.00 :   1889cb: inc    %rsi
+    0.00 :   1889ce: vaddsd %xmm1,%xmm0,%xmm0
+    0.00 :   1889d2: cmp    %rsi,%rax
+    0.00 :   1889d5: jne    1889c0 <ring_indicators::replay_selected_indicators::<true>+0x710>
+    0.00 :   1889d7: mov    $0x1,%eax
+    0.00 :   1889dc: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   1889e1: lea    0x8(%r15),%rsi
+    0.00 :   1889e5: vmovsd -0x30(%rbp),%xmm0
+    0.00 :   1889ea: lea    -0x158(%rbp),%rdi
+    0.00 :   1889f1: vzeroupper
+    0.00 :   1889f4: call   196760 <<backtest_engine::rolling::RollingBollingerBands>::update>
+    0.00 :   1889f9: cmpl   $0x1,-0x158(%rbp)
+    0.00 :   188a00: jne    188bc9 <ring_indicators::replay_selected_indicators::<true>+0x919>
+    0.00 :   188a06: lea    -0x150(%rbp),%rcx
+    0.00 :   188a0d: lea    -0x88(%rbp),%rdx
+    0.00 :   188a14: vmovupd (%rcx),%xmm0
+    0.00 :   188a18: mov    0x10(%rcx),%rax
+    0.00 :   188a1c: mov    %rax,0x10(%rdx)
+    0.00 :   188a20: mov    $0x2,%al
+    0.00 :   188a22: vmovupd %xmm0,(%rdx)
+    0.00 :   188a26: mov    %al,-0x90(%rbp)
+    0.00 :   188a2c: jmp    188d53 <ring_indicators::replay_selected_indicators::<true>+0xaa3>
+    0.00 :   188a31: vmovsd 0x30(%r15),%xmm1
+    0.00 :   188a37: vsubsd %xmm1,%xmm0,%xmm0
+    0.00 :   188a3b: vmulsd 0x20(%r15),%xmm0,%xmm0
+    0.00 :   188a41: vaddsd %xmm0,%xmm1,%xmm0
+    0.00 :   188a45: vmovsd %xmm0,0x30(%r15)
+    0.00 :   188a4b: xor    %eax,%eax
+    0.00 :   188a4d: cmp    %rcx,%rdx
+    0.00 :   188a50: sete   %al
+    0.00 :   188a53: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188a58: lea    0x1(%rcx),%rdx
+    0.00 :   188a5c: mov    %rdx,0x30(%r15)
+    0.00 :   188a60: mov    0x18(%r15),%rsi
+    0.00 :   188a64: mov    0x28(%r15),%rdx
+    0.00 :   188a68: cmp    %rsi,%rdx
+    0.00 :   188a6b: jae    188f88 <ring_indicators::replay_selected_indicators::<true>+0xcd8>
+    0.00 :   188a71: vmovsd -0x30(%rbp),%xmm1
+    0.00 :   188a76: mov    0x10(%r15),%rdi
+    0.00 :   188a7a: lea    (%rdx,%rax,1),%r8
+    0.00 :   188a7e: vmovsd %xmm1,(%rdi,%rdx,8)
+    0.00 :   188a83: cmp    %rsi,%r8
+    0.00 :   188a86: jae    188fa3 <ring_indicators::replay_selected_indicators::<true>+0xcf3>
+    0.00 :   188a8c: inc    %rdx
+    0.00 :   188a8f: mov    $0x0,%esi
+    0.00 :   188a94: vmovsd %xmm1,(%rdi,%r8,8)
+    0.00 :   188a9a: cmp    %rax,%rdx
+    0.00 :   188a9d: cmovne %rdx,%rsi
+    0.00 :   188aa1: mov    %rsi,0x28(%r15)
+    0.00 :   188aa5: vmovsd 0x38(%r15),%xmm1
+    0.00 :   188aab: cmp    %rax,%rcx
+    0.00 :   188aae: jne    188ab4 <ring_indicators::replay_selected_indicators::<true>+0x804>
+    0.00 :   188ab0: vsubsd %xmm0,%xmm1,%xmm1
+    0.00 :   188ab4: vaddsd -0x30(%rbp),%xmm1,%xmm0
+    0.00 :   188ab9: xor    %eax,%eax
+    0.00 :   188abb: vmovsd %xmm0,0x38(%r15)
+    0.00 :   188ac1: mov    0x20(%r15),%rcx
+    0.00 :   188ac5: vmovq  %rcx,%xmm1
+    0.00 :   188aca: vpunpckldq -0x12cbb2(%rip),%xmm1,%xmm1        # 5bf20 <anon.17ef0366e5253d2650f174f5210f92c1.157.llvm.8794511936088687088+0x740>
+    0.00 :   188ad2: vsubpd -0x12d31a(%rip),%xmm1,%xmm1        # 5b7c0 <__abi_tag+0x5b4c4>
+    0.00 :   188ada: cmp    %rcx,0x30(%r15)
+    0.00 :   188ade: sete   %al
+    0.00 :   188ae1: vshufpd $0x1,%xmm1,%xmm1,%xmm2
+    0.00 :   188ae6: vaddsd %xmm1,%xmm2,%xmm1
+    0.00 :   188aea: vdivsd %xmm1,%xmm0,%xmm0
+    0.00 :   188aee: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188af3: mov    0x8(%r15),%rax
+    0.00 :   188af7: mov    0x20(%r15),%rcx
+    0.00 :   188afb: test   %rcx,%rcx
+    0.00 :   188afe: je     188ca1 <ring_indicators::replay_selected_indicators::<true>+0x9f1>
+    0.00 :   188b04: mov    0x10(%r15),%rsi
+    0.00 :   188b08: mov    0x18(%r15),%rdx
+    0.00 :   188b0c: nopl   0x0(%rax)
+    0.00 :   188b10: cmp    %rax,%rdx
+    0.00 :   188b13: mov    $0x0,%r9d
+    0.00 :   188b19: mov    %rdx,%r10
+    0.00 :   188b1c: cmovae %rax,%r9
+    0.00 :   188b20: sub    %r9,%r10
+    0.00 :   188b23: shl    $0x4,%r10
+    0.00 :   188b27: cmp    %r8,(%rsi,%r10,1)
+    0.00 :   188b2b: ja     188815 <ring_indicators::replay_selected_indicators::<true>+0x565>
+    0.00 :   188b31: inc    %rdx
+    0.00 :   188b34: mov    %rax,%r9
+    0.00 :   188b37: mov    $0x0,%r10d
+    0.00 :   188b3d: cmp    %rax,%rdx
+    0.00 :   188b40: cmovb  %r10,%r9
+    0.00 :   188b44: sub    %r9,%rdx
+    0.00 :   188b47: dec    %rcx
+    0.00 :   188b4a: mov    %rdx,0x18(%r15)
+    0.00 :   188b4e: mov    %rcx,0x20(%r15)
+    0.00 :   188b52: jne    188b10 <ring_indicators::replay_selected_indicators::<true>+0x860>
+    0.00 :   188b54: jmp    188ca1 <ring_indicators::replay_selected_indicators::<true>+0x9f1>
+    0.00 :   188b59: mov    0x8(%r15),%rax
+    0.00 :   188b5d: mov    0x20(%r15),%rcx
+    0.00 :   188b61: test   %rcx,%rcx
+    0.00 :   188b64: je     188cb5 <ring_indicators::replay_selected_indicators::<true>+0xa05>
+    0.00 :   188b6a: mov    0x10(%r15),%rsi
+    0.00 :   188b6e: mov    0x18(%r15),%rdx
+    0.00 :   188b72: data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+    0.00 :   188b80: cmp    %rax,%rdx
+    0.00 :   188b83: mov    $0x0,%r9d
+    0.00 :   188b89: mov    %rdx,%r10
+    0.00 :   188b8c: cmovae %rax,%r9
+    0.00 :   188b90: sub    %r9,%r10
+    0.00 :   188b93: shl    $0x4,%r10
+    0.00 :   188b97: cmp    %r8,(%rsi,%r10,1)
+    0.00 :   188b9b: ja     1888c3 <ring_indicators::replay_selected_indicators::<true>+0x613>
+    0.00 :   188ba1: inc    %rdx
+    0.00 :   188ba4: mov    %rax,%r9
+    0.00 :   188ba7: mov    $0x0,%r10d
+    0.00 :   188bad: cmp    %rax,%rdx
+    0.00 :   188bb0: cmovb  %r10,%r9
+    0.00 :   188bb4: sub    %r9,%rdx
+    0.00 :   188bb7: dec    %rcx
+    0.00 :   188bba: mov    %rdx,0x18(%r15)
+    0.00 :   188bbe: mov    %rcx,0x20(%r15)
+    0.00 :   188bc2: jne    188b80 <ring_indicators::replay_selected_indicators::<true>+0x8d0>
+    0.00 :   188bc4: jmp    188cb5 <ring_indicators::replay_selected_indicators::<true>+0xa05>
+    0.00 :   188bc9: xor    %eax,%eax
+    0.00 :   188bcb: mov    %al,-0x90(%rbp)
+    0.00 :   188bd1: jmp    188d53 <ring_indicators::replay_selected_indicators::<true>+0xaa3>
+    0.00 :   188bd6: movb   $0x0,-0x90(%rbp)
+    0.00 :   188bdd: jmp    188d53 <ring_indicators::replay_selected_indicators::<true>+0xaa3>
+    0.00 :   188be2: vmovsd 0x38(%r15),%xmm2
+    0.00 :   188be8: vsubsd %xmm2,%xmm0,%xmm0
+    0.00 :   188bec: vmulsd 0x28(%r15),%xmm0,%xmm0
+    0.00 :   188bf2: vaddsd %xmm0,%xmm2,%xmm0
+    0.00 :   188bf6: vmovsd %xmm0,0x38(%r15)
+    0.00 :   188bfc: vxorpd -0x12aca4(%rip),%xmm1,%xmm1        # 5df60 <anon.cbbb054961444af6f3b9255a4e684383.23.llvm.18355724879132759850+0xa40>
+    0.01 :   188c04: mov    0x40(%r15),%rsi
+    0.65 :   188c08: mov    0x50(%r15),%rdx
+    0.00 :   188c0c: vxorpd %xmm2,%xmm2,%xmm2
+    0.00 :   188c10: vmaxsd %xmm2,%xmm1,%xmm1
+    0.00 :   188c14: cmp    %rsi,%rdx
+    0.00 :   188c17: jae    188c68 <ring_indicators::replay_selected_indicators::<true>+0x9b8>
+    0.00 :   188c19: vmulsd 0x48(%r15),%xmm1,%xmm1
+    0.00 :   188c1f: inc    %rdx
+    0.00 :   188c22: vaddsd 0x58(%r15),%xmm1,%xmm1
+    0.00 :   188c28: vmovsd %xmm1,0x58(%r15)
+    0.00 :   188c2e: mov    %rdx,0x50(%r15)
+    0.00 :   188c32: xor    %rcx,%rax
+    0.00 :   188c35: xor    %rsi,%rdx
+    0.00 :   188c38: or     %rax,%rdx
+    0.00 :   188c3b: jne    188c8d <ring_indicators::replay_selected_indicators::<true>+0x9dd>
+    0.00 :   188c3d: vaddsd %xmm1,%xmm0,%xmm1
+    0.00 :   188c41: vxorpd %xmm2,%xmm2,%xmm2
+    0.00 :   188c45: vucomisd %xmm2,%xmm1
+    0.49 :   188c49: vmulsd -0x12a0f9(%rip),%xmm0,%xmm2        # 5eb58 <anon.5c823424d3595971d2d381600a7d3dc7.66.llvm.2913150595386119293+0x30>
+    0.00 :   188c51: vmovsd -0x129f89(%rip),%xmm0        # 5ecd0 <anon.b3813c80787bb022e58056a885201ba2.67.llvm.15613440533320816353+0x10>
+    0.00 :   188c59: jne    188c5d <ring_indicators::replay_selected_indicators::<true>+0x9ad>
+    0.00 :   188c5b: jnp    188c61 <ring_indicators::replay_selected_indicators::<true>+0x9b1>
+    0.02 :   188c5d: vdivsd %xmm1,%xmm2,%xmm0
+    0.08 :   188c61: mov    $0x1,%eax
+    0.00 :   188c66: jmp    188c8f <ring_indicators::replay_selected_indicators::<true>+0x9df>
+    0.00 :   188c68: vmovsd 0x58(%r15),%xmm2
+    0.00 :   188c6e: vsubsd %xmm2,%xmm1,%xmm1
+    0.00 :   188c72: vmulsd 0x48(%r15),%xmm1,%xmm1
+    0.00 :   188c78: vaddsd %xmm1,%xmm2,%xmm1
+    0.44 :   188c7c: vmovsd %xmm1,0x58(%r15)
+    0.00 :   188c82: xor    %rcx,%rax
+    0.00 :   188c85: xor    %rsi,%rdx
+    0.00 :   188c88: or     %rax,%rdx
+    0.00 :   188c8b: je     188c3d <ring_indicators::replay_selected_indicators::<true>+0x98d>
+    0.00 :   188c8d: xor    %eax,%eax
+    0.00 :   188c8f: mov    %rax,0x10(%r15)
+    0.34 :   188c93: vmovsd %xmm0,0x18(%r15)
+    0.00 :   188c99: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188c9e: mov    (%rdi),%rax
+    0.00 :   188ca1: xor    %ecx,%ecx
+    0.00 :   188ca3: cmp    %rax,%rcx
+    0.00 :   188ca6: jne    188ccc <ring_indicators::replay_selected_indicators::<true>+0xa1c>
+    0.00 :   188ca8: vzeroupper
+    0.00 :   188cab: call   19e8a0 <<alloc::collections::vec_deque::VecDeque<(u64, f64)>>::grow>
+    0.00 :   188cb0: jmp    188cc4 <ring_indicators::replay_selected_indicators::<true>+0xa14>
+    0.00 :   188cb2: mov    (%rdi),%rax
+    0.00 :   188cb5: xor    %ecx,%ecx
+    0.00 :   188cb7: cmp    %rax,%rcx
+    0.00 :   188cba: jne    188ccc <ring_indicators::replay_selected_indicators::<true>+0xa1c>
+    0.00 :   188cbc: vzeroupper
+    0.00 :   188cbf: call   19e8a0 <<alloc::collections::vec_deque::VecDeque<(u64, f64)>>::grow>
+    0.00 :   188cc4: mov    0x8(%r15),%rax
+    0.00 :   188cc8: mov    0x20(%r15),%rcx
+    0.00 :   188ccc: lea    0x1(%rcx),%rdx
+    0.00 :   188cd0: mov    %rdx,0x20(%r15)
+    0.00 :   188cd4: mov    $0x0,%edx
+    0.00 :   188cd9: add    0x18(%r15),%rcx
+    0.00 :   188cdd: cmp    %rax,%rcx
+    0.00 :   188ce0: cmovb  %rdx,%rax
+    0.00 :   188ce4: mov    0x10(%r15),%rdx
+    0.00 :   188ce8: sub    %rax,%rcx
+    0.00 :   188ceb: shl    $0x4,%rcx
+    0.00 :   188cef: mov    %rbx,(%rdx,%rcx,1)
+    0.00 :   188cf3: movq   $0x0,0x8(%rdx,%rcx,1)
+    0.00 :   188cfc: mov    0x30(%r15),%rax
+    0.00 :   188d00: cmp    0x28(%r15),%rax
+    0.00 :   188d04: jb     188d3e <ring_indicators::replay_selected_indicators::<true>+0xa8e>
+    0.00 :   188d06: cmpq   $0x0,0x20(%r15)
+    0.00 :   188d0b: mov    $0x0,%eax
+    0.00 :   188d10: je     188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188d12: mov    0x18(%r15),%rax
+    0.00 :   188d16: mov    0x8(%r15),%rcx
+    0.00 :   188d1a: mov    0x10(%r15),%rdx
+    0.00 :   188d1e: mov    $0x0,%esi
+    0.00 :   188d23: cmp    %rcx,%rax
+    0.00 :   188d26: cmovae %rcx,%rsi
+    0.00 :   188d2a: sub    %rsi,%rax
+    0.00 :   188d2d: shl    $0x4,%rax
+    0.00 :   188d31: vmovsd 0x8(%rdx,%rax,1),%xmm0
+    0.00 :   188d37: mov    $0x1,%eax
+    0.00 :   188d3c: jmp    188d40 <ring_indicators::replay_selected_indicators::<true>+0xa90>
+    0.00 :   188d3e: xor    %eax,%eax
+    0.00 :   188d40: lea    -0x90(%rbp),%rdi
+    0.00 :   188d47: mov    %rax,%rsi
+    0.00 :   188d4a: vzeroupper
+    0.78 :   188d4d: call   *0x4cdaf5(%rip)        # 656848 <_DYNAMIC+0x270>
+    0.74 :   188d53: mov    0x40(%r14),%rsi
+    0.17 :   188d57: cmp    %rsi,%r13
+    0.00 :   188d5a: jae    188f49 <ring_indicators::replay_selected_indicators::<true>+0xc99>
+    0.00 :   188d60: vmovupd -0x90(%rbp),%ymm0
+   33.16 :   188d68: mov    0x38(%r14),%rcx
+    0.00 :   188d6c: lea    0x1(%r13),%rax
+    0.00 :   188d70: shl    $0x5,%r13
+    0.00 :   188d74: add    $0x60,%r15
+    0.00 :   188d78: vmovupd %ymm0,(%rcx,%r13,1)
+    1.66 :   188d7e: mov    %rax,%r13
+    0.01 :   188d81: cmp    %r12,%r15
+    0.00 :   188d84: jne    1884d0 <ring_indicators::replay_selected_indicators::<true>+0x220>
+    0.00 :   188d8a: mov    0x38(%r14),%rcx
+    0.00 :   188d8e: mov    0x40(%r14),%rax
+    0.00 :   188d92: mov    -0xd8(%rbp),%rbx
+    0.00 :   188d99: mov    -0xe0(%rbp),%r15
+    0.00 :   188da0: mov    -0x100(%rbp),%r12
+    0.55 :   188da7: mov    -0xf8(%rbp),%r13
+    0.00 :   188dae: jmp    1883d0 <ring_indicators::replay_selected_indicators::<true>+0x120>
+    0.00 :   188db3: xor    %edi,%edi
+    0.00 :   188db5: lea    0x4a2ff4(%rip),%rcx        # 62bdb0 <anon.51f5a2e49d3777b683f10d26060691e7.141.llvm.16023167956511520487+0xf0>
+    0.00 :   188dbc: mov    %r13,%rsi
+    0.00 :   188dbf: vzeroupper
+    0.00 :   188dc2: call   *0x4cda88(%rip)        # 656850 <_DYNAMIC+0x278>
+    0.00 :   188dc8: jmp    188f5f <ring_indicators::replay_selected_indicators::<true>+0xcaf>
+    0.00 :   188dcd: lea    -0x138(%rbp),%rdi
+    0.00 :   188dd4: vzeroupper
+    0.00 :   188dd7: call   *0x4cda43(%rip)        # 656820 <_DYNAMIC+0x248>
+    0.00 :   188ddd: mov    -0x68(%rbp),%r15
+    0.00 :   188de1: mov    -0x60(%rbp),%r13
+    0.00 :   188de5: mov    %rax,%rbx
+    0.00 :   188de8: mov    %edx,%r14d
+    0.00 :   188deb: test   %r13,%r13
+    0.00 :   188dee: je     188e14 <ring_indicators::replay_selected_indicators::<true>+0xb64>
+    0.00 :   188df0: lea    0x30(%r15),%r12
+    0.00 :   188df4: data16 data16 cs nopw 0x0(%rax,%rax,1)
+    0.00 :   188e00: mov    %r12,%rdi
+    0.00 :   188e03: call   1982b0 <core::ptr::drop_glue::<backtest_engine::history::BarHistory>>
+    0.00 :   188e08: add    $0x110,%r12
+    0.00 :   188e0f: dec    %r13
+    0.00 :   188e12: jne    188e00 <ring_indicators::replay_selected_indicators::<true>+0xb50>
+    0.00 :   188e14: mov    -0x70(%rbp),%rax
+    0.00 :   188e18: test   %rax,%rax
+    0.00 :   188e1b: je     188e32 <ring_indicators::replay_selected_indicators::<true>+0xb82>
+    0.00 :   188e1d: imul   $0x110,%rax,%rsi
+    0.00 :   188e24: mov    $0x8,%edx
+    0.00 :   188e29: mov    %r15,%rdi
+    0.00 :   188e2c: call   *0x4cd9f6(%rip)        # 656828 <_DYNAMIC+0x250>
+    0.00 :   188e32: mov    -0x40(%rbp),%r15
+    0.00 :   188e36: mov    -0x38(%rbp),%rax
+    0.00 :   188e3a: test   %rax,%rax
+    0.00 :   188e3d: je     188e68 <ring_indicators::replay_selected_indicators::<true>+0xbb8>
+    0.00 :   188e3f: mov    $0x1,%r13d
+    0.00 :   188e45: mov    %r15,%r12
+    0.00 :   188e48: sub    %rax,%r13
+    0.00 :   188e4b: nopl   0x0(%rax,%rax,1)
+    0.00 :   188e50: mov    %r12,%rdi
+    0.00 :   188e53: call   1980c0 <core::ptr::drop_glue::<backtest_engine::indicator_plan::InstrumentIndicators>>
+    0.00 :   188e58: add    $0xc8,%r12
+    0.00 :   188e5f: inc    %r13
+    0.00 :   188e62: cmp    $0x1,%r13
+    0.00 :   188e66: jne    188e50 <ring_indicators::replay_selected_indicators::<true>+0xba0>
+    0.00 :   188e68: mov    -0x48(%rbp),%rax
+    0.00 :   188e6c: test   %rax,%rax
+    0.00 :   188e6f: je     188e86 <ring_indicators::replay_selected_indicators::<true>+0xbd6>
+    0.00 :   188e71: imul   $0xc8,%rax,%rsi
+    0.00 :   188e78: mov    $0x8,%edx
+    0.00 :   188e7d: mov    %r15,%rdi
+    0.00 :   188e80: call   *0x4cd9a2(%rip)        # 656828 <_DYNAMIC+0x250>
+    0.00 :   188e86: mov    -0x118(%rbp),%rax
+    0.00 :   188e8d: test   %rax,%rax
+    0.00 :   188e90: je     188ed7 <ring_indicators::replay_selected_indicators::<true>+0xc27>
+    0.00 :   188e92: mov    -0x120(%rbp),%r15
+    0.00 :   188e99: mov    0x4cd990(%rip),%r13        # 656830 <_DYNAMIC+0x258>
+    0.00 :   188ea0: mov    $0x1,%r12d
+    0.00 :   188ea6: sub    %rax,%r12
+    0.00 :   188ea9: add    $0x28,%r15
+    0.00 :   188ead: jmp    188ebd <ring_indicators::replay_selected_indicators::<true>+0xc0d>
+    0.00 :   188eaf: nop
+    0.00 :   188eb0: add    $0x20,%r15
+    0.00 :   188eb4: inc    %r12
+    0.00 :   188eb7: cmp    $0x1,%r12
+    0.00 :   188ebb: je     188ed7 <ring_indicators::replay_selected_indicators::<true>+0xc27>
+    0.00 :   188ebd: cmpl   $0xa,-0x28(%r15)
+    0.00 :   188ec2: jne    188eb0 <ring_indicators::replay_selected_indicators::<true>+0xc00>
+    0.00 :   188ec4: mov    -0x20(%r15),%rax
+    0.00 :   188ec8: lock decq (%rax)
+    0.00 :   188ecc: jne    188eb0 <ring_indicators::replay_selected_indicators::<true>+0xc00>
+    0.00 :   188ece: lea    -0x20(%r15),%rdi
+    0.00 :   188ed2: call   *%r13
+    0.00 :   188ed5: jmp    188eb0 <ring_indicators::replay_selected_indicators::<true>+0xc00>
+    0.00 :   188ed7: mov    -0x128(%rbp),%rsi
+    0.00 :   188ede: test   %rsi,%rsi
+    0.00 :   188ee1: je     188ef9 <ring_indicators::replay_selected_indicators::<true>+0xc49>
+    0.00 :   188ee3: mov    -0x120(%rbp),%rdi
+    0.00 :   188eea: shl    $0x5,%rsi
+    0.00 :   188eee: mov    $0x8,%edx
+    0.00 :   188ef3: call   *0x4cd92f(%rip)        # 656828 <_DYNAMIC+0x250>
+    0.00 :   188ef9: vcvtsi2sd %r14d,%xmm15,%xmm0
+    0.00 :   188efe: vdivsd -0x12a5b6(%rip),%xmm0,%xmm0        # 5e950 <anon.302881b054364b6a607531d5857cc207.21.llvm.17631099894833310689+0x20>
+    0.00 :   188f06: vmovq  %rbx,%xmm1
+    0.00 :   188f0b: vpunpckldq -0x12cff3(%rip),%xmm1,%xmm1        # 5bf20 <anon.17ef0366e5253d2650f174f5210f92c1.157.llvm.8794511936088687088+0x740>
+    0.00 :   188f13: vsubpd -0x12d75b(%rip),%xmm1,%xmm1        # 5b7c0 <__abi_tag+0x5b4c4>
+    0.00 :   188f1b: vshufpd $0x1,%xmm1,%xmm1,%xmm2
+    0.00 :   188f20: vaddsd %xmm1,%xmm2,%xmm1
+    0.00 :   188f24: vaddsd %xmm1,%xmm0,%xmm0
+    0.00 :   188f28: add    $0x138,%rsp
+    0.00 :   188f2f: pop    %rbx
+    0.00 :   188f30: pop    %r12
+    0.00 :   188f32: pop    %r13
+    0.00 :   188f34: pop    %r14
+    0.00 :   188f36: pop    %r15
+    0.00 :   188f38: pop    %rbp
+    0.00 :   188f39: ret
+    0.00 :   188f3a: mov    %rax,%r13
+    0.00 :   188f3d: lea    0x4a2994(%rip),%rcx        # 62b8d8 <__frame_dummy_init_array_entry+0xf8>
+    0.00 :   188f44: jmp    188dbc <ring_indicators::replay_selected_indicators::<true>+0xb0c>
+    0.00 :   188f49: mov    %r13,%r15
+    0.00 :   188f4c: lea    0x4a2e45(%rip),%rdx        # 62bd98 <anon.51f5a2e49d3777b683f10d26060691e7.141.llvm.16023167956511520487+0xd8>
+    0.00 :   188f53: mov    %r15,%rdi
+    0.00 :   188f56: vzeroupper
+    0.00 :   188f59: call   *0x4cd8d9(%rip)        # 656838 <_DYNAMIC+0x260>
+    0.00 :   188f5f: ud2
+    0.00 :   188f61: mov    %r8,%r15
+    0.00 :   188f64: lea    0x4a2d85(%rip),%rdx        # 62bcf0 <anon.51f5a2e49d3777b683f10d26060691e7.141.llvm.16023167956511520487+0x30>
+    0.00 :   188f6b: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188f6d: mov    %rdi,%r15
+    0.00 :   188f70: mov    %r13,%rsi
+    0.00 :   188f73: lea    0x4a2d8e(%rip),%rdx        # 62bd08 <anon.51f5a2e49d3777b683f10d26060691e7.141.llvm.16023167956511520487+0x48>
+    0.00 :   188f7a: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188f7c: mov    %rdi,%r15
+    0.00 :   188f7f: lea    0x4a2d52(%rip),%rdx        # 62bcd8 <anon.51f5a2e49d3777b683f10d26060691e7.141.llvm.16023167956511520487+0x18>
+    0.00 :   188f86: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188f88: mov    %rdx,%r15
+    0.00 :   188f8b: lea    0x4a2b8e(%rip),%rdx        # 62bb20 <__frame_dummy_init_array_entry+0x340>
+    0.00 :   188f92: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188f94: mov    %r8,%r15
+    0.00 :   188f97: mov    %r13,%rsi
+    0.00 :   188f9a: lea    0x4a2d7f(%rip),%rdx        # 62bd20 <anon.51f5a2e49d3777b683f10d26060691e7.141.llvm.16023167956511520487+0x60>
+    0.00 :   188fa1: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188fa3: mov    %r8,%r15
+    0.00 :   188fa6: lea    0x4a2b8b(%rip),%rdx        # 62bb38 <__frame_dummy_init_array_entry+0x358>
+    0.00 :   188fad: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188faf: lea    0x4a287a(%rip),%rdx        # 62b830 <__frame_dummy_init_array_entry+0x50>
+    0.00 :   188fb6: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188fb8: mov    -0x58(%rbp),%rsi
+    0.00 :   188fbc: lea    0x4a289d(%rip),%rdx        # 62b860 <__frame_dummy_init_array_entry+0x80>
+    0.00 :   188fc3: mov    %rsi,%r15
+    0.00 :   188fc6: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188fc8: mov    %rdx,%r15
+    0.00 :   188fcb: lea    0x4a2b36(%rip),%rdx        # 62bb08 <__frame_dummy_init_array_entry+0x328>
+    0.00 :   188fd2: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188fd7: mov    %rax,%r15
+    0.00 :   188fda: lea    0x4a2e5f(%rip),%rdx        # 62be40 <anon.51f5a2e49d3777b683f10d26060691e7.141.llvm.16023167956511520487+0x180>
+    0.00 :   188fe1: jmp    188f53 <ring_indicators::replay_selected_indicators::<true>+0xca3>
+    0.00 :   188fe6: mov    %rax,%rbx
+    0.00 :   188fe9: jmp    189112 <ring_indicators::replay_selected_indicators::<true>+0xe62>
+    0.00 :   188fee: mov    %rax,%rbx
+    0.00 :   188ff1: jmp    189166 <ring_indicators::replay_selected_indicators::<true>+0xeb6>
+    0.00 :   188ff6: mov    %rax,%rbx
+    0.00 :   188ff9: test   %r12,%r12
+    0.00 :   188ffc: jne    18902c <ring_indicators::replay_selected_indicators::<true>+0xd7c>
+    0.00 :   188ffe: mov    -0x128(%rbp),%rsi
+    0.00 :   189005: test   %rsi,%rsi
+    0.00 :   189008: je     189172 <ring_indicators::replay_selected_indicators::<true>+0xec2>
+    0.00 :   18900e: mov    -0x120(%rbp),%rdi
+    0.00 :   189015: shl    $0x5,%rsi
+    0.00 :   189019: mov    $0x8,%edx
+    0.00 :   18901e: call   *0x4cd804(%rip)        # 656828 <_DYNAMIC+0x250>
+    0.00 :   189024: mov    %rbx,%rdi
+    0.00 :   189027: call   62a6e0 <_Unwind_Resume@plt>
+    0.00 :   18902c: neg    %r12
+    0.00 :   18902f: jmp    189049 <ring_indicators::replay_selected_indicators::<true>+0xd99>
+    0.00 :   189031: data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+    0.00 :   189040: add    $0x20,%r15
+    0.00 :   189044: dec    %r12
+    0.00 :   189047: je     188ffe <ring_indicators::replay_selected_indicators::<true>+0xd4e>
+    0.00 :   189049: cmpl   $0xa,-0x8(%r15)
+    0.00 :   18904e: jne    189040 <ring_indicators::replay_selected_indicators::<true>+0xd90>
+    0.00 :   189050: mov    (%r15),%rax
+    0.00 :   189053: lock decq (%rax)
+    0.00 :   189057: jne    189040 <ring_indicators::replay_selected_indicators::<true>+0xd90>
+    0.00 :   189059: mov    %r15,%rdi
+    0.00 :   18905c: call   *%r13
+    0.00 :   18905f: jmp    189040 <ring_indicators::replay_selected_indicators::<true>+0xd90>
+    0.00 :   189061: call   *0x4cd7d9(%rip)        # 656840 <_DYNAMIC+0x268>
+    0.00 :   189067: mov    %rax,%rbx
+    0.00 :   18906a: test   %r13,%r13
+    0.00 :   18906d: je     189094 <ring_indicators::replay_selected_indicators::<true>+0xde4>
+    0.00 :   18906f: add    $0xc8,%r12
+    0.00 :   189076: neg    %r13
+    0.00 :   189079: nopl   0x0(%rax)
+    0.00 :   189080: mov    %r12,%rdi
+    0.00 :   189083: call   1980c0 <core::ptr::drop_glue::<backtest_engine::indicator_plan::InstrumentIndicators>>
+    0.00 :   189088: add    $0xc8,%r12
+    0.00 :   18908f: dec    %r13
+    0.00 :   189092: jne    189080 <ring_indicators::replay_selected_indicators::<true>+0xdd0>
+    0.00 :   189094: mov    -0x48(%rbp),%rax
+    0.00 :   189098: test   %rax,%rax
+    0.00 :   18909b: je     189166 <ring_indicators::replay_selected_indicators::<true>+0xeb6>
+    0.00 :   1890a1: imul   $0xc8,%rax,%rsi
+    0.00 :   1890a8: mov    $0x8,%edx
+    0.00 :   1890ad: mov    %r15,%rdi
+    0.00 :   1890b0: jmp    189160 <ring_indicators::replay_selected_indicators::<true>+0xeb0>
+    0.00 :   1890b5: call   *0x4cd785(%rip)        # 656840 <_DYNAMIC+0x268>
+    0.00 :   1890bb: jmp    1890bf <ring_indicators::replay_selected_indicators::<true>+0xe0f>
+    0.00 :   1890bd: jmp    1890bf <ring_indicators::replay_selected_indicators::<true>+0xe0f>
+    0.00 :   1890bf: mov    -0x68(%rbp),%r14
+    0.00 :   1890c3: mov    -0x60(%rbp),%r12
+    0.00 :   1890c7: mov    %rax,%rbx
+    0.00 :   1890ca: test   %r12,%r12
+    0.00 :   1890cd: je     1890f4 <ring_indicators::replay_selected_indicators::<true>+0xe44>
+    0.00 :   1890cf: lea    0x30(%r14),%r15
+    0.00 :   1890d3: data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+    0.00 :   1890e0: mov    %r15,%rdi
+    0.00 :   1890e3: call   1982b0 <core::ptr::drop_glue::<backtest_engine::history::BarHistory>>
+    0.00 :   1890e8: add    $0x110,%r15
+    0.00 :   1890ef: dec    %r12
+    0.00 :   1890f2: jne    1890e0 <ring_indicators::replay_selected_indicators::<true>+0xe30>
+    0.00 :   1890f4: mov    -0x70(%rbp),%rax
+    0.00 :   1890f8: test   %rax,%rax
+    0.00 :   1890fb: je     189112 <ring_indicators::replay_selected_indicators::<true>+0xe62>
+    0.00 :   1890fd: imul   $0x110,%rax,%rsi
+    0.00 :   189104: mov    $0x8,%edx
+    0.00 :   189109: mov    %r14,%rdi
+    0.00 :   18910c: call   *0x4cd716(%rip)        # 656828 <_DYNAMIC+0x250>
+    0.00 :   189112: mov    -0x40(%rbp),%r14
+    0.00 :   189116: mov    -0x38(%rbp),%rax
+    0.00 :   18911a: test   %rax,%rax
+    0.00 :   18911d: je     189148 <ring_indicators::replay_selected_indicators::<true>+0xe98>
+    0.00 :   18911f: mov    $0x1,%r12d
+    0.00 :   189125: mov    %r14,%r15
+    0.00 :   189128: sub    %rax,%r12
+    0.00 :   18912b: nopl   0x0(%rax,%rax,1)
+    0.00 :   189130: mov    %r15,%rdi
+    0.00 :   189133: call   1980c0 <core::ptr::drop_glue::<backtest_engine::indicator_plan::InstrumentIndicators>>
+    0.00 :   189138: add    $0xc8,%r15
+    0.00 :   18913f: inc    %r12
+    0.00 :   189142: cmp    $0x1,%r12
+    0.00 :   189146: jne    189130 <ring_indicators::replay_selected_indicators::<true>+0xe80>
+    0.00 :   189148: mov    -0x48(%rbp),%rax
+    0.00 :   18914c: test   %rax,%rax
+    0.00 :   18914f: je     189166 <ring_indicators::replay_selected_indicators::<true>+0xeb6>
+    0.00 :   189151: imul   $0xc8,%rax,%rsi
+    0.00 :   189158: mov    $0x8,%edx
+    0.00 :   18915d: mov    %r14,%rdi
+    0.00 :   189160: call   *0x4cd6c2(%rip)        # 656828 <_DYNAMIC+0x250>
+    0.00 :   189166: lea    -0x128(%rbp),%rdi
+    0.00 :   18916d: call   18a830 <core::ptr::drop_glue::<backtest_engine::indicator_plan::IndicatorPlan>>
+    0.00 :   189172: mov    %rbx,%rdi
+    0.00 :   189175: call   62a6e0 <_Unwind_Resume@plt>
+    0.00 :   18917a: test   %r12,%r12
+    0.00 :   18917d: je     1891a4 <ring_indicators::replay_selected_indicators::<true>+0xef4>
+    0.00 :   18917f: add    $0xc8,%r15
+    0.00 :   189186: neg    %r12
+    0.00 :   189189: nopl   0x0(%rax)
+    0.00 :   189190: mov    %r15,%rdi
+    0.00 :   189193: call   1980c0 <core::ptr::drop_glue::<backtest_engine::indicator_plan::InstrumentIndicators>>
+    0.00 :   189198: add    $0xc8,%r15
+    0.00 :   18919f: dec    %r12
+    0.00 :   1891a2: jne    189190 <ring_indicators::replay_selected_indicators::<true>+0xee0>
+    0.00 :   1891a4: mov    -0x48(%rbp),%rax
+    0.00 :   1891a8: test   %rax,%rax
+    0.00 :   1891ab: je     1891ce <ring_indicators::replay_selected_indicators::<true>+0xf1e>
+    0.00 :   1891ad: imul   $0xc8,%rax,%rsi
+    0.00 :   1891b4: mov    $0x8,%edx
+    0.00 :   1891b9: mov    %r14,%rdi
+    0.00 :   1891bc: call   *0x4cd666(%rip)        # 656828 <_DYNAMIC+0x250>
+    0.00 :   1891c2: call   *0x4cd678(%rip)        # 656840 <_DYNAMIC+0x268>
+    0.00 :   1891c8: call   *0x4cd672(%rip)        # 656840 <_DYNAMIC+0x268>
+    0.00 :   1891ce: call   *0x4cd66c(%rip)        # 656840 <_DYNAMIC+0x268>

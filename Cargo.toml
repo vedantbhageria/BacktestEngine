@@ -1,0 +1,8 @@
+[package]
+name = "backtest_engine"
+version = "0.1.0"
+edition = "2024"
+description = "Incremental market indicators and rolling history for historical replay and live testing"
+
+[lib]
+path = "src/lib.rs"

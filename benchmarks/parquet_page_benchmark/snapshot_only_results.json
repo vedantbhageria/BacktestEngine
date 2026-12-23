@@ -1,0 +1,48 @@
+{
+  "candles": 13104000,
+  "default_queue_capacity": 64,
+  "indicators": 14,
+  "load_seconds": 1.236615494,
+  "measurements": [
+    {
+      "mode": "single_thread_snapshot",
+      "seconds": 2.477477551
+    },
+    {
+      "mode": "snapshot_64",
+      "seconds": 3.478535986
+    },
+    {
+      "mode": "snapshot_256",
+      "seconds": 3.232167545
+    },
+    {
+      "mode": "snapshot_64",
+      "seconds": 2.704769475
+    },
+    {
+      "mode": "snapshot_256",
+      "seconds": 2.8569276930000003
+    },
+    {
+      "mode": "single_thread_snapshot",
+      "seconds": 2.278635237
+    },
+    {
+      "mode": "snapshot_256",
+      "seconds": 2.857141409
+    },
+    {
+      "mode": "single_thread_snapshot",
+      "seconds": 2.2844649759999998
+    },
+    {
+      "mode": "snapshot_64",
+      "seconds": 2.789902648
+    }
+  ],
+  "packing_seconds": 0.434388008,
+  "retained_snapshot_bytes": 48000,
+  "snapshot_slot_bytes": 52800,
+  "timestamps": 131040
+}

@@ -1,0 +1,635 @@
+{
+  "source": "synthetic; simulated USDT pairs and prices; no claims about real listings",
+  "seed": 20261221,
+  "start_utc_inclusive": "2026-09-21T00:00:00Z",
+  "end_utc_exclusive": "2026-12-21T00:00:00Z",
+  "interval_ms": 60000,
+  "symbol_count": 100,
+  "rows_per_symbol": 131040,
+  "total_rows": 13104000,
+  "encoding": "Parquet, ZSTD level 1, delta-packed timestamps and prices",
+  "time_storage": "uint32 millisecond offsets aligned 1:1 with native calendar-month row groups",
+  "price_scale": 100000000,
+  "volume_scale": 100000000,
+  "row_groups_per_symbol": [
+    {
+      "base_ms": 1789948800000,
+      "rows": 14400
+    },
+    {
+      "base_ms": 1790812800000,
+      "rows": 44640
+    },
+    {
+      "base_ms": 1793491200000,
+      "rows": 43200
+    },
+    {
+      "base_ms": 1796083200000,
+      "rows": 28800
+    }
+  ],
+  "total_parquet_bytes": 220382996,
+  "files": [
+    {
+      "symbol": "BTCUSDT",
+      "file": "BTCUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2920467
+    },
+    {
+      "symbol": "ETHUSDT",
+      "file": "ETHUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2774391
+    },
+    {
+      "symbol": "SOLUSDT",
+      "file": "SOLUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2575883
+    },
+    {
+      "symbol": "BNBUSDT",
+      "file": "BNBUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2672378
+    },
+    {
+      "symbol": "XRPUSDT",
+      "file": "XRPUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2238209
+    },
+    {
+      "symbol": "ADAUSDT",
+      "file": "ADAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2113413
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "file": "DOGEUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2031459
+    },
+    {
+      "symbol": "TRXUSDT",
+      "file": "TRXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2084590
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "file": "AVAXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2402410
+    },
+    {
+      "symbol": "DOTUSDT",
+      "file": "DOTUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2295178
+    },
+    {
+      "symbol": "LINKUSDT",
+      "file": "LINKUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2355862
+    },
+    {
+      "symbol": "TONUSDT",
+      "file": "TONUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2291992
+    },
+    {
+      "symbol": "LTCUSDT",
+      "file": "LTCUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2508165
+    },
+    {
+      "symbol": "BCHUSDT",
+      "file": "BCHUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2611099
+    },
+    {
+      "symbol": "XLMUSDT",
+      "file": "XLMUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2063520
+    },
+    {
+      "symbol": "HBARUSDT",
+      "file": "HBARUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2020937
+    },
+    {
+      "symbol": "SUIUSDT",
+      "file": "SUIUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2240143
+    },
+    {
+      "symbol": "NEARUSDT",
+      "file": "NEARUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2242705
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "file": "ATOMUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2281167
+    },
+    {
+      "symbol": "APTUSDT",
+      "file": "APTUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2275061
+    },
+    {
+      "symbol": "UNIUSDT",
+      "file": "UNIUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2326167
+    },
+    {
+      "symbol": "ETCUSDT",
+      "file": "ETCUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2385333
+    },
+    {
+      "symbol": "ICPUSDT",
+      "file": "ICPUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2327961
+    },
+    {
+      "symbol": "FILUSDT",
+      "file": "FILUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2268579
+    },
+    {
+      "symbol": "OPUSDT",
+      "file": "OPUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2190903
+    },
+    {
+      "symbol": "ARBUSDT",
+      "file": "ARBUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2141412
+    },
+    {
+      "symbol": "INJUSDT",
+      "file": "INJUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2373991
+    },
+    {
+      "symbol": "AAVEUSDT",
+      "file": "AAVEUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2562083
+    },
+    {
+      "symbol": "RENDERUSDT",
+      "file": "RENDERUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2285768
+    },
+    {
+      "symbol": "FETUSDT",
+      "file": "FETUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2173292
+    },
+    {
+      "symbol": "SEIUSDT",
+      "file": "SEIUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2094144
+    },
+    {
+      "symbol": "TIAUSDT",
+      "file": "TIAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2256028
+    },
+    {
+      "symbol": "IMXUSDT",
+      "file": "IMXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2173363
+    },
+    {
+      "symbol": "STXUSDT",
+      "file": "STXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2192447
+    },
+    {
+      "symbol": "RUNEUSDT",
+      "file": "RUNEUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2237574
+    },
+    {
+      "symbol": "GRTUSDT",
+      "file": "GRTUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2064486
+    },
+    {
+      "symbol": "ALGOUSDT",
+      "file": "ALGOUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2073936
+    },
+    {
+      "symbol": "VETUSDT",
+      "file": "VETUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1876091
+    },
+    {
+      "symbol": "XTZUSDT",
+      "file": "XTZUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2163540
+    },
+    {
+      "symbol": "EOSUSDT",
+      "file": "EOSUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2126891
+    },
+    {
+      "symbol": "MKRUSDT",
+      "file": "MKRUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2572180
+    },
+    {
+      "symbol": "LDOUSDT",
+      "file": "LDOUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2201036
+    },
+    {
+      "symbol": "SANDUSDT",
+      "file": "SANDUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2096858
+    },
+    {
+      "symbol": "MANAUSDT",
+      "file": "MANAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2091239
+    },
+    {
+      "symbol": "AXSUSDT",
+      "file": "AXSUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2301068
+    },
+    {
+      "symbol": "FLOWUSDT",
+      "file": "FLOWUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2120225
+    },
+    {
+      "symbol": "EGLDUSDT",
+      "file": "EGLDUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2432349
+    },
+    {
+      "symbol": "KAVAUSDT",
+      "file": "KAVAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2090604
+    },
+    {
+      "symbol": "THETAUSDT",
+      "file": "THETAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2182468
+    },
+    {
+      "symbol": "ZILUSDT",
+      "file": "ZILUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1850909
+    },
+    {
+      "symbol": "NEOUSDT",
+      "file": "NEOUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2395517
+    },
+    {
+      "symbol": "IOTAUSDT",
+      "file": "IOTAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2043937
+    },
+    {
+      "symbol": "XMRUSDT",
+      "file": "XMRUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2541019
+    },
+    {
+      "symbol": "ZECUSDT",
+      "file": "ZECUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2439082
+    },
+    {
+      "symbol": "DASHUSDT",
+      "file": "DASHUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2416414
+    },
+    {
+      "symbol": "COMPUSDT",
+      "file": "COMPUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2481583
+    },
+    {
+      "symbol": "SNXUSDT",
+      "file": "SNXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2183790
+    },
+    {
+      "symbol": "CRVUSDT",
+      "file": "CRVUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2137621
+    },
+    {
+      "symbol": "DYDXUSDT",
+      "file": "DYDXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2153057
+    },
+    {
+      "symbol": "ENJUSDT",
+      "file": "ENJUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2039184
+    },
+    {
+      "symbol": "CHZUSDT",
+      "file": "CHZUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2011150
+    },
+    {
+      "symbol": "BATUSDT",
+      "file": "BATUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2064558
+    },
+    {
+      "symbol": "1INCHUSDT",
+      "file": "1INCHUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2070569
+    },
+    {
+      "symbol": "ZRXUSDT",
+      "file": "ZRXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2117901
+    },
+    {
+      "symbol": "KSMUSDT",
+      "file": "KSMUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2430961
+    },
+    {
+      "symbol": "MINAUSDT",
+      "file": "MINAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2109553
+    },
+    {
+      "symbol": "CELOUSDT",
+      "file": "CELOUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2121401
+    },
+    {
+      "symbol": "ROSEUSDT",
+      "file": "ROSEUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2013839
+    },
+    {
+      "symbol": "COTIUSDT",
+      "file": "COTIUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2023839
+    },
+    {
+      "symbol": "ANKRUSDT",
+      "file": "ANKRUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1922018
+    },
+    {
+      "symbol": "SKLUSDT",
+      "file": "SKLUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1940613
+    },
+    {
+      "symbol": "AUDIOUSDT",
+      "file": "AUDIOUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2045184
+    },
+    {
+      "symbol": "GALAUSDT",
+      "file": "GALAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1903564
+    },
+    {
+      "symbol": "ENSUSDT",
+      "file": "ENSUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2396718
+    },
+    {
+      "symbol": "MASKUSDT",
+      "file": "MASKUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2242257
+    },
+    {
+      "symbol": "LRCUSDT",
+      "file": "LRCUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2037027
+    },
+    {
+      "symbol": "QTUMUSDT",
+      "file": "QTUMUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2253708
+    },
+    {
+      "symbol": "RVNUSDT",
+      "file": "RVNUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1869050
+    },
+    {
+      "symbol": "ICXUSDT",
+      "file": "ICXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2038552
+    },
+    {
+      "symbol": "ONTUSDT",
+      "file": "ONTUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2084208
+    },
+    {
+      "symbol": "JASMYUSDT",
+      "file": "JASMYUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1888026
+    },
+    {
+      "symbol": "FLUXUSDT",
+      "file": "FLUXUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2108097
+    },
+    {
+      "symbol": "DCRUSDT",
+      "file": "DCRUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2368917
+    },
+    {
+      "symbol": "KDAUSDT",
+      "file": "KDAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2168673
+    },
+    {
+      "symbol": "BNTUSDT",
+      "file": "BNTUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2137366
+    },
+    {
+      "symbol": "BALUSDT",
+      "file": "BALUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2247785
+    },
+    {
+      "symbol": "YFIUSDT",
+      "file": "YFIUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2710589
+    },
+    {
+      "symbol": "UMAUSDT",
+      "file": "UMAUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2220293
+    },
+    {
+      "symbol": "SUSHIUSDT",
+      "file": "SUSHIUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2144504
+    },
+    {
+      "symbol": "KNCUSDT",
+      "file": "KNCUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2122650
+    },
+    {
+      "symbol": "SFPUSDT",
+      "file": "SFPUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2152200
+    },
+    {
+      "symbol": "WOOUSDT",
+      "file": "WOOUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2040984
+    },
+    {
+      "symbol": "GMTUSDT",
+      "file": "GMTUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2043519
+    },
+    {
+      "symbol": "ILVUSDT",
+      "file": "ILVUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2467645
+    },
+    {
+      "symbol": "ACHUSDT",
+      "file": "ACHUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1892532
+    },
+    {
+      "symbol": "ARUSDT",
+      "file": "ARUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2384979
+    },
+    {
+      "symbol": "KMNOUSDT",
+      "file": "KMNOUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2002072
+    },
+    {
+      "symbol": "JUPUSDT",
+      "file": "JUPUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2141786
+    },
+    {
+      "symbol": "PYTHUSDT",
+      "file": "PYTHUSDT.parquet",
+      "rows": 131040,
+      "bytes": 2054887
+    },
+    {
+      "symbol": "BONKUSDT",
+      "file": "BONKUSDT.parquet",
+      "rows": 131040,
+      "bytes": 1325664
+    }
+  ]
+}
