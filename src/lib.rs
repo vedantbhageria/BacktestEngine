@@ -11,3 +11,5 @@ pub mod execution;
 pub mod margin;
 pub mod portfolio;
 pub mod sandbox;
+
+mod active_slots;

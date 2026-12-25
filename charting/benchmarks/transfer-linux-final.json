@@ -1,0 +1,82 @@
+{
+  "rounds": 5,
+  "control": {
+    "bytes": 1042.0,
+    "first_byte_ms": 0.395,
+    "body_ms": 0.01,
+    "total_ms": 0.405,
+    "ipc_ms": 0.097
+  },
+  "compute_ms": 4741.243253000001,
+  "run_request": {
+    "bytes": 1484,
+    "first_byte_ms": 4741.942833992653,
+    "body_ms": 0.018010963685810566,
+    "total_ms": 4741.960844956338
+  },
+  "total_bars": 13104000,
+  "summary": {
+    "initial_equity": 100000.0,
+    "final_equity": 81766.57045768197,
+    "cash": 81750.92522503097,
+    "open_positions": 32,
+    "realized_pnl": -6375.57784169833,
+    "fees": 11857.8623508692,
+    "signals": 260885,
+    "orders": 260586,
+    "rejected_orders": 0,
+    "fills": 260586
+  },
+  "charts": [
+    {
+      "name": "viewport",
+      "symbol": "BTCUSDT",
+      "bytes": 47130,
+      "first_byte_ms": 0.955,
+      "body_ms": 0.035,
+      "total_ms": 0.99,
+      "ipc_ms": 0.439,
+      "mmap_ms": 0.046
+    },
+    {
+      "name": "1 day",
+      "symbol": "BTCUSDT",
+      "bytes": 112866,
+      "first_byte_ms": 0.662,
+      "body_ms": 0.048,
+      "total_ms": 0.71,
+      "ipc_ms": 0.293,
+      "mmap_ms": 0.033
+    },
+    {
+      "name": "7 days",
+      "symbol": "BTCUSDT",
+      "bytes": 779034,
+      "first_byte_ms": 1.996,
+      "body_ms": 0.467,
+      "total_ms": 2.407,
+      "ipc_ms": 1.008,
+      "mmap_ms": 0.04
+    },
+    {
+      "name": "all",
+      "symbol": "BTCUSDT",
+      "bytes": 10008058,
+      "first_byte_ms": 13.035,
+      "body_ms": 10.677,
+      "total_ms": 23.712,
+      "ipc_ms": 12.063,
+      "mmap_ms": 0.059
+    },
+    {
+      "name": "switch instrument",
+      "symbol": "ETHUSDT",
+      "bytes": 771850,
+      "first_byte_ms": 1.838,
+      "body_ms": 0.253,
+      "total_ms": 2.095,
+      "ipc_ms": 1.01,
+      "mmap_ms": 0.061
+    }
+  ]
+}

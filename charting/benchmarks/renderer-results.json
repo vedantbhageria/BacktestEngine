@@ -1,0 +1,2778 @@
+{
+  "dataset": {
+    "runId": "1798020426548845910-35",
+    "datasetBars": 13104000,
+    "instruments": 100,
+    "elapsedMs": 36667.0064,
+    "charts": [
+      {
+        "symbol": "1INCHUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "1INCHUSDT-7.f64",
+        "arrowBytes": 779138
+      },
+      {
+        "symbol": "AAVEUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "AAVEUSDT-7.f64",
+        "arrowBytes": 773162
+      },
+      {
+        "symbol": "ACHUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ACHUSDT-7.f64",
+        "arrowBytes": 775834
+      },
+      {
+        "symbol": "ADAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ADAUSDT-7.f64",
+        "arrowBytes": 780562
+      },
+      {
+        "symbol": "ALGOUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ALGOUSDT-7.f64",
+        "arrowBytes": 778882
+      },
+      {
+        "symbol": "ANKRUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ANKRUSDT-7.f64",
+        "arrowBytes": 778114
+      },
+      {
+        "symbol": "APTUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "APTUSDT-7.f64",
+        "arrowBytes": 781234
+      },
+      {
+        "symbol": "ARBUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ARBUSDT-7.f64",
+        "arrowBytes": 772866
+      },
+      {
+        "symbol": "ARUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ARUSDT-7.f64",
+        "arrowBytes": 781106
+      },
+      {
+        "symbol": "ATOMUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ATOMUSDT-7.f64",
+        "arrowBytes": 777370
+      },
+      {
+        "symbol": "AUDIOUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "AUDIOUSDT-7.f64",
+        "arrowBytes": 773146
+      },
+      {
+        "symbol": "AVAXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "AVAXUSDT-7.f64",
+        "arrowBytes": 776210
+      },
+      {
+        "symbol": "AXSUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "AXSUSDT-7.f64",
+        "arrowBytes": 778882
+      },
+      {
+        "symbol": "BALUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "BALUSDT-7.f64",
+        "arrowBytes": 777866
+      },
+      {
+        "symbol": "BATUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "BATUSDT-7.f64",
+        "arrowBytes": 775834
+      },
+      {
+        "symbol": "BCHUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "BCHUSDT-7.f64",
+        "arrowBytes": 775218
+      },
+      {
+        "symbol": "BNBUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "BNBUSDT-7.f64",
+        "arrowBytes": 774930
+      },
+      {
+        "symbol": "BNTUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "BNTUSDT-7.f64",
+        "arrowBytes": 784162
+      },
+      {
+        "symbol": "BONKUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "BONKUSDT-7.f64",
+        "arrowBytes": 774666
+      },
+      {
+        "symbol": "BTCUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "BTCUSDT-7.f64",
+        "arrowBytes": 779034
+      },
+      {
+        "symbol": "CELOUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "CELOUSDT-7.f64",
+        "arrowBytes": 775730
+      },
+      {
+        "symbol": "CHZUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "CHZUSDT-7.f64",
+        "arrowBytes": 776330
+      },
+      {
+        "symbol": "COMPUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "COMPUSDT-7.f64",
+        "arrowBytes": 780842
+      },
+      {
+        "symbol": "COTIUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "COTIUSDT-7.f64",
+        "arrowBytes": 773042
+      },
+      {
+        "symbol": "CRVUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "CRVUSDT-7.f64",
+        "arrowBytes": 772130
+      },
+      {
+        "symbol": "DASHUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "DASHUSDT-7.f64",
+        "arrowBytes": 774706
+      },
+      {
+        "symbol": "DCRUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "DCRUSDT-7.f64",
+        "arrowBytes": 776834
+      },
+      {
+        "symbol": "DOGEUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "DOGEUSDT-7.f64",
+        "arrowBytes": 775042
+      },
+      {
+        "symbol": "DOTUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "DOTUSDT-7.f64",
+        "arrowBytes": 772618
+      },
+      {
+        "symbol": "DYDXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "DYDXUSDT-7.f64",
+        "arrowBytes": 771978
+      },
+      {
+        "symbol": "EGLDUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "EGLDUSDT-7.f64",
+        "arrowBytes": 776194
+      },
+      {
+        "symbol": "ENJUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ENJUSDT-7.f64",
+        "arrowBytes": 773506
+      },
+      {
+        "symbol": "ENSUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ENSUSDT-7.f64",
+        "arrowBytes": 778010
+      },
+      {
+        "symbol": "EOSUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "EOSUSDT-7.f64",
+        "arrowBytes": 772218
+      },
+      {
+        "symbol": "ETCUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ETCUSDT-7.f64",
+        "arrowBytes": 773938
+      },
+      {
+        "symbol": "ETHUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ETHUSDT-7.f64",
+        "arrowBytes": 771858
+      },
+      {
+        "symbol": "FETUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "FETUSDT-7.f64",
+        "arrowBytes": 776242
+      },
+      {
+        "symbol": "FILUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "FILUSDT-7.f64",
+        "arrowBytes": 774794
+      },
+      {
+        "symbol": "FLOWUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "FLOWUSDT-7.f64",
+        "arrowBytes": 774298
+      },
+      {
+        "symbol": "FLUXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "FLUXUSDT-7.f64",
+        "arrowBytes": 778778
+      },
+      {
+        "symbol": "GALAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "GALAUSDT-7.f64",
+        "arrowBytes": 774274
+      },
+      {
+        "symbol": "GMTUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "GMTUSDT-7.f64",
+        "arrowBytes": 777258
+      },
+      {
+        "symbol": "GRTUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "GRTUSDT-7.f64",
+        "arrowBytes": 772394
+      },
+      {
+        "symbol": "HBARUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "HBARUSDT-7.f64",
+        "arrowBytes": 776450
+      },
+      {
+        "symbol": "ICPUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ICPUSDT-7.f64",
+        "arrowBytes": 773402
+      },
+      {
+        "symbol": "ICXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ICXUSDT-7.f64",
+        "arrowBytes": 772994
+      },
+      {
+        "symbol": "ILVUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ILVUSDT-7.f64",
+        "arrowBytes": 776874
+      },
+      {
+        "symbol": "IMXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "IMXUSDT-7.f64",
+        "arrowBytes": 769826
+      },
+      {
+        "symbol": "INJUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "INJUSDT-7.f64",
+        "arrowBytes": 779402
+      },
+      {
+        "symbol": "IOTAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "IOTAUSDT-7.f64",
+        "arrowBytes": 780706
+      },
+      {
+        "symbol": "JASMYUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "JASMYUSDT-7.f64",
+        "arrowBytes": 774802
+      },
+      {
+        "symbol": "JUPUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "JUPUSDT-7.f64",
+        "arrowBytes": 771738
+      },
+      {
+        "symbol": "KAVAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "KAVAUSDT-7.f64",
+        "arrowBytes": 776834
+      },
+      {
+        "symbol": "KDAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "KDAUSDT-7.f64",
+        "arrowBytes": 774162
+      },
+      {
+        "symbol": "KMNOUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "KMNOUSDT-7.f64",
+        "arrowBytes": 777978
+      },
+      {
+        "symbol": "KNCUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "KNCUSDT-7.f64",
+        "arrowBytes": 775322
+      },
+      {
+        "symbol": "KSMUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "KSMUSDT-7.f64",
+        "arrowBytes": 775074
+      },
+      {
+        "symbol": "LDOUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "LDOUSDT-7.f64",
+        "arrowBytes": 777866
+      },
+      {
+        "symbol": "LINKUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "LINKUSDT-7.f64",
+        "arrowBytes": 772730
+      },
+      {
+        "symbol": "LRCUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "LRCUSDT-7.f64",
+        "arrowBytes": 776618
+      },
+      {
+        "symbol": "LTCUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "LTCUSDT-7.f64",
+        "arrowBytes": 776090
+      },
+      {
+        "symbol": "MANAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "MANAUSDT-7.f64",
+        "arrowBytes": 773554
+      },
+      {
+        "symbol": "MASKUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "MASKUSDT-7.f64",
+        "arrowBytes": 778650
+      },
+      {
+        "symbol": "MINAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "MINAUSDT-7.f64",
+        "arrowBytes": 774050
+      },
+      {
+        "symbol": "MKRUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "MKRUSDT-7.f64",
+        "arrowBytes": 772890
+      },
+      {
+        "symbol": "NEARUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "NEARUSDT-7.f64",
+        "arrowBytes": 777490
+      },
+      {
+        "symbol": "NEOUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "NEOUSDT-7.f64",
+        "arrowBytes": 773634
+      },
+      {
+        "symbol": "ONTUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ONTUSDT-7.f64",
+        "arrowBytes": 772218
+      },
+      {
+        "symbol": "OPUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "OPUSDT-7.f64",
+        "arrowBytes": 778658
+      },
+      {
+        "symbol": "PYTHUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "PYTHUSDT-7.f64",
+        "arrowBytes": 773018
+      },
+      {
+        "symbol": "QTUMUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "QTUMUSDT-7.f64",
+        "arrowBytes": 773794
+      },
+      {
+        "symbol": "RENDERUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "RENDERUSDT-7.f64",
+        "arrowBytes": 773154
+      },
+      {
+        "symbol": "ROSEUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ROSEUSDT-7.f64",
+        "arrowBytes": 779010
+      },
+      {
+        "symbol": "RUNEUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "RUNEUSDT-7.f64",
+        "arrowBytes": 776234
+      },
+      {
+        "symbol": "RVNUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "RVNUSDT-7.f64",
+        "arrowBytes": 775826
+      },
+      {
+        "symbol": "SANDUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SANDUSDT-7.f64",
+        "arrowBytes": 779154
+      },
+      {
+        "symbol": "SEIUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SEIUSDT-7.f64",
+        "arrowBytes": 777738
+      },
+      {
+        "symbol": "SFPUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SFPUSDT-7.f64",
+        "arrowBytes": 774706
+      },
+      {
+        "symbol": "SKLUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SKLUSDT-7.f64",
+        "arrowBytes": 775186
+      },
+      {
+        "symbol": "SNXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SNXUSDT-7.f64",
+        "arrowBytes": 779802
+      },
+      {
+        "symbol": "SOLUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SOLUSDT-7.f64",
+        "arrowBytes": 777650
+      },
+      {
+        "symbol": "STXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "STXUSDT-7.f64",
+        "arrowBytes": 774810
+      },
+      {
+        "symbol": "SUIUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SUIUSDT-7.f64",
+        "arrowBytes": 775426
+      },
+      {
+        "symbol": "SUSHIUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "SUSHIUSDT-7.f64",
+        "arrowBytes": 775810
+      },
+      {
+        "symbol": "THETAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "THETAUSDT-7.f64",
+        "arrowBytes": 773762
+      },
+      {
+        "symbol": "TIAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "TIAUSDT-7.f64",
+        "arrowBytes": 776098
+      },
+      {
+        "symbol": "TONUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "TONUSDT-7.f64",
+        "arrowBytes": 771994
+      },
+      {
+        "symbol": "TRXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "TRXUSDT-7.f64",
+        "arrowBytes": 772250
+      },
+      {
+        "symbol": "UMAUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "UMAUSDT-7.f64",
+        "arrowBytes": 771322
+      },
+      {
+        "symbol": "UNIUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "UNIUSDT-7.f64",
+        "arrowBytes": 773794
+      },
+      {
+        "symbol": "VETUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "VETUSDT-7.f64",
+        "arrowBytes": 778282
+      },
+      {
+        "symbol": "WOOUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "WOOUSDT-7.f64",
+        "arrowBytes": 774018
+      },
+      {
+        "symbol": "XLMUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "XLMUSDT-7.f64",
+        "arrowBytes": 775338
+      },
+      {
+        "symbol": "XMRUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "XMRUSDT-7.f64",
+        "arrowBytes": 777498
+      },
+      {
+        "symbol": "XRPUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "XRPUSDT-7.f64",
+        "arrowBytes": 773282
+      },
+      {
+        "symbol": "XTZUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "XTZUSDT-7.f64",
+        "arrowBytes": 777866
+      },
+      {
+        "symbol": "YFIUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "YFIUSDT-7.f64",
+        "arrowBytes": 776962
+      },
+      {
+        "symbol": "ZECUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ZECUSDT-7.f64",
+        "arrowBytes": 771122
+      },
+      {
+        "symbol": "ZILUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ZILUSDT-7.f64",
+        "arrowBytes": 778266
+      },
+      {
+        "symbol": "ZRXUSDT",
+        "days": 7,
+        "rows": 10080,
+        "file": "ZRXUSDT-7.f64",
+        "arrowBytes": 775082
+      },
+      {
+        "symbol": "BTCUSDT",
+        "days": 91,
+        "rows": 131040,
+        "file": "BTCUSDT-91.f64",
+        "arrowBytes": 10008058
+      }
+    ]
+  },
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "logicalCpus": 22,
+    "ramBytes": 33736015872
+  },
+  "durationMs": 6500,
+  "repetitions": 2,
+  "results": [
+    {
+      "mode": "canvas",
+      "load": {
+        "datasetLoadMs": 242.40000009536743,
+        "rendererInitMs": 1.0999999046325684,
+        "firstChartMs": 616.5,
+        "totalLoadMs": 860,
+        "renderer": "Canvas 2D",
+        "series": 101,
+        "rows": 1139040
+      },
+      "gpu": {
+        "devices": [
+          {
+            "vendorId": 32902,
+            "deviceId": 32085,
+            "subSysId": 476254275,
+            "revision": 8,
+            "vendorString": "",
+            "deviceString": "Intel(R) Arc(TM) Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "32.0.101.6314"
+          },
+          {
+            "vendorId": 4318,
+            "deviceId": 10336,
+            "subSysId": 476254275,
+            "revision": 161,
+            "vendorString": "",
+            "deviceString": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "driverVendor": "NVIDIA",
+            "driverVersion": "32.0.16.1062"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "Microsoft",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "auxAttributes": {
+          "amdSwitchable": false,
+          "bgra8OverlaySupport": "SCALING",
+          "canSupportThreadedTextureMailbox": false,
+          "directComposition": true,
+          "directMLFeatureLevel": "Not supported",
+          "directRenderingVersion": "",
+          "displayType": "ANGLE_D3D11",
+          "dx11FeatureLevel": "Not supported",
+          "dx12FeatureLevel": "Not supported",
+          "glExtensions": "GL_AMD_performance_monitor GL_ANGLE_base_vertex_base_instance_shader_builtin GL_ANGLE_blob_cache GL_ANGLE_client_arrays GL_ANGLE_clip_cull_distance GL_ANGLE_copy_texture_3d GL_ANGLE_depth_texture GL_ANGLE_framebuffer_blit GL_ANGLE_framebuffer_multisample GL_ANGLE_get_serialized_context_string GL_ANGLE_get_tex_level_parameter GL_ANGLE_instanced_arrays GL_ANGLE_memory_size GL_ANGLE_multiview_multisample GL_ANGLE_pack_reverse_row_order GL_ANGLE_polygon_mode GL_ANGLE_program_binary_readiness_query GL_ANGLE_program_cache_control GL_ANGLE_provoking_vertex GL_ANGLE_renderability_validation GL_ANGLE_request_extension GL_ANGLE_robust_client_memory GL_ANGLE_shader_pixel_local_storage GL_ANGLE_shader_pixel_local_storage_coherent GL_ANGLE_stencil_texturing GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ANGLE_texture_multisample GL_ANGLE_texture_usage GL_ANGLE_translated_shader_source GL_APPLE_clip_distance GL_ARM_rgba8 GL_CHROMIUM_bind_generates_resource GL_CHROMIUM_bind_uniform_location GL_CHROMIUM_copy_compressed_texture GL_CHROMIUM_copy_texture GL_CHROMIUM_lose_context GL_EXT_EGL_image_external_wrap_modes GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_debug_label GL_EXT_debug_marker GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB GL_EXT_shader_texture_lod GL_EXT_texture_border_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_filter_anisotropic GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_rg GL_EXT_texture_storage GL_EXT_texture_type_2_10_10_10_REV GL_EXT_unpack_subimage GL_KHR_debug GL_KHR_parallel_shader_compile GL_KHR_robustness GL_NV_EGL_stream_consumer_external GL_NV_fence GL_NV_framebuffer_blit GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_shader_noperspective_interpolation GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_depth24 GL_OES_depth32 GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_get_program_binary GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_surfaceless_context GL_OES_texture_border_clamp GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_vertex_array_object GL_OVR_multiview GL_OVR_multiview2 ",
+          "glImplementationParts": "(gl=egl-angle,angle=d3d11)",
+          "glRenderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+          "glResetNotificationStrategy": 33362,
+          "glVendor": "Google Inc. (Intel)",
+          "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.29422 git hash: a7c669049dfa)",
+          "glWsExtensions": "EGL_EXT_create_context_robustness EGL_ANGLE_d3d_share_handle_client_buffer EGL_ANGLE_d3d_texture_client_buffer EGL_ANGLE_surface_d3d_texture_2d_share_handle EGL_ANGLE_query_surface_pointer EGL_ANGLE_window_fixed_size EGL_ANGLE_keyed_mutex EGL_ANGLE_surface_orientation EGL_ANGLE_direct_composition EGL_NV_post_sub_buffer EGL_KHR_create_context EGL_KHR_image EGL_KHR_image_base EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_gl_renderbuffer_image EGL_KHR_get_all_proc_addresses EGL_KHR_stream EGL_KHR_stream_consumer_gltexture EGL_NV_stream_consumer_gltexture_yuv EGL_ANGLE_stream_producer_d3d_texture EGL_ANGLE_create_context_webgl_compatibility EGL_CHROMIUM_create_context_bind_generates_resource EGL_CHROMIUM_sync_control EGL_EXT_pixel_format_float EGL_KHR_surfaceless_context EGL_ANGLE_display_texture_share_group EGL_ANGLE_display_semaphore_share_group EGL_ANGLE_create_context_client_arrays EGL_ANGLE_program_cache_control EGL_ANGLE_robust_resource_initialization EGL_ANGLE_create_context_extensions_enabled EGL_ANDROID_blob_cache EGL_ANDROID_recordable EGL_ANGLE_image_d3d11_texture EGL_ANGLE_create_context_backwards_compatible EGL_KHR_no_config_context EGL_KHR_create_context_no_error EGL_KHR_reusable_sync EGL_ANGLE_memory_usage_report EGL_ANGLE_query_renderer_strings ",
+          "glWsVendor": "Google Inc. (Intel)",
+          "glWsVersion": "1.5 (ANGLE 2.1.29422 git hash: a7c669049dfa)",
+          "inProcessGpu": false,
+          "initializationTime": 1.085899,
+          "isAsan": false,
+          "isClangCoverage": false,
+          "jpegDecodeAcceleratorSupported": false,
+          "nv12OverlaySupport": "SCALING",
+          "optimus": false,
+          "p010OverlaySupport": "SOFTWARE",
+          "passthroughCmdDecoder": true,
+          "pixelShaderVersion": "5.0",
+          "processCrashCount": 0,
+          "rgb10a2OverlaySupport": "SOFTWARE",
+          "sandboxed": true,
+          "skiaBackendType": "GaneshGL",
+          "subpixelFontRendering": true,
+          "supportsD3dSharedImages": true,
+          "supportsDirectML": false,
+          "supportsDx12": false,
+          "supportsOverlays": true,
+          "supportsVulkan": false,
+          "targetCpuBits": 64,
+          "vertexShaderVersion": "5.0",
+          "visibilityCallbackCallCount": 0,
+          "vulkanVersion": "Not supported",
+          "yuy2OverlaySupport": "SCALING"
+        },
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "enabled",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "enabled",
+          "video_encode": "enabled",
+          "webgl": "enabled",
+          "webgpu": "enabled",
+          "webnn": "disabled_off"
+        },
+        "driverBugWorkarounds": [
+          "d3d12_encode_packed_format_dpb_sizing",
+          "d3d12_persistent_upload_buffer_map",
+          "disable_d3d12_av1_multi_ref_encoding",
+          "disable_d3d12_h264_encoder_non_reference_frames",
+          "disable_d3d12_hevc_encoding",
+          "disable_decode_into_array_texture",
+          "disable_direct_composition_sw_video_overlays",
+          "disable_sharing_nv12_from_d3d11_to_d3d12",
+          "disable_vp_auto_hdr",
+          "dont_use_d3d11_initial_data",
+          "enable_webgl_timer_query_extensions",
+          "exit_on_context_lost",
+          "force_dcomp_triple_buffer_video_swap_chain",
+          "limit_d3d12_av1_profile_to_main",
+          "max_msaa_sample_count_4",
+          "msaa_is_slow",
+          "no_downscaled_overlay_promotion",
+          "supports_two_yuv_hardware_overlays",
+          "use_first_valid_ref_for_av1_invalid_ref",
+          "disabled_extension_GL_KHR_blend_equation_advanced",
+          "disabled_extension_GL_KHR_blend_equation_advanced_coherent"
+        ],
+        "videoDecoding": [],
+        "videoEncoding": []
+      },
+      "workloads": [
+        {
+          "workload": "single",
+          "round": 1,
+          "frames": 389,
+          "elapsedSeconds": 6.483299999999999,
+          "fps": 60.00030848487654,
+          "submitMedianMs": 0.5999999046325684,
+          "submitP95Ms": 1.2000000476837158,
+          "frameMedianMs": 16.69999999999891,
+          "frameP95Ms": 17.30000000000109,
+          "slowFrames": 0,
+          "medianRectangles": 2187,
+          "cpuCores": 0.438428051006127,
+          "cpuMachinePct": 1.9928547773005771,
+          "gpuBusiestEngineMeanPct": 5.6,
+          "gpuBusiestEnginePeakPct": 6,
+          "privateRamMedianMiB": 369.515625,
+          "workingSetMedianMiB": 589.21484375,
+          "sampleCount": 5,
+          "samples": [
+            {
+              "timestamp": 1798020775212,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 387690496,
+              "workingSetBytes": 617836544
+            },
+            {
+              "timestamp": 1798020776357,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 386908160,
+              "workingSetBytes": 617308160
+            },
+            {
+              "timestamp": 1798020777498,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 387465216,
+              "workingSetBytes": 617779200
+            },
+            {
+              "timestamp": 1798020778630,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 387366912,
+              "workingSetBytes": 617967616
+            },
+            {
+              "timestamp": 1798020779784,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 387624960,
+              "workingSetBytes": 618250240
+            }
+          ]
+        },
+        {
+          "workload": "single",
+          "round": 2,
+          "frames": 389,
+          "elapsedSeconds": 6.483399999999998,
+          "fps": 59.99938303976311,
+          "submitMedianMs": 0.5,
+          "submitP95Ms": 1,
+          "frameMedianMs": 16.69999999999709,
+          "frameP95Ms": 16.80000000000291,
+          "slowFrames": 0,
+          "medianRectangles": 2187,
+          "cpuCores": 0.3758730294419093,
+          "cpuMachinePct": 1.7085137701904969,
+          "gpuBusiestEngineMeanPct": 5.5,
+          "gpuBusiestEnginePeakPct": 6,
+          "privateRamMedianMiB": 386.7421875,
+          "workingSetMedianMiB": 606.34375,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020782003,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 388497408,
+              "workingSetBytes": 619376640
+            },
+            {
+              "timestamp": 1798020783112,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 388243456,
+              "workingSetBytes": 619163648
+            },
+            {
+              "timestamp": 1798020784220,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 388202496,
+              "workingSetBytes": 619397120
+            },
+            {
+              "timestamp": 1798020785339,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 405528576,
+              "workingSetBytes": 635797504
+            },
+            {
+              "timestamp": 1798020786453,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 408403968,
+              "workingSetBytes": 638369792
+            },
+            {
+              "timestamp": 1798020787568,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 408428544,
+              "workingSetBytes": 638377984
+            }
+          ]
+        },
+        {
+          "workload": "overview",
+          "round": 1,
+          "frames": 230,
+          "elapsedSeconds": 6.466599999999999,
+          "fps": 35.56737698326788,
+          "submitMedianMs": 6.5,
+          "submitP95Ms": 14.399999856948853,
+          "frameMedianMs": 16.799999999999272,
+          "frameP95Ms": 50.099999999998545,
+          "slowFrames": 105,
+          "medianRectangles": 22100,
+          "cpuCores": 1.3610839437074165,
+          "cpuMachinePct": 6.186745198670074,
+          "gpuBusiestEngineMeanPct": 5,
+          "gpuBusiestEnginePeakPct": 6,
+          "privateRamMedianMiB": 410.11328125,
+          "workingSetMedianMiB": 655.24609375,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020789778,
+              "gpuBusiestEnginePct": 4,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 4,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 430903296,
+              "workingSetBytes": 687284224
+            },
+            {
+              "timestamp": 1798020790890,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 430354432,
+              "workingSetBytes": 686809088
+            },
+            {
+              "timestamp": 1798020791997,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 429690880,
+              "workingSetBytes": 686833664
+            },
+            {
+              "timestamp": 1798020793097,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 430034944,
+              "workingSetBytes": 687783936
+            },
+            {
+              "timestamp": 1798020794202,
+              "gpuBusiestEnginePct": 4,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 4,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 429305856,
+              "workingSetBytes": 687075328
+            },
+            {
+              "timestamp": 1798020795300,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 409567232,
+              "workingSetBytes": 673763328
+            }
+          ]
+        },
+        {
+          "workload": "overview",
+          "round": 2,
+          "frames": 235,
+          "elapsedSeconds": 6.499899999999998,
+          "fps": 36.15440237542117,
+          "submitMedianMs": 6.400000095367432,
+          "submitP95Ms": 13.900000095367432,
+          "frameMedianMs": 16.700000000004366,
+          "frameP95Ms": 50.099999999998545,
+          "slowFrames": 106,
+          "medianRectangles": 23100,
+          "cpuCores": 1.3370622080960235,
+          "cpuMachinePct": 6.077555491345561,
+          "gpuBusiestEngineMeanPct": 5.166666666666667,
+          "gpuBusiestEnginePeakPct": 6,
+          "privateRamMedianMiB": 388.2421875,
+          "workingSetMedianMiB": 640.93359375,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020797498,
+              "gpuBusiestEnginePct": 4,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 4,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 406982656,
+              "workingSetBytes": 671850496
+            },
+            {
+              "timestamp": 1798020798602,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 406700032,
+              "workingSetBytes": 671698944
+            },
+            {
+              "timestamp": 1798020799699,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 407101440,
+              "workingSetBytes": 672067584
+            },
+            {
+              "timestamp": 1798020800796,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 409489408,
+              "workingSetBytes": 672567296
+            },
+            {
+              "timestamp": 1798020801903,
+              "gpuBusiestEnginePct": 4,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 4,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 406855680,
+              "workingSetBytes": 671870976
+            },
+            {
+              "timestamp": 1798020803001,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0
+              },
+              "privateBytes": 407617536,
+              "workingSetBytes": 672641024
+            }
+          ]
+        }
+      ],
+      "counterErrors": []
+    },
+    {
+      "mode": "webgl",
+      "load": {
+        "datasetLoadMs": 203,
+        "rendererInitMs": 504.40000009536743,
+        "firstChartMs": 4.099999904632568,
+        "totalLoadMs": 711.5,
+        "renderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "series": 101,
+        "rows": 1139040
+      },
+      "gpu": {
+        "devices": [
+          {
+            "vendorId": 32902,
+            "deviceId": 32085,
+            "subSysId": 476254275,
+            "revision": 8,
+            "vendorString": "",
+            "deviceString": "Intel(R) Arc(TM) Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "32.0.101.6314"
+          },
+          {
+            "vendorId": 4318,
+            "deviceId": 10336,
+            "subSysId": 476254275,
+            "revision": 161,
+            "vendorString": "",
+            "deviceString": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "driverVendor": "NVIDIA",
+            "driverVersion": "32.0.16.1062"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "Microsoft",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "auxAttributes": {
+          "amdSwitchable": false,
+          "bgra8OverlaySupport": "SCALING",
+          "canSupportThreadedTextureMailbox": false,
+          "directComposition": true,
+          "directMLFeatureLevel": "Not supported",
+          "directRenderingVersion": "",
+          "displayType": "ANGLE_D3D11",
+          "dx11FeatureLevel": "Not supported",
+          "dx12FeatureLevel": "Not supported",
+          "glExtensions": "GL_AMD_performance_monitor GL_ANGLE_base_vertex_base_instance_shader_builtin GL_ANGLE_blob_cache GL_ANGLE_client_arrays GL_ANGLE_clip_cull_distance GL_ANGLE_copy_texture_3d GL_ANGLE_depth_texture GL_ANGLE_framebuffer_blit GL_ANGLE_framebuffer_multisample GL_ANGLE_get_serialized_context_string GL_ANGLE_get_tex_level_parameter GL_ANGLE_instanced_arrays GL_ANGLE_memory_size GL_ANGLE_multiview_multisample GL_ANGLE_pack_reverse_row_order GL_ANGLE_polygon_mode GL_ANGLE_program_binary_readiness_query GL_ANGLE_program_cache_control GL_ANGLE_provoking_vertex GL_ANGLE_renderability_validation GL_ANGLE_request_extension GL_ANGLE_robust_client_memory GL_ANGLE_shader_pixel_local_storage GL_ANGLE_shader_pixel_local_storage_coherent GL_ANGLE_stencil_texturing GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ANGLE_texture_multisample GL_ANGLE_texture_usage GL_ANGLE_translated_shader_source GL_APPLE_clip_distance GL_ARM_rgba8 GL_CHROMIUM_bind_generates_resource GL_CHROMIUM_bind_uniform_location GL_CHROMIUM_copy_compressed_texture GL_CHROMIUM_copy_texture GL_CHROMIUM_lose_context GL_EXT_EGL_image_external_wrap_modes GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_debug_label GL_EXT_debug_marker GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB GL_EXT_shader_texture_lod GL_EXT_texture_border_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_filter_anisotropic GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_rg GL_EXT_texture_storage GL_EXT_texture_type_2_10_10_10_REV GL_EXT_unpack_subimage GL_KHR_debug GL_KHR_parallel_shader_compile GL_KHR_robustness GL_NV_EGL_stream_consumer_external GL_NV_fence GL_NV_framebuffer_blit GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_shader_noperspective_interpolation GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_depth24 GL_OES_depth32 GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_get_program_binary GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_surfaceless_context GL_OES_texture_border_clamp GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_vertex_array_object GL_OVR_multiview GL_OVR_multiview2 ",
+          "glImplementationParts": "(gl=egl-angle,angle=d3d11)",
+          "glRenderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+          "glResetNotificationStrategy": 33362,
+          "glVendor": "Google Inc. (Intel)",
+          "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.29422 git hash: a7c669049dfa)",
+          "glWsExtensions": "EGL_EXT_create_context_robustness EGL_ANGLE_d3d_share_handle_client_buffer EGL_ANGLE_d3d_texture_client_buffer EGL_ANGLE_surface_d3d_texture_2d_share_handle EGL_ANGLE_query_surface_pointer EGL_ANGLE_window_fixed_size EGL_ANGLE_keyed_mutex EGL_ANGLE_surface_orientation EGL_ANGLE_direct_composition EGL_NV_post_sub_buffer EGL_KHR_create_context EGL_KHR_image EGL_KHR_image_base EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_gl_renderbuffer_image EGL_KHR_get_all_proc_addresses EGL_KHR_stream EGL_KHR_stream_consumer_gltexture EGL_NV_stream_consumer_gltexture_yuv EGL_ANGLE_stream_producer_d3d_texture EGL_ANGLE_create_context_webgl_compatibility EGL_CHROMIUM_create_context_bind_generates_resource EGL_CHROMIUM_sync_control EGL_EXT_pixel_format_float EGL_KHR_surfaceless_context EGL_ANGLE_display_texture_share_group EGL_ANGLE_display_semaphore_share_group EGL_ANGLE_create_context_client_arrays EGL_ANGLE_program_cache_control EGL_ANGLE_robust_resource_initialization EGL_ANGLE_create_context_extensions_enabled EGL_ANDROID_blob_cache EGL_ANDROID_recordable EGL_ANGLE_image_d3d11_texture EGL_ANGLE_create_context_backwards_compatible EGL_KHR_no_config_context EGL_KHR_create_context_no_error EGL_KHR_reusable_sync EGL_ANGLE_memory_usage_report EGL_ANGLE_query_renderer_strings ",
+          "glWsVendor": "Google Inc. (Intel)",
+          "glWsVersion": "1.5 (ANGLE 2.1.29422 git hash: a7c669049dfa)",
+          "inProcessGpu": false,
+          "initializationTime": 0.934276,
+          "isAsan": false,
+          "isClangCoverage": false,
+          "jpegDecodeAcceleratorSupported": false,
+          "nv12OverlaySupport": "SCALING",
+          "optimus": false,
+          "p010OverlaySupport": "SOFTWARE",
+          "passthroughCmdDecoder": true,
+          "pixelShaderVersion": "5.0",
+          "processCrashCount": 0,
+          "rgb10a2OverlaySupport": "SOFTWARE",
+          "sandboxed": true,
+          "skiaBackendType": "GaneshGL",
+          "subpixelFontRendering": true,
+          "supportsD3dSharedImages": true,
+          "supportsDirectML": false,
+          "supportsDx12": false,
+          "supportsOverlays": true,
+          "supportsVulkan": false,
+          "targetCpuBits": 64,
+          "vertexShaderVersion": "5.0",
+          "visibilityCallbackCallCount": 0,
+          "vulkanVersion": "Not supported",
+          "yuy2OverlaySupport": "SCALING"
+        },
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "enabled",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "enabled",
+          "video_encode": "enabled",
+          "webgl": "enabled",
+          "webgpu": "enabled",
+          "webnn": "disabled_off"
+        },
+        "driverBugWorkarounds": [
+          "d3d12_encode_packed_format_dpb_sizing",
+          "d3d12_persistent_upload_buffer_map",
+          "disable_d3d12_av1_multi_ref_encoding",
+          "disable_d3d12_h264_encoder_non_reference_frames",
+          "disable_d3d12_hevc_encoding",
+          "disable_decode_into_array_texture",
+          "disable_direct_composition_sw_video_overlays",
+          "disable_sharing_nv12_from_d3d11_to_d3d12",
+          "disable_vp_auto_hdr",
+          "dont_use_d3d11_initial_data",
+          "enable_webgl_timer_query_extensions",
+          "exit_on_context_lost",
+          "force_dcomp_triple_buffer_video_swap_chain",
+          "limit_d3d12_av1_profile_to_main",
+          "max_msaa_sample_count_4",
+          "msaa_is_slow",
+          "no_downscaled_overlay_promotion",
+          "supports_two_yuv_hardware_overlays",
+          "use_first_valid_ref_for_av1_invalid_ref",
+          "disabled_extension_GL_KHR_blend_equation_advanced",
+          "disabled_extension_GL_KHR_blend_equation_advanced_coherent"
+        ],
+        "videoDecoding": [],
+        "videoEncoding": []
+      },
+      "workloads": [
+        {
+          "workload": "single",
+          "round": 1,
+          "frames": 389,
+          "elapsedSeconds": 6.4834,
+          "fps": 59.99938303976309,
+          "submitMedianMs": 0.09999990463256836,
+          "submitP95Ms": 0.20000004768371582,
+          "frameMedianMs": 16.69999999999891,
+          "frameP95Ms": 16.799999999999272,
+          "slowFrames": 0,
+          "medianRectangles": 2187,
+          "cpuCores": 0.4002565133588119,
+          "cpuMachinePct": 1.8193477879945994,
+          "gpuBusiestEngineMeanPct": 4.833333333333333,
+          "gpuBusiestEnginePeakPct": 5,
+          "privateRamMedianMiB": 456.2578125,
+          "workingSetMedianMiB": 736.82421875,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020812171,
+              "gpuBusiestEnginePct": 4,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 4
+              },
+              "privateBytes": 478420992,
+              "workingSetBytes": 772096000
+            },
+            {
+              "timestamp": 1798020813306,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 478441472,
+              "workingSetBytes": 772186112
+            },
+            {
+              "timestamp": 1798020814437,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 478523392,
+              "workingSetBytes": 772616192
+            },
+            {
+              "timestamp": 1798020815575,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 474394624,
+              "workingSetBytes": 768565248
+            },
+            {
+              "timestamp": 1798020816705,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 476479488,
+              "workingSetBytes": 775303168
+            },
+            {
+              "timestamp": 1798020817836,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 476872704,
+              "workingSetBytes": 773226496
+            }
+          ]
+        },
+        {
+          "workload": "single",
+          "round": 2,
+          "frames": 389,
+          "elapsedSeconds": 6.483299999999999,
+          "fps": 60.00030848487654,
+          "submitMedianMs": 0.09999990463256836,
+          "submitP95Ms": 0.20000004768371582,
+          "frameMedianMs": 16.69999999999709,
+          "frameP95Ms": 16.799999999999272,
+          "slowFrames": 0,
+          "medianRectangles": 2187,
+          "cpuCores": 0.20553451696442918,
+          "cpuMachinePct": 0.934247804383769,
+          "gpuBusiestEngineMeanPct": 5,
+          "gpuBusiestEnginePeakPct": 5,
+          "privateRamMedianMiB": 454.9296875,
+          "workingSetMedianMiB": 738.16015625,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020820102,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 477016064,
+              "workingSetBytes": 773611520
+            },
+            {
+              "timestamp": 1798020821224,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 477020160,
+              "workingSetBytes": 773656576
+            },
+            {
+              "timestamp": 1798020822353,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 477024256,
+              "workingSetBytes": 773734400
+            },
+            {
+              "timestamp": 1798020823484,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 477028352,
+              "workingSetBytes": 774017024
+            },
+            {
+              "timestamp": 1798020824624,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 496697344,
+              "workingSetBytes": 793354240
+            },
+            {
+              "timestamp": 1798020825751,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 496869376,
+              "workingSetBytes": 793440256
+            }
+          ]
+        },
+        {
+          "workload": "overview",
+          "round": 1,
+          "frames": 389,
+          "elapsedSeconds": 6.4833000000000025,
+          "fps": 60.000308484876506,
+          "submitMedianMs": 1.2000000476837158,
+          "submitP95Ms": 1.9000000953674316,
+          "frameMedianMs": 16.69999999999709,
+          "frameP95Ms": 16.799999999999272,
+          "slowFrames": 0,
+          "medianRectangles": 34300,
+          "cpuCores": 0.2743065008724263,
+          "cpuMachinePct": 1.2468477312383013,
+          "gpuBusiestEngineMeanPct": 5,
+          "gpuBusiestEnginePeakPct": 5,
+          "privateRamMedianMiB": 476.9453125,
+          "workingSetMedianMiB": 763.95703125,
+          "sampleCount": 5,
+          "samples": [
+            {
+              "timestamp": 1798020828019,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 497016832,
+              "workingSetBytes": 798707712
+            },
+            {
+              "timestamp": 1798020829151,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 497147904,
+              "workingSetBytes": 798769152
+            },
+            {
+              "timestamp": 1798020830286,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 508489728,
+              "workingSetBytes": 810266624
+            },
+            {
+              "timestamp": 1798020831421,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 503218176,
+              "workingSetBytes": 805142528
+            },
+            {
+              "timestamp": 1798020832581,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 500113408,
+              "workingSetBytes": 801067008
+            }
+          ]
+        },
+        {
+          "workload": "overview",
+          "round": 2,
+          "frames": 389,
+          "elapsedSeconds": 6.4833000000000025,
+          "fps": 60.000308484876506,
+          "submitMedianMs": 1.2999999523162842,
+          "submitP95Ms": 2.299999952316284,
+          "frameMedianMs": 16.69999999999709,
+          "frameP95Ms": 16.799999999999272,
+          "slowFrames": 0,
+          "medianRectangles": 34300,
+          "cpuCores": 0.3108231705912998,
+          "cpuMachinePct": 1.4128325935968173,
+          "gpuBusiestEngineMeanPct": 4.833333333333333,
+          "gpuBusiestEnginePeakPct": 5,
+          "privateRamMedianMiB": 392.23046875,
+          "workingSetMedianMiB": 630.125,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020834910,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 429060096,
+              "workingSetBytes": 678096896
+            },
+            {
+              "timestamp": 1798020836042,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 413102080,
+              "workingSetBytes": 662216704
+            },
+            {
+              "timestamp": 1798020837197,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 411283456,
+              "workingSetBytes": 660512768
+            },
+            {
+              "timestamp": 1798020838317,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 411283456,
+              "workingSetBytes": 660566016
+            },
+            {
+              "timestamp": 1798020839436,
+              "gpuBusiestEnginePct": 5,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5
+              },
+              "privateBytes": 411238400,
+              "workingSetBytes": 660692992
+            },
+            {
+              "timestamp": 1798020840585,
+              "gpuBusiestEnginePct": 4,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 4
+              },
+              "privateBytes": 411238400,
+              "workingSetBytes": 660733952
+            }
+          ]
+        }
+      ],
+      "counterErrors": []
+    },
+    {
+      "mode": "webgpu",
+      "load": {
+        "datasetLoadMs": 253.20000004768372,
+        "rendererInitMs": 1073.5,
+        "firstChartMs": 23.600000143051147,
+        "totalLoadMs": 1350.3000001907349,
+        "renderer": {
+          "vendor": "intel",
+          "architecture": "xe-lpg",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "series": 101,
+        "rows": 1139040
+      },
+      "gpu": {
+        "devices": [
+          {
+            "vendorId": 32902,
+            "deviceId": 32085,
+            "subSysId": 476254275,
+            "revision": 8,
+            "vendorString": "",
+            "deviceString": "Intel(R) Arc(TM) Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "32.0.101.6314"
+          },
+          {
+            "vendorId": 4318,
+            "deviceId": 10336,
+            "subSysId": 476254275,
+            "revision": 161,
+            "vendorString": "",
+            "deviceString": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "driverVendor": "NVIDIA",
+            "driverVersion": "32.0.16.1062"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "Microsoft",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "auxAttributes": {
+          "amdSwitchable": false,
+          "bgra8OverlaySupport": "SCALING",
+          "canSupportThreadedTextureMailbox": false,
+          "directComposition": true,
+          "directMLFeatureLevel": "Not supported",
+          "directRenderingVersion": "",
+          "displayType": "ANGLE_D3D11",
+          "dx11FeatureLevel": "Not supported",
+          "dx12FeatureLevel": "Not supported",
+          "glExtensions": "GL_AMD_performance_monitor GL_ANGLE_base_vertex_base_instance_shader_builtin GL_ANGLE_blob_cache GL_ANGLE_client_arrays GL_ANGLE_clip_cull_distance GL_ANGLE_copy_texture_3d GL_ANGLE_depth_texture GL_ANGLE_framebuffer_blit GL_ANGLE_framebuffer_multisample GL_ANGLE_get_serialized_context_string GL_ANGLE_get_tex_level_parameter GL_ANGLE_instanced_arrays GL_ANGLE_memory_size GL_ANGLE_multiview_multisample GL_ANGLE_pack_reverse_row_order GL_ANGLE_polygon_mode GL_ANGLE_program_binary_readiness_query GL_ANGLE_program_cache_control GL_ANGLE_provoking_vertex GL_ANGLE_renderability_validation GL_ANGLE_request_extension GL_ANGLE_robust_client_memory GL_ANGLE_shader_pixel_local_storage GL_ANGLE_shader_pixel_local_storage_coherent GL_ANGLE_stencil_texturing GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ANGLE_texture_multisample GL_ANGLE_texture_usage GL_ANGLE_translated_shader_source GL_APPLE_clip_distance GL_ARM_rgba8 GL_CHROMIUM_bind_generates_resource GL_CHROMIUM_bind_uniform_location GL_CHROMIUM_copy_compressed_texture GL_CHROMIUM_copy_texture GL_CHROMIUM_lose_context GL_EXT_EGL_image_external_wrap_modes GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_conservative_depth GL_EXT_debug_label GL_EXT_debug_marker GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB GL_EXT_shader_texture_lod GL_EXT_texture_border_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_filter_anisotropic GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_rg GL_EXT_texture_storage GL_EXT_texture_type_2_10_10_10_REV GL_EXT_unpack_subimage GL_KHR_debug GL_KHR_parallel_shader_compile GL_KHR_robustness GL_NV_EGL_stream_consumer_external GL_NV_fence GL_NV_framebuffer_blit GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_shader_noperspective_interpolation GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_depth24 GL_OES_depth32 GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_get_program_binary GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_surfaceless_context GL_OES_texture_border_clamp GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_vertex_array_object GL_OVR_multiview GL_OVR_multiview2 ",
+          "glImplementationParts": "(gl=egl-angle,angle=d3d11)",
+          "glRenderer": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+          "glResetNotificationStrategy": 33362,
+          "glVendor": "Google Inc. (Intel)",
+          "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.29422 git hash: a7c669049dfa)",
+          "glWsExtensions": "EGL_EXT_create_context_robustness EGL_ANGLE_d3d_share_handle_client_buffer EGL_ANGLE_d3d_texture_client_buffer EGL_ANGLE_surface_d3d_texture_2d_share_handle EGL_ANGLE_query_surface_pointer EGL_ANGLE_window_fixed_size EGL_ANGLE_keyed_mutex EGL_ANGLE_surface_orientation EGL_ANGLE_direct_composition EGL_NV_post_sub_buffer EGL_KHR_create_context EGL_KHR_image EGL_KHR_image_base EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_gl_renderbuffer_image EGL_KHR_get_all_proc_addresses EGL_KHR_stream EGL_KHR_stream_consumer_gltexture EGL_NV_stream_consumer_gltexture_yuv EGL_ANGLE_stream_producer_d3d_texture EGL_ANGLE_create_context_webgl_compatibility EGL_CHROMIUM_create_context_bind_generates_resource EGL_CHROMIUM_sync_control EGL_EXT_pixel_format_float EGL_KHR_surfaceless_context EGL_ANGLE_display_texture_share_group EGL_ANGLE_display_semaphore_share_group EGL_ANGLE_create_context_client_arrays EGL_ANGLE_program_cache_control EGL_ANGLE_robust_resource_initialization EGL_ANGLE_create_context_extensions_enabled EGL_ANDROID_blob_cache EGL_ANDROID_recordable EGL_ANGLE_image_d3d11_texture EGL_ANGLE_create_context_backwards_compatible EGL_KHR_no_config_context EGL_KHR_create_context_no_error EGL_KHR_reusable_sync EGL_ANGLE_memory_usage_report EGL_ANGLE_query_renderer_strings ",
+          "glWsVendor": "Google Inc. (Intel)",
+          "glWsVersion": "1.5 (ANGLE 2.1.29422 git hash: a7c669049dfa)",
+          "inProcessGpu": false,
+          "initializationTime": 0.914237,
+          "isAsan": false,
+          "isClangCoverage": false,
+          "jpegDecodeAcceleratorSupported": false,
+          "nv12OverlaySupport": "SCALING",
+          "optimus": false,
+          "p010OverlaySupport": "SOFTWARE",
+          "passthroughCmdDecoder": true,
+          "pixelShaderVersion": "5.0",
+          "processCrashCount": 0,
+          "rgb10a2OverlaySupport": "SOFTWARE",
+          "sandboxed": true,
+          "skiaBackendType": "GaneshGL",
+          "subpixelFontRendering": true,
+          "supportsD3dSharedImages": true,
+          "supportsDirectML": false,
+          "supportsDx12": false,
+          "supportsOverlays": true,
+          "supportsVulkan": false,
+          "targetCpuBits": 64,
+          "vertexShaderVersion": "5.0",
+          "visibilityCallbackCallCount": 0,
+          "vulkanVersion": "Not supported",
+          "yuy2OverlaySupport": "SCALING"
+        },
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "enabled",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "enabled",
+          "video_encode": "enabled",
+          "webgl": "enabled",
+          "webgpu": "enabled",
+          "webnn": "disabled_off"
+        },
+        "driverBugWorkarounds": [
+          "d3d12_encode_packed_format_dpb_sizing",
+          "d3d12_persistent_upload_buffer_map",
+          "disable_d3d12_av1_multi_ref_encoding",
+          "disable_d3d12_h264_encoder_non_reference_frames",
+          "disable_d3d12_hevc_encoding",
+          "disable_decode_into_array_texture",
+          "disable_direct_composition_sw_video_overlays",
+          "disable_sharing_nv12_from_d3d11_to_d3d12",
+          "disable_vp_auto_hdr",
+          "dont_use_d3d11_initial_data",
+          "enable_webgl_timer_query_extensions",
+          "exit_on_context_lost",
+          "force_dcomp_triple_buffer_video_swap_chain",
+          "limit_d3d12_av1_profile_to_main",
+          "max_msaa_sample_count_4",
+          "msaa_is_slow",
+          "no_downscaled_overlay_promotion",
+          "supports_two_yuv_hardware_overlays",
+          "use_first_valid_ref_for_av1_invalid_ref",
+          "disabled_extension_GL_KHR_blend_equation_advanced",
+          "disabled_extension_GL_KHR_blend_equation_advanced_coherent"
+        ],
+        "videoDecoding": [],
+        "videoEncoding": []
+      },
+      "workloads": [
+        {
+          "workload": "single",
+          "round": 1,
+          "frames": 390,
+          "elapsedSeconds": 6.499900000000001,
+          "fps": 60.00092309112447,
+          "submitMedianMs": 0.2999999523162842,
+          "submitP95Ms": 0.5,
+          "frameMedianMs": 16.69999999999891,
+          "frameP95Ms": 16.799999999999272,
+          "slowFrames": 0,
+          "medianRectangles": 2187,
+          "cpuCores": 0.3682478859654881,
+          "cpuMachinePct": 1.673854027115855,
+          "gpuBusiestEngineMeanPct": 8.5,
+          "gpuBusiestEnginePeakPct": 10,
+          "privateRamMedianMiB": 428.20703125,
+          "workingSetMedianMiB": 648.30078125,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020851534,
+              "gpuBusiestEnginePct": 6,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 6,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 448114688,
+              "workingSetBytes": 678449152
+            },
+            {
+              "timestamp": 1798020852692,
+              "gpuBusiestEnginePct": 8,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 8,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 448454656,
+              "workingSetBytes": 678936576
+            },
+            {
+              "timestamp": 1798020853837,
+              "gpuBusiestEnginePct": 8,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 8,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 448647168,
+              "workingSetBytes": 679288832
+            },
+            {
+              "timestamp": 1798020854989,
+              "gpuBusiestEnginePct": 9,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 9,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 449007616,
+              "workingSetBytes": 679792640
+            },
+            {
+              "timestamp": 1798020856146,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 449212416,
+              "workingSetBytes": 680030208
+            },
+            {
+              "timestamp": 1798020857298,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 449658880,
+              "workingSetBytes": 680452096
+            }
+          ]
+        },
+        {
+          "workload": "single",
+          "round": 2,
+          "frames": 389,
+          "elapsedSeconds": 6.483399999999998,
+          "fps": 59.99938303976311,
+          "submitMedianMs": 0.20000004768371582,
+          "submitP95Ms": 0.40000009536743164,
+          "frameMedianMs": 16.69999999999709,
+          "frameP95Ms": 16.799999999999272,
+          "slowFrames": 0,
+          "medianRectangles": 2187,
+          "cpuCores": 0.3096146131525503,
+          "cpuMachinePct": 1.4073391506934103,
+          "gpuBusiestEngineMeanPct": 9.833333333333334,
+          "gpuBusiestEnginePeakPct": 10,
+          "privateRamMedianMiB": 448.71484375,
+          "workingSetMedianMiB": 668.52734375,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020859568,
+              "gpuBusiestEnginePct": 9,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 9,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450539520,
+              "workingSetBytes": 681795584
+            },
+            {
+              "timestamp": 1798020860677,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450723840,
+              "workingSetBytes": 682242048
+            },
+            {
+              "timestamp": 1798020861807,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 467451904,
+              "workingSetBytes": 698667008
+            },
+            {
+              "timestamp": 1798020862954,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 470511616,
+              "workingSetBytes": 701001728
+            },
+            {
+              "timestamp": 1798020864073,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 470654976,
+              "workingSetBytes": 701227008
+            },
+            {
+              "timestamp": 1798020865192,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 471085056,
+              "workingSetBytes": 701472768
+            }
+          ]
+        },
+        {
+          "workload": "overview",
+          "round": 1,
+          "frames": 389,
+          "elapsedSeconds": 6.483400000000001,
+          "fps": 59.999383039763075,
+          "submitMedianMs": 1.8999998569488525,
+          "submitP95Ms": 3.200000047683716,
+          "frameMedianMs": 16.69999999999709,
+          "frameP95Ms": 16.799999999999272,
+          "slowFrames": 0,
+          "medianRectangles": 34300,
+          "cpuCores": 0.4023370263722615,
+          "cpuMachinePct": 1.8288046653284613,
+          "gpuBusiestEngineMeanPct": 10,
+          "gpuBusiestEnginePeakPct": 11,
+          "privateRamMedianMiB": 449.7109375,
+          "workingSetMedianMiB": 673,
+          "sampleCount": 5,
+          "samples": [
+            {
+              "timestamp": 1798020867425,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 471556096,
+              "workingSetBytes": 706572288
+            },
+            {
+              "timestamp": 1798020868557,
+              "gpuBusiestEnginePct": 9,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 9,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 472018944,
+              "workingSetBytes": 705691648
+            },
+            {
+              "timestamp": 1798020869670,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 472203264,
+              "workingSetBytes": 707432448
+            },
+            {
+              "timestamp": 1798020870793,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 457707520,
+              "workingSetBytes": 694075392
+            },
+            {
+              "timestamp": 1798020871916,
+              "gpuBusiestEnginePct": 11,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 11,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450789376,
+              "workingSetBytes": 694743040
+            }
+          ]
+        },
+        {
+          "workload": "overview",
+          "round": 2,
+          "frames": 389,
+          "elapsedSeconds": 6.483299999999995,
+          "fps": 60.00030848487657,
+          "submitMedianMs": 2,
+          "submitP95Ms": 3.299999952316284,
+          "frameMedianMs": 16.69999999999709,
+          "frameP95Ms": 16.80000000000291,
+          "slowFrames": 0,
+          "medianRectangles": 34300,
+          "cpuCores": 0.42653123289468386,
+          "cpuMachinePct": 1.9387783313394722,
+          "gpuBusiestEngineMeanPct": 8.666666666666666,
+          "gpuBusiestEnginePeakPct": 10,
+          "privateRamMedianMiB": 429.5390625,
+          "workingSetMedianMiB": 662.5234375,
+          "sampleCount": 6,
+          "samples": [
+            {
+              "timestamp": 1798020874166,
+              "gpuBusiestEnginePct": 10,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 449998848,
+              "workingSetBytes": 694472704
+            },
+            {
+              "timestamp": 1798020875283,
+              "gpuBusiestEnginePct": 9,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 9,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450011136,
+              "workingSetBytes": 694484992
+            },
+            {
+              "timestamp": 1798020876424,
+              "gpuBusiestEnginePct": 9,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 9,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450273280,
+              "workingSetBytes": 694554624
+            },
+            {
+              "timestamp": 1798020877540,
+              "gpuBusiestEnginePct": 8,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 8,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450404352,
+              "workingSetBytes": 694706176
+            },
+            {
+              "timestamp": 1798020878666,
+              "gpuBusiestEnginePct": 8,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 8,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450404352,
+              "workingSetBytes": 694706176
+            },
+            {
+              "timestamp": 1798020879793,
+              "gpuBusiestEnginePct": 8,
+              "gpuEngines": {
+                "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 8,
+                "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+                "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+              },
+              "privateBytes": 450465792,
+              "workingSetBytes": 694898688
+            }
+          ]
+        }
+      ],
+      "counterErrors": []
+    }
+  ]
+}

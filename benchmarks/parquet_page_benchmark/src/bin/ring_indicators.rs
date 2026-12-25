@@ -107,7 +107,13 @@ impl execution_replay::Feed for MinuteStateReplay<'_> {
     fn opening_events(&self) -> usize { if self.include_opens { self.packed.len() } else { 0 } }
     fn opening_batches(&self) -> usize { self.opening_events() / SYMBOLS }
     fn produce(&self, producer: &mut IndicatorProducer, tx: &mut SnapshotBlockProducer) -> Result<()> {
-        let timestamps = self.timestamps();
+        execution_replay::Scheduled::drive(self, producer, tx)
+    }
+}
+
+impl execution_replay::Scheduled for MinuteStateReplay<'_> {
+    fn drive(&self, producer: &mut IndicatorProducer, tx: &mut impl execution_replay::Output) -> Result<()> {
+        let timestamps = execution_replay::Feed::timestamps(self);
         let mut index = 0;
         while index < timestamps {
             tx.publish(|block| {
@@ -127,7 +133,7 @@ impl execution_replay::Feed for MinuteStateReplay<'_> {
                     index += 1;
                 }
                 Ok(())
-            }).map_err(|error| anyhow::anyhow!("Candle producer failed: {error:?}"))?;
+            })?;
         }
         Ok(())
     }
@@ -764,21 +770,22 @@ struct Report {
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    ensure!(args.len() == 3 || (args.len() == 4 && matches!(args[3].as_str(), "profile" | "layout" | "optimize" | "selection" | "plan_profile" | "manual_profile" | "dispatch" | "all_dispatch" | "fused_compare" | "pipeline" | "snapshot_pipeline" | "market_state" | "execution" | "portfolio" | "fifo_blocks" | "queue_wait" | "sandbox")),
-            "Usage: ring_indicators DATASET_DIR REPORT_PATH [profile|layout|optimize|selection|plan_profile|manual_profile|dispatch|all_dispatch|fused_compare|pipeline|snapshot_pipeline|market_state|execution|portfolio|fifo_blocks|queue_wait|sandbox]");
+    ensure!(args.len() == 3 || (args.len() == 4 && matches!(args[3].as_str(), "profile" | "layout" | "optimize" | "selection" | "plan_profile" | "manual_profile" | "dispatch" | "all_dispatch" | "fused_compare" | "pipeline" | "snapshot_pipeline" | "market_state" | "execution" | "portfolio" | "fifo_blocks" | "queue_wait" | "compare" | "sandbox")),
+            "Usage: ring_indicators DATASET_DIR REPORT_PATH [profile|layout|optimize|selection|plan_profile|manual_profile|dispatch|all_dispatch|fused_compare|pipeline|snapshot_pipeline|market_state|execution|portfolio|fifo_blocks|queue_wait|compare|sandbox]");
     let path = Path::new(&args[2]);
     ensure!(!path.exists(), "Report already exists");
     let started = Instant::now();
     let (start, symbols) = load(Path::new(&args[1]))?;
     let load_seconds = started.elapsed().as_secs_f64();
     println!("Loaded and validated {} bars in {:.3}s", ROWS * SYMBOLS, load_seconds);
-    if args.get(3).is_some_and(|mode| matches!(mode.as_str(), "execution" | "portfolio" | "fifo_blocks" | "queue_wait" | "sandbox")) {
+    if args.get(3).is_some_and(|mode| matches!(mode.as_str(), "execution" | "portfolio" | "fifo_blocks" | "queue_wait" | "compare" | "sandbox")) {
         let packed = pack_dense_batches(&symbols);
         let registry = MarketRegistry::new(vec![MarketDefinition::new("Synthetic crypto", symbols.iter().map(|columns| columns.symbol.clone()).collect())?])?;
-        let feed = MinuteStateReplay { start_ms: start, packed: &packed, include_opens: args[3] == "sandbox" };
+        let feed = MinuteStateReplay { start_ms: start, packed: &packed, include_opens: matches!(args[3].as_str(), "sandbox" | "compare") };
         return match args[3].as_str() {
             "portfolio" | "sandbox" => execution_replay::portfolio_benchmark(&feed, &registry, "crypto_1m", path),
             "fifo_blocks" => execution_replay::block_benchmark(&feed, &registry, "crypto_1m", path),
+            "compare" => execution_replay::compare(&feed, &registry, "minute_candles", path),
             "queue_wait" => execution_replay::wait_benchmark(&feed, &registry, "crypto_1m", path),
             _ => execution_replay::benchmark(&feed, &registry, "crypto_1m", path),
         };

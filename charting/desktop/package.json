@@ -1,0 +1,8 @@
+{
+  "name": "backtest-engine-desktop",
+  "productName": "Backtest Engine",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "description": "Desktop dashboard for the VM backtest engine"
+}

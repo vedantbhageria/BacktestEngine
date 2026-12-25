@@ -362,6 +362,12 @@ impl execution_replay::Feed for ExecutionTickFeed<'_> {
     fn events(&self) -> usize { self.entries.len() }
     fn timestamps(&self) -> usize { self.buckets }
     fn produce(&self, producer: &mut IndicatorProducer, tx: &mut SnapshotBlockProducer) -> Result<()> {
+        execution_replay::Scheduled::drive(self, producer, tx)
+    }
+}
+
+impl execution_replay::Scheduled for ExecutionTickFeed<'_> {
+    fn drive(&self, producer: &mut IndicatorProducer, tx: &mut impl execution_replay::Output) -> Result<()> {
         let mut positions = [0_usize; SYMBOLS];
         let mut observations = Vec::<(InstrumentId, Trade, bool, Option<Side>)>::with_capacity(self.max_bucket);
         let mut offset = 0;
@@ -388,7 +394,7 @@ impl execution_replay::Feed for ExecutionTickFeed<'_> {
                     block.append(|slot| producer.fill_trades(slot, timestamp, observations.iter().copied()))?;
                 }
                 Ok(())
-            }).map_err(|error| anyhow::anyhow!("Tick producer failed: {error:?}"))?;
+            })?;
         }
         ensure!(offset == self.entries.len() && positions.iter().zip(self.ticks).all(|(&row, stream)| row == stream.len()), "Incomplete tick feed");
         Ok(())
@@ -417,6 +423,7 @@ fn execution_benchmark(directory: &Path, total: usize, report: &Path, mode: &str
     match mode {
         "portfolio" | "sandbox" => execution_replay::portfolio_benchmark(&feed, &registry, "crypto_sparse_ticks", report),
         "fifo-blocks" => execution_replay::block_benchmark(&feed, &registry, "crypto_sparse_ticks", report),
+        "compare" => execution_replay::compare(&feed, &registry, "sparse_ticks", report),
         "queue-wait" => execution_replay::wait_benchmark(&feed, &registry, "crypto_sparse_ticks", report),
         _ => execution_replay::benchmark(&feed, &registry, "crypto_sparse_ticks", report),
     }
@@ -777,10 +784,10 @@ fn main() -> Result<()> {
         [_, mode, directory, total, report] if mode == "market-state" => {
             market_state_benchmark(Path::new(directory), total.parse()?, Path::new(report))
         }
-        [_, mode, directory, total, report] if matches!(mode.as_str(), "execution" | "portfolio" | "fifo-blocks" | "queue-wait" | "sandbox") => {
+        [_, mode, directory, total, report] if matches!(mode.as_str(), "execution" | "portfolio" | "fifo-blocks" | "queue-wait" | "compare" | "sandbox") => {
             execution_benchmark(Path::new(directory), total.parse()?, Path::new(report), mode)
         }
         [_, mode, report] if mode == "queue-latency" => execution_replay::latency_benchmark(Path::new(report)),
-        _ => bail!("Usage: scheduler_benchmark all REPORT_PATH EVENTS ROUNDS PASSES | cache-build CACHE_DIR EVENTS | cache-replay CACHE_DIR EVENTS | replay-cache CACHE_DIR EVENTS | indicator-benchmark CACHE_DIR EVENTS REPORT_PATH | market-state CACHE_DIR EVENTS REPORT_PATH | execution CACHE_DIR EVENTS REPORT_PATH | portfolio CACHE_DIR EVENTS REPORT_PATH | fifo-blocks CACHE_DIR EVENTS REPORT_PATH | queue-wait CACHE_DIR EVENTS REPORT_PATH | queue-latency REPORT_PATH | sandbox CACHE_DIR EVENTS REPORT_PATH"),
+        _ => bail!("Usage: scheduler_benchmark all REPORT_PATH EVENTS ROUNDS PASSES | cache-build CACHE_DIR EVENTS | cache-replay CACHE_DIR EVENTS | replay-cache CACHE_DIR EVENTS | indicator-benchmark CACHE_DIR EVENTS REPORT_PATH | market-state CACHE_DIR EVENTS REPORT_PATH | execution CACHE_DIR EVENTS REPORT_PATH | portfolio CACHE_DIR EVENTS REPORT_PATH | fifo-blocks CACHE_DIR EVENTS REPORT_PATH | queue-wait CACHE_DIR EVENTS REPORT_PATH | compare CACHE_DIR EVENTS REPORT_PATH | queue-latency REPORT_PATH | sandbox CACHE_DIR EVENTS REPORT_PATH"),
     }
 }
