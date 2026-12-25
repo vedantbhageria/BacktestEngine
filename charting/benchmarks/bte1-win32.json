@@ -1,0 +1,964 @@
+{
+  "dataset": "7a04c5c0def50411bddce47c848199d785f82d42df3032ea224756d394d5453e",
+  "platform": "win32",
+  "trials": [
+    {
+      "mode": "full",
+      "workload": "audit",
+      "baseline_mib": 610.9921875,
+      "prior_peak_mib": 628.34765625,
+      "audit": {
+        "cash": "8175092522503097",
+        "equity": "8176657045768197",
+        "hash": 15191762940932135385,
+        "lots": [
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          50,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          50,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          50,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          50,
+          0,
+          50,
+          50,
+          50,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          0
+        ]
+      },
+      "end_mib": 843.640625,
+      "peak_mib": 912.859375,
+      "runs": [
+        {
+          "elapsed_ms": 3880.5683001410216,
+          "compute_ms": 3877.459,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "summary",
+      "workload": "audit",
+      "baseline_mib": 611.25,
+      "prior_peak_mib": 614.515625,
+      "audit": {
+        "cash": "8175092522503097",
+        "equity": "8176657045768197",
+        "hash": 15191762940932135385,
+        "lots": [
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          50,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          50,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          50,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          50,
+          0,
+          50,
+          50,
+          50,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          0,
+          0,
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          50,
+          0,
+          0,
+          50,
+          0,
+          0,
+          50,
+          0,
+          0
+        ]
+      },
+      "end_mib": 612.02734375,
+      "peak_mib": 676.625,
+      "runs": [
+        {
+          "elapsed_ms": 3179.8524998594075,
+          "compute_ms": 3155.3366,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "full",
+      "workload": "single",
+      "baseline_mib": 611.3203125,
+      "prior_peak_mib": 614.609375,
+      "end_mib": 843.0625,
+      "peak_mib": 911.953125,
+      "runs": [
+        {
+          "elapsed_ms": 3515.986000187695,
+          "compute_ms": 3488.891,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "summary",
+      "workload": "single",
+      "baseline_mib": 610.56640625,
+      "prior_peak_mib": 615.89453125,
+      "end_mib": 611.1875,
+      "peak_mib": 675.75,
+      "runs": [
+        {
+          "elapsed_ms": 3045.8559999242425,
+          "compute_ms": 3019.3765,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "summary",
+      "workload": "single",
+      "baseline_mib": 610.79296875,
+      "prior_peak_mib": 615.21875,
+      "end_mib": 611.66015625,
+      "peak_mib": 676.20703125,
+      "runs": [
+        {
+          "elapsed_ms": 2932.594400132075,
+          "compute_ms": 2930.3163,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "full",
+      "workload": "single",
+      "baseline_mib": 610.8125,
+      "prior_peak_mib": 614.37109375,
+      "end_mib": 842.66796875,
+      "peak_mib": 912.84765625,
+      "runs": [
+        {
+          "elapsed_ms": 3963.338299887255,
+          "compute_ms": 3961.2272,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "full",
+      "workload": "single",
+      "baseline_mib": 610.6796875,
+      "prior_peak_mib": 614.5234375,
+      "end_mib": 841.98828125,
+      "peak_mib": 910.65234375,
+      "runs": [
+        {
+          "elapsed_ms": 3549.468900077045,
+          "compute_ms": 3547.3668,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "summary",
+      "workload": "single",
+      "baseline_mib": 610.4140625,
+      "prior_peak_mib": 612.1328125,
+      "end_mib": 610.8046875,
+      "peak_mib": 675.4296875,
+      "runs": [
+        {
+          "elapsed_ms": 3217.0945000834763,
+          "compute_ms": 3189.2153,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "summary",
+      "workload": "single",
+      "baseline_mib": 610.953125,
+      "prior_peak_mib": 618.84375,
+      "end_mib": 611.5078125,
+      "peak_mib": 676.390625,
+      "runs": [
+        {
+          "elapsed_ms": 3247.1002000384033,
+          "compute_ms": 3244.2527,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "full",
+      "workload": "single",
+      "baseline_mib": 610.640625,
+      "prior_peak_mib": 612.11328125,
+      "end_mib": 842.11328125,
+      "peak_mib": 911.33203125,
+      "runs": [
+        {
+          "elapsed_ms": 3321.4547000825405,
+          "compute_ms": 3310.0589,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "full",
+      "workload": "single",
+      "baseline_mib": 610.76171875,
+      "prior_peak_mib": 618.171875,
+      "end_mib": 840.7109375,
+      "peak_mib": 910.66796875,
+      "runs": [
+        {
+          "elapsed_ms": 3674.438999965787,
+          "compute_ms": 3646.2178,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "summary",
+      "workload": "single",
+      "baseline_mib": 610.70703125,
+      "prior_peak_mib": 623.46484375,
+      "end_mib": 611.4921875,
+      "peak_mib": 676.12890625,
+      "runs": [
+        {
+          "elapsed_ms": 3240.128600038588,
+          "compute_ms": 3213.2657,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "summary",
+      "workload": "single",
+      "baseline_mib": 610.875,
+      "prior_peak_mib": 617.02734375,
+      "end_mib": 611.4453125,
+      "peak_mib": 676.0859375,
+      "runs": [
+        {
+          "elapsed_ms": 3108.447700040415,
+          "compute_ms": 3106.1857,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "full",
+      "workload": "single",
+      "baseline_mib": 610.91796875,
+      "prior_peak_mib": 621.953125,
+      "end_mib": 842.00390625,
+      "peak_mib": 912.47265625,
+      "runs": [
+        {
+          "elapsed_ms": 3522.057299967855,
+          "compute_ms": 3519.0827000000004,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "mode": "full",
+      "workload": "mixed",
+      "baseline_mib": 842.2421875,
+      "prior_peak_mib": 944.921875,
+      "charts_first": true,
+      "chart_ms": [
+        6.940999999642372,
+        7.340099895372987,
+        5.502300104126334,
+        9.998199995607138,
+        9.470100048929453,
+        8.212999906390905,
+        6.9073999766260386,
+        6.485499907284975,
+        6.470700027421117,
+        6.9824999663978815,
+        6.170299835503101,
+        5.130999954417348
+      ],
+      "wall_ms": 5366.519799921662,
+      "end_mib": 1302.34765625,
+      "peak_mib": 1435.1640625,
+      "runs": [
+        {
+          "elapsed_ms": 5356.566899921745,
+          "compute_ms": 5340.0254,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 5364.363900152966,
+          "compute_ms": 5348.283600000001,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ],
+      "verified_chart_pages": 12
+    },
+    {
+      "mode": "summary",
+      "workload": "mixed",
+      "baseline_mib": 841.2265625,
+      "prior_peak_mib": 944.09765625,
+      "charts_first": true,
+      "chart_ms": [
+        9.71490005031228,
+        8.825500030070543,
+        7.424000184983015,
+        10.477299802005291,
+        8.409400004893541,
+        9.425800060853362,
+        8.56489990837872,
+        8.440699893981218,
+        6.996100069954991,
+        6.837199907749891,
+        5.923300050199032,
+        4.017599858343601
+      ],
+      "wall_ms": 4521.940100006759,
+      "end_mib": 843.12890625,
+      "peak_mib": 969.0625,
+      "runs": [
+        {
+          "elapsed_ms": 4423.7531998660415,
+          "compute_ms": 4420.282099999999,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 4520.907500060275,
+          "compute_ms": 4518.2897,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ],
+      "verified_chart_pages": 12
+    },
+    {
+      "mode": "summary",
+      "workload": "mixed",
+      "baseline_mib": 841.6953125,
+      "prior_peak_mib": 945.48046875,
+      "charts_first": true,
+      "chart_ms": [
+        8.146100211888552,
+        10.98620006814599,
+        8.004499832168221,
+        7.388700032606721,
+        6.845500087365508,
+        10.16959990374744,
+        9.453499922528863,
+        7.619299925863743,
+        6.2519998755306005,
+        6.801200099289417,
+        5.815000040456653,
+        27.781200129538774
+      ],
+      "wall_ms": 4836.939499946311,
+      "end_mib": 842.07421875,
+      "peak_mib": 971.171875,
+      "runs": [
+        {
+          "elapsed_ms": 4801.401299890131,
+          "compute_ms": 4781.6161,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 4835.51840018481,
+          "compute_ms": 4816.1819000000005,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ],
+      "verified_chart_pages": 12
+    },
+    {
+      "mode": "full",
+      "workload": "mixed",
+      "baseline_mib": 841.95703125,
+      "prior_peak_mib": 945.20703125,
+      "charts_first": true,
+      "chart_ms": [
+        7.749699987471104,
+        6.220299983397126,
+        5.792899988591671,
+        9.661300107836723,
+        8.77290009520948,
+        7.46770016849041,
+        6.534999934956431,
+        7.425100076943636,
+        5.961899878457189,
+        6.197500042617321,
+        5.0762000028043985,
+        6.140199955552816
+      ],
+      "wall_ms": 5126.98410009034,
+      "end_mib": 1300.84765625,
+      "peak_mib": 1433.96484375,
+      "runs": [
+        {
+          "elapsed_ms": 5126.06339994818,
+          "compute_ms": 5122.6491000000005,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 5104.229299817234,
+          "compute_ms": 5101.326099999999,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ],
+      "verified_chart_pages": 12
+    },
+    {
+      "mode": "full",
+      "workload": "mixed",
+      "baseline_mib": 841.890625,
+      "prior_peak_mib": 946.2265625,
+      "charts_first": true,
+      "chart_ms": [
+        7.171199889853597,
+        9.542099898681045,
+        6.509299855679274,
+        9.114700136706233,
+        7.681000046432018,
+        8.191300090402365,
+        8.85949982330203,
+        7.731499848887324,
+        6.200999952852726,
+        5.9992000460624695,
+        4.900400061160326,
+        4.808299941942096
+      ],
+      "wall_ms": 4928.504999959841,
+      "end_mib": 1300.01953125,
+      "peak_mib": 1428.1953125,
+      "runs": [
+        {
+          "elapsed_ms": 4927.71409987472,
+          "compute_ms": 4923.9692000000005,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 4761.111699976027,
+          "compute_ms": 4757.7747,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ],
+      "verified_chart_pages": 12
+    },
+    {
+      "mode": "summary",
+      "workload": "mixed",
+      "baseline_mib": 842.45703125,
+      "prior_peak_mib": 946.3125,
+      "charts_first": true,
+      "chart_ms": [
+        5.006900057196617,
+        6.609899923205376,
+        8.96220002323389,
+        5.203200038522482,
+        6.296100094914436,
+        6.824100157245994,
+        8.781700162217021,
+        7.49130011536181,
+        6.613800069317222,
+        4.709099885076284,
+        5.049499915912747,
+        4.268599906936288
+      ],
+      "wall_ms": 3964.424999896437,
+      "end_mib": 844.03515625,
+      "peak_mib": 969.421875,
+      "runs": [
+        {
+          "elapsed_ms": 3862.569099990651,
+          "compute_ms": 3858.7432000000003,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 3962.972199777141,
+          "compute_ms": 3959.8493000000003,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 81766.57045768197,
+            "cash": 81750.92522503097,
+            "open_positions": 32,
+            "realized_pnl": -6375.57784169833,
+            "fees": 11857.8623508692,
+            "signals": 260885,
+            "orders": 260586,
+            "rejected_orders": 0,
+            "fills": 260586
+          },
+          "bars": 13104000
+        }
+      ],
+      "verified_chart_pages": 12
+    }
+  ]
+}

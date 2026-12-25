@@ -7,6 +7,7 @@ pub enum Operation {
     RunBacktest = 2,
     GetChartData = 3,
     ClearReplayIndex = 4,
+    ReleaseArrow = 5,
 }
 
 #[derive(Clone, PartialEq, prost::Message)]
@@ -33,6 +34,16 @@ pub struct Request {
     pub offset: u64,
     #[prost(uint32, tag = "11")]
     pub rows: u32,
+    #[prost(string, tag = "12")]
+    pub arrow_mapping: String,
+    #[prost(uint64, tag = "13")]
+    pub request_id: u64,
+    #[prost(string, tag = "14")]
+    pub start_date: String,
+    #[prost(string, tag = "15")]
+    pub end_date: String,
+    #[prost(bool, tag = "16")]
+    pub summary_only: bool,
 }
 
 #[derive(Clone, PartialEq, prost::Message)]
@@ -47,4 +58,8 @@ pub struct Reply {
     pub arrow_path: String,
     #[prost(uint64, tag = "5")]
     pub arrow_bytes: u64,
+    #[prost(string, tag = "6")]
+    pub arrow_mapping: String,
+    #[prost(uint64, tag = "7")]
+    pub request_id: u64,
 }

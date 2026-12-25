@@ -1,0 +1,167 @@
+{
+  "mode": "multiplex",
+  "rounds": [
+    {
+      "chart_only": {
+        "count": 12,
+        "p50_ms": 5.768149974755943,
+        "p95_ms": 7.352099986746907,
+        "max_ms": 7.582500111311674
+      },
+      "chart_only_wall_ms": 14.615199994295835,
+      "mixed_charts": {
+        "count": 12,
+        "p50_ms": 7.762650144286454,
+        "p95_ms": 9.625399950891733,
+        "max_ms": 10.571299819275737
+      },
+      "mixed_chart_wall_ms": 12.010299833491445,
+      "mixed_wall_ms": 3913.3484000340104,
+      "charts_finished_before_either_strategy": true,
+      "strategies": [
+        {
+          "elapsed_ms": 3913.060500053689,
+          "compute_ms": 3911.0191,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 60203.19193479088,
+            "cash": 60188.19420429238,
+            "open_positions": 30,
+            "realized_pnl": -17702.26946205487,
+            "fees": 22094.56362450325,
+            "signals": 467123,
+            "orders": 466557,
+            "rejected_orders": 0,
+            "fills": 466552
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 3525.9946999140084,
+          "compute_ms": 3501.061,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 82431.22401418125,
+            "cash": 82415.52046859176,
+            "open_positions": 34,
+            "realized_pnl": -6267.26114529657,
+            "fees": 11301.52627269118,
+            "signals": 243005,
+            "orders": 242728,
+            "rejected_orders": 0,
+            "fills": 242727
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "chart_only": {
+        "count": 12,
+        "p50_ms": 4.927400033921003,
+        "p95_ms": 5.840400001034141,
+        "max_ms": 6.149600027129054
+      },
+      "chart_only_wall_ms": 11.638799915090203,
+      "mixed_charts": {
+        "count": 12,
+        "p50_ms": 7.092849933542311,
+        "p95_ms": 8.372400188818574,
+        "max_ms": 9.561700047925115
+      },
+      "mixed_chart_wall_ms": 12.588299810886383,
+      "mixed_wall_ms": 3823.611600091681,
+      "charts_finished_before_either_strategy": true,
+      "strategies": [
+        {
+          "elapsed_ms": 3823.329399805516,
+          "compute_ms": 3821.1022,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 60203.19193479088,
+            "cash": 60188.19420429238,
+            "open_positions": 30,
+            "realized_pnl": -17702.26946205487,
+            "fees": 22094.56362450325,
+            "signals": 467123,
+            "orders": 466557,
+            "rejected_orders": 0,
+            "fills": 466552
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 3647.898899856955,
+          "compute_ms": 3633.5471,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 82431.22401418125,
+            "cash": 82415.52046859176,
+            "open_positions": 34,
+            "realized_pnl": -6267.26114529657,
+            "fees": 11301.52627269118,
+            "signals": 243005,
+            "orders": 242728,
+            "rejected_orders": 0,
+            "fills": 242727
+          },
+          "bars": 13104000
+        }
+      ]
+    },
+    {
+      "chart_only": {
+        "count": 12,
+        "p50_ms": 5.654849926941097,
+        "p95_ms": 8.552700048312545,
+        "max_ms": 17.122899880632758
+      },
+      "chart_only_wall_ms": 20.294199930503964,
+      "mixed_charts": {
+        "count": 12,
+        "p50_ms": 7.612150046043098,
+        "p95_ms": 8.870800025761127,
+        "max_ms": 9.08820005133748
+      },
+      "mixed_chart_wall_ms": 11.401799973100424,
+      "mixed_wall_ms": 3816.6823000647128,
+      "charts_finished_before_either_strategy": true,
+      "strategies": [
+        {
+          "elapsed_ms": 3816.413399996236,
+          "compute_ms": 3813.8889000000004,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 60203.19193479088,
+            "cash": 60188.19420429238,
+            "open_positions": 30,
+            "realized_pnl": -17702.26946205487,
+            "fees": 22094.56362450325,
+            "signals": 467123,
+            "orders": 466557,
+            "rejected_orders": 0,
+            "fills": 466552
+          },
+          "bars": 13104000
+        },
+        {
+          "elapsed_ms": 3448.5319999512285,
+          "compute_ms": 3446.2644,
+          "summary": {
+            "initial_equity": 100000.0,
+            "final_equity": 82431.22401418125,
+            "cash": 82415.52046859176,
+            "open_positions": 34,
+            "realized_pnl": -6267.26114529657,
+            "fees": 11301.52627269118,
+            "signals": 243005,
+            "orders": 242728,
+            "rejected_orders": 0,
+            "fills": 242727
+          },
+          "bars": 13104000
+        }
+      ]
+    }
+  ]
+}
