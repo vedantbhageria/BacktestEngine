@@ -1,6 +1,6 @@
 # BTE-10 · Generational order and reservation slots
 
-Select `BTE_COMPACT_ORDERS=slots` on the Rust chart server, or call
+Set `engine.order_storage = "slots"` in `backtest.toml`, or call
 `engine.enable_slot_orders(path)?` before submitting orders. The mode uses
 the existing [bounded asynchronous archive](order-retention.md). The engine
 still requires a successful `engine.flush_order_archive()?` before accepting

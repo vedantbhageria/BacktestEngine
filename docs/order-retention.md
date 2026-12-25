@@ -6,14 +6,12 @@ Compact storage trades disk space and CPU time for a smaller process heap.
 
 ## Enable compact replay
 
-Set `BTE_COMPACT_ORDERS=1` for synchronous archival or
-`BTE_COMPACT_ORDERS=async` for background archival on the Rust chart server.
-Set `BTE_COMPACT_ORDERS=slots` to pair the same background writer with
-[generational slots](active-slots.md) for orders and reservations.
-Choose the setting before startup. It applies
-to both full chart capture and summary-only runs. The server creates a private
-scratch file per replay in its transfer directory. Unset the variable to use
-full history again. Chart series have a separate memory cost.
+Set `engine.order_storage` in `backtest.toml` to `compact` for synchronous
+archival or `background` for background archival. Set it to `slots` to pair the
+same background writer with [generational slots](active-slots.md) for orders
+and reservations. Restart the app to apply it. It covers both full chart
+capture and summary-only runs. Each replay creates a private temporary file in
+`engine.scratch_folder`. Set `full` to use full history again. Chart series have a separate memory cost.
 
 For library use, call `engine.enable_compact_orders(path)?`,
 `engine.enable_async_compact_orders(path)?` or `engine.enable_slot_orders(path)?` before the first

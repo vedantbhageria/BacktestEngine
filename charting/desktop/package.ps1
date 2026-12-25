@@ -36,15 +36,17 @@ $appDir = Join-Path $release 'resources\app'
 New-Item -ItemType Directory -Path $appDir -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $desktop 'package.json'),(Join-Path $desktop 'main.cjs'),(Join-Path $desktop 'backend.cjs') -Destination $appDir -Force
 $backend = Join-Path $release 'resources\backend'
-$web = Join-Path $backend 'web'
 $datasetName = 'crypto_1m_2026-09-21_to_2026-12-21'
 $dataset = Join-Path $release "resources\data\$datasetName"
-New-Item -ItemType Directory -Path $backend,$web,$dataset -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $build 'rust-target\release\backtest_chart_server.exe'),
-    (Join-Path $build 'rust-target\release\scheduler_benchmark.exe'),
-    (Join-Path $build 'backtest_gateway.exe') -Destination $backend -Force
-Get-ChildItem -LiteralPath (Join-Path (Split-Path -Parent $desktop) 'web') -File |
-    Copy-Item -Destination $web -Force
+New-Item -ItemType Directory -Path $backend,$dataset -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $build 'rust-target\release\backtest_chart_server.exe') -Destination $backend -Force
+# The dashboard inside the engine includes Apache Arrow.
+Copy-Item -Path (Join-Path (Split-Path -Parent $desktop) 'web\arrow-*.txt') -Destination $backend -Force
+# Files that earlier versions of this script placed here.
+foreach ($old in 'backtest_gateway.exe','scheduler_benchmark.exe','web') {
+    $path = Join-Path $backend $old
+    if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+}
 $source = Join-Path $desktop "data\$datasetName"
 foreach ($file in Get-ChildItem -LiteralPath $source -File -Filter '*.parquet') {
     $target = Join-Path $dataset $file.Name
@@ -54,5 +56,15 @@ foreach ($file in Get-ChildItem -LiteralPath $source -File -Filter '*.parquet') 
 }
 if ((Get-ChildItem -LiteralPath $dataset -File -Filter '*.parquet').Count -ne 100) {
     throw 'The packaged dataset must contain all 100 instruments'
+}
+# The packaged app has its own control panel. Never overwrite the user's copy.
+$panel = Join-Path $release 'backtest.toml'
+if (Test-Path -LiteralPath $panel) {
+    Write-Output "Kept the existing $panel"
+} else {
+    $text = [IO.File]::ReadAllText((Join-Path (Split-Path -Parent (Split-Path -Parent $desktop)) 'backtest.toml'))
+    $packaged = $text.Replace("charting/desktop/data/$datasetName", "resources/data/$datasetName")
+    if ($packaged -eq $text) { throw 'backtest.toml no longer names the bundled dataset' }
+    [IO.File]::WriteAllText($panel, $packaged)
 }
 Write-Output (Join-Path $release 'Backtest Engine.exe')
