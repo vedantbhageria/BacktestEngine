@@ -1,0 +1,142 @@
+{
+  "medians": {
+    "old": {
+      "open_ms": 989,
+      "switch_new_ms": 31.7,
+      "switch_back_ms": 31.8,
+      "range_ms": 31.4,
+      "pan_220_cpu_ms": 0.7,
+      "pan_220_frame_p95_ms": 16.8,
+      "pan_2000_cpu_ms": 1,
+      "pan_2000_frame_p95_ms": 16.8,
+      "pan_20000_cpu_ms": 3.4,
+      "pan_20000_frame_p95_ms": 66.7,
+      "pan_120000_cpu_ms": 22.4,
+      "pan_120000_frame_p95_ms": 283.5,
+      "heap_mib": 30.48,
+      "problems": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ]
+    },
+    "new": {
+      "open_ms": 979,
+      "switch_new_ms": 30.4,
+      "switch_back_ms": 13.9,
+      "range_ms": 28,
+      "pan_220_cpu_ms": 0.3,
+      "pan_220_frame_p95_ms": 16.8,
+      "pan_2000_cpu_ms": 0.4,
+      "pan_2000_frame_p95_ms": 16.8,
+      "pan_20000_cpu_ms": 0.3,
+      "pan_20000_frame_p95_ms": 16.8,
+      "pan_120000_cpu_ms": 0.4,
+      "pan_120000_frame_p95_ms": 16.7,
+      "heap_mib": 3.55
+    }
+  },
+  "trials": {
+    "old": [
+      {
+        "open_ms": 999,
+        "switch_new_ms": 31.600000143051147,
+        "switch_back_ms": 31.600000143051147,
+        "range_ms": 31.40000009536743,
+        "pan_220_cpu_ms": 0.7000000476837158,
+        "pan_220_frame_p95_ms": 16.799999999999272,
+        "pan_2000_cpu_ms": 0.9000000953674316,
+        "pan_2000_frame_p95_ms": 16.799999999999272,
+        "pan_20000_cpu_ms": 3.4000000953674316,
+        "pan_20000_frame_p95_ms": 66.69999999999891,
+        "pan_120000_cpu_ms": 22.40000009536743,
+        "pan_120000_frame_p95_ms": 283.5,
+        "heap_mib": 30.484825134277344,
+        "problems": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ]
+      },
+      {
+        "open_ms": 964,
+        "switch_new_ms": 32,
+        "switch_back_ms": 31.799999952316284,
+        "range_ms": 32.09999990463257,
+        "pan_220_cpu_ms": 0.7000000476837158,
+        "pan_220_frame_p95_ms": 16.800000000000182,
+        "pan_2000_cpu_ms": 1,
+        "pan_2000_frame_p95_ms": 16.80000000000109,
+        "pan_20000_cpu_ms": 3.700000047683716,
+        "pan_20000_frame_p95_ms": 66.80000000000109,
+        "pan_120000_cpu_ms": 17.699999809265137,
+        "pan_120000_frame_p95_ms": 283.39999999999964,
+        "heap_mib": 24.934165954589844,
+        "problems": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ]
+      },
+      {
+        "open_ms": 989,
+        "switch_new_ms": 31.700000047683716,
+        "switch_back_ms": 31.800000190734863,
+        "range_ms": 31.40000009536743,
+        "pan_220_cpu_ms": 0.9000000953674316,
+        "pan_220_frame_p95_ms": 16.799999999999272,
+        "pan_2000_cpu_ms": 1,
+        "pan_2000_frame_p95_ms": 16.799999999999272,
+        "pan_20000_cpu_ms": 3.3999998569488525,
+        "pan_20000_frame_p95_ms": 66.69999999999891,
+        "pan_120000_cpu_ms": 24.5,
+        "pan_120000_frame_p95_ms": 316.60000000000036,
+        "heap_mib": 30.484832763671875,
+        "problems": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ]
+      }
+    ],
+    "new": [
+      {
+        "open_ms": 1013,
+        "switch_new_ms": 30.40000009536743,
+        "switch_back_ms": 13.099999904632568,
+        "range_ms": 28.600000143051147,
+        "pan_220_cpu_ms": 0.39999985694885254,
+        "pan_220_frame_p95_ms": 16.800000000000182,
+        "pan_2000_cpu_ms": 0.5,
+        "pan_2000_frame_p95_ms": 16.80000000000109,
+        "pan_20000_cpu_ms": 0.2999999523162842,
+        "pan_20000_frame_p95_ms": 16.799999999999272,
+        "pan_120000_cpu_ms": 0.40000009536743164,
+        "pan_120000_frame_p95_ms": 16.700000000000728,
+        "heap_mib": 3.6681556701660156
+      },
+      {
+        "open_ms": 979,
+        "switch_new_ms": 30.600000143051147,
+        "switch_back_ms": 13.900000095367432,
+        "range_ms": 28,
+        "pan_220_cpu_ms": 0.2999999523162842,
+        "pan_220_frame_p95_ms": 16.800000000000182,
+        "pan_2000_cpu_ms": 0.40000009536743164,
+        "pan_2000_frame_p95_ms": 16.799999999999272,
+        "pan_20000_cpu_ms": 0.3000001907348633,
+        "pan_20000_frame_p95_ms": 16.799999999999272,
+        "pan_120000_cpu_ms": 0.40000009536743164,
+        "pan_120000_frame_p95_ms": 16.700000000000728,
+        "heap_mib": 3.072010040283203
+      },
+      {
+        "open_ms": 960,
+        "switch_new_ms": 30.299999952316284,
+        "switch_back_ms": 14,
+        "range_ms": 27.09999990463257,
+        "pan_220_cpu_ms": 0.3000001907348633,
+        "pan_220_frame_p95_ms": 16.800000000000182,
+        "pan_2000_cpu_ms": 0.40000009536743164,
+        "pan_2000_frame_p95_ms": 16.799999999999272,
+        "pan_20000_cpu_ms": 0.2999999523162842,
+        "pan_20000_frame_p95_ms": 16.799999999999272,
+        "pan_120000_cpu_ms": 0.2999999523162842,
+        "pan_120000_frame_p95_ms": 16.799999999999272,
+        "heap_mib": 3.5477943420410156
+      }
+    ]
+  }
+}

@@ -2,6 +2,23 @@
 
 The core is a Rust library. Each independent strategy instance owns its consumer-side market state, strategy variables, order book and simulated execution state. Historical replay and live testing use the same market event, strategy and execution-report interfaces.
 
+## The standalone app
+
+The app in [`charting`](../charting/README.md) is one Rust process on the user's
+computer. It reads every setting from `backtest.toml`, runs the engine described
+here, and serves the dashboard over local HTTP. There is no gateway or second
+machine. The charting guide maps each module to its job.
+
+| Part | Owns |
+|---|---|
+| Control panel | Reading, checking and combining settings into one plan per run |
+| Data manager | Finding instruments and opening a shared minute grid |
+| Strategy manager | The list of strategies and how each one starts |
+| Sandbox builder | Turning settings into the engine's `SandboxSettings` |
+| Replay | The reader, producer and consumer threads of one run |
+| Recorder | Counts, and chart history when requested |
+| Run manager | The order of these steps, run slots, logging and stored results |
+
 ## Runtime data flow
 
 ```mermaid
@@ -100,7 +117,7 @@ Quote and depth updates use the same consumer and order lifecycle, with dedicate
 
 ## Implemented and pending components
 
-Sandbox Settings is a typed Rust configuration with Execution Conditions (simulator, latency, spread, liquidity, slippage and cash checks), Portfolio and Margin (accounts, units, fees and policies), and Communication (FIFO block size, queue capacity and waiting policy). The future settings tabs can use the same configuration.
+Sandbox Settings is a typed Rust configuration with Execution Conditions (simulator, latency, spread, liquidity, slippage and cash checks), Portfolio and Margin (accounts, units, fees and policies), and Communication (FIFO block size, queue capacity and waiting policy). The app builds it from `backtest.toml`.
 
 | Component | Status |
 |---|---|
@@ -115,4 +132,5 @@ Sandbox Settings is a typed Rust configuration with Execution Conditions (simula
 | Cash, fixed, tiered and scenario margin, cross and isolated collateral accounts | Implemented |
 | Venue-specific margin schedules, financing/settlement and forced liquidation policies | Pending |
 | Production live feed and broker-report adapters | Pending |
-| Strategy language, optimization framework, charts and independent dashboards | Pending |
+| Standalone app with control panel, charts and independent workspaces | Implemented |
+| Strategy language and optimization framework | Pending |

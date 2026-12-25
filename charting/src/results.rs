@@ -11,7 +11,6 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 pub const MIB: usize = 1024 * 1024;
-pub const DEFAULT_BUDGET_MIB: usize = 1024;
 
 fn mib(bytes: usize) -> f64 { bytes as f64 / MIB as f64 }
 
@@ -50,7 +49,7 @@ impl<T> ResultStore<T> {
     /// readers when they hold the space.
     pub fn reserve(self: &Arc<Self>, bytes: usize) -> Result<Charge<T>> {
         ensure!(bytes <= self.limit,
-            "This run needs about {:.0} MiB of chart history and the limit is {:.0} MiB. Use Summary only, a shorter date range or fewer instruments, or raise BTE_CHART_RESULT_MB",
+            "This run needs about {:.0} MiB of chart history and the limit is {:.0} MiB. Use Summary only, a shorter date range or fewer instruments, or raise engine.chart_result_mb",
             mib(bytes).ceil(), mib(self.limit));
         self.acquire(bytes, true)?;
         Ok(Charge { store: self.clone(), bytes, spare: 0 })
@@ -92,7 +91,7 @@ impl<T> ResultStore<T> {
             // only waits when finishing readers alone would make enough room.
             let remaining = deadline.saturating_duration_since(Instant::now());
             if remaining.is_zero() || (!wait_for_captures && bytes > free + stored) {
-                bail!("Chart result memory is in use by other active backtests or charts ({:.0} of {:.0} MiB). Try again shortly, use Summary only, or raise BTE_CHART_RESULT_MB",
+                bail!("Chart result memory is in use by other active backtests or charts ({:.0} of {:.0} MiB). Try again shortly, use Summary only, or raise engine.chart_result_mb",
                     mib(state.used), mib(self.limit));
             }
             state = self.released.wait_timeout(state, remaining).unwrap_or_else(|e| e.into_inner()).0;
@@ -217,7 +216,7 @@ mod tests {
         let store = store(100, 0);
         add(&store, "a", 40)?;
         let error = add(&store, "large", 101).unwrap_err().to_string();
-        assert!(error.contains("Summary only") && error.contains("BTE_CHART_RESULT_MB"));
+        assert!(error.contains("Summary only") && error.contains("engine.chart_result_mb"));
         assert!(store.reserve(usize::MAX).is_err());
         assert!(store.get("a").is_some());
         add(&store, "full", 100)?;

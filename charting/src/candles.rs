@@ -1,14 +1,16 @@
 //! The dataset stores minute opening times as a row-group base plus a u32 offset.
 //! Select rows on that grid, then verify the stored offsets during decoding.
-use super::{Bar, INTERVAL_NS, PRICE_SCALE};
 use anyhow::{Context, Result, ensure};
 use arrow_array::{Array, Int64Array, UInt32Array, UInt64Array};
+use backtest_engine::history::Bar;
 use chrono::NaiveDate;
 use parquet::arrow::arrow_reader::{ArrowReaderMetadata, ParquetRecordBatchReader, ParquetRecordBatchReaderBuilder};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+pub const INTERVAL_NS: i64 = 60_000_000_000;
+const PRICE_SCALE: f64 = 100_000_000.0;
 const MINUTE: i64 = INTERVAL_NS / 1_000_000;
 pub const CHUNK: usize = 2048;
 

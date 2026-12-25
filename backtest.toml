@@ -1,0 +1,62 @@
+# Backtest Engine control panel.
+#
+# Every setting lives here. Restart the app after changing it. The engine logs
+# the values it loaded at startup and the exact values used by each run. A
+# misspelled name or an impossible value stops startup with an explanation.
+# Remove a line to use its built-in default, which is the value shown here.
+
+[app]
+listen = "127.0.0.1:18765"      # this machine only; the desktop app picks its own port
+web_folder = ""                 # empty uses the built-in dashboard; set a folder while editing it
+
+[data]
+folder = "charting/desktop/data/crypto_1m_2026-09-21_to_2026-12-21"   # relative to this file
+market = "Synthetic Binance"
+default_symbol = "BTCUSDT"      # an instrument, or "ALL"
+
+# The dashboard starts from these and can change them for each run.
+[strategy]
+name = "ema_crossover"
+fast = 20
+slow = 50
+quantity = 0.05
+
+# How simulated orders fill.
+[sandbox.execution]
+fill_at = "next_open"           # next_open | next_close
+latency_ms = 0.0
+spread_percent = 0.1            # full bid/ask width, so each side pays half
+slippage_percent = 0.05
+volume_participation_percent = 10.0   # share of a candle's volume an instrument's orders can take
+unfilled_market_orders = "cancel"     # cancel | keep
+limit_fill = "trade_through"    # trade_through | touch | queue_ahead
+queue_ahead_lots = 0            # used by queue_ahead
+
+# Money, fees and margin.
+[sandbox.account]
+currency = "USDT"
+starting_cash = 100000.0
+fee_percent = 0.1
+market_order_buffer_percent = 6.0     # extra cash reserved for a market buy
+cash_shortfall = "cancel"       # cancel | keep the part of an order that cash cannot cover
+margin = "cash"                 # cash | fixed
+initial_margin_percent = 100.0        # used by fixed
+maintenance_margin_percent = 100.0    # used by fixed
+
+# Smallest price and quantity steps.
+[sandbox.instrument]
+price_tick = 0.00000001
+quantity_lot = 0.001
+
+# Speed and memory. These never change a result.
+[engine]
+max_parallel_runs = 0           # 0 picks 2 to 4 from the CPU count
+chart_result_mb = 1024          # memory for stored chart results
+result_wait_seconds = 30        # how long a run waits for that memory
+order_storage = "full"          # full | compact | background | slots
+scratch_folder = ""             # for compact, background and slots; empty uses the system temp folder
+timestamps_per_block = 64
+queue_blocks = 8                # a power of two
+queue_wait = "adaptive"         # adaptive | spin | yield
+queue_spin_attempts = 128       # used by adaptive
+queue_yield_attempts = 32       # used by adaptive

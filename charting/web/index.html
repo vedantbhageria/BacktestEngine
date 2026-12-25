@@ -3,53 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Backtest Engine — Charting</title>
+  <title>Backtest Engine</title>
+  <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
   <script src="/arrow.js" defer></script>
-  <script src="/app.js" defer></script>
+  <script src="/app.js" type="module"></script>
+  <link rel="modulepreload" href="/engine.js"><link rel="modulepreload" href="/candles.js"><link rel="modulepreload" href="/workspace.js">
+  <link rel="modulepreload" href="/chart.js"><link rel="modulepreload" href="/renderer.js"><link rel="modulepreload" href="/format.js">
 </head>
 <body>
-<header class="top"><div class="brand"><span class="logo">∿</span> Backtest Engine <span class="divider"></span><span class="section">Research workspace</span></div><div class="top-actions"><button id="new-strategy" class="primary">+ Strategy</button><button id="new-chart" class="secondary">+ Chart</button><button id="clear-schedule" class="secondary">Clear replay index</button><span id="status" class="status">Connecting...</span></div></header>
-<div class="desktop-layout"><nav class="navigator">
-<div class="nav-title">Strategy instances</div><div id="instances"></div>
-<div class="nav-title">Binance watchlist</div><input id="search-symbol" placeholder="Search instruments" aria-label="Search instruments"><div id="watchlist"></div></nav>
-<main><div class="workspace-header"><strong>Analysis</strong><span>Synthetic Binance · 1 minute · UTC</span><button id="tile" class="secondary">Tile / stack</button></div><div id="workspaces"></div></main></div>
-<template id="workspace-template"><article class="workspace"><div class="workspace-bar"><strong data-role="instance-name"></strong><span data-role="instance-status" class="muted">Ready</span><button data-role="close" class="secondary" title="Close workspace">×</button></div>
-    <form data-role="controls" class="toolbar">
-      <label>Instrument<select data-role="symbol" required><option>BTCUSDT</option></select></label>
-      <label data-role="chart-control" hidden>Chart instrument<select data-role="chart-symbol"></select></label>
-      <label>From (UTC)<input data-role="start-date" type="date" name="start_date"></label>
-      <label>Through (UTC)<input data-role="end-date" type="date" name="end_date"></label>
-      <label>Fast EMA<input data-role="fast" type="number" min="1" max="9999" value="20" required></label>
-      <label>Slow EMA<input data-role="slow" type="number" min="2" max="10000" value="50" required></label>
-      <label>Order quantity<input data-role="quantity" type="number" min="0.001" max="1000" step="0.001" value="0.05" required></label>
-      <label>Results<select data-role="capture"><option value="full">Full charts</option><option value="summary">Summary only</option></select></label>
-      <button type="submit" class="primary" data-role="run">Run strategy</button>
-
-      <div class="computation"><span>Computation time</span><strong data-role="compute-time">—</strong></div>
-
-    </form>
-    <div class="pane-layout">
-      <section class="panel positions-panel">
-        <div class="panel-header"><h2>Final positions</h2><span class="muted" data-role="position-count"></span></div>
-        <table><thead><tr><th>Instrument</th><th>Quantity</th></tr></thead><tbody data-role="positions"></tbody></table>
-      </section>
-      <section class="panel chart-panel">
-        <div class="panel-header"><div><h1 data-role="title">BTCUSDT</h1><span class="muted">EMA crossover · Long only</span></div><div data-role="ranges" class="segmented"><button data-days="1">1D</button><button data-days="7" class="active">7D</button><button data-days="30">30D</button><button data-days="91">All</button></div></div>
-        <div class="chart-tools"><div class="legend"><span class="fast">━ EMA <b data-role="fast-label">20</b></span><span class="slow">━ EMA <b data-role="slow-label">50</b></span><span class="buy">△ Buy signal</span><span class="sell">▽ Sell signal</span><span>● Fill</span></div><div class="segmented"><button data-role="minus" title="Zoom out">−</button><button data-role="plus" title="Zoom in">+</button><button data-role="latest">Latest</button></div></div>
-        <div data-role="readout" class="readout">Waiting for replay</div>
-        <div class="chart-area"><canvas data-role="chart-grid" aria-hidden="true"></canvas><canvas data-role="chart-gpu" aria-hidden="true"></canvas><canvas data-role="chart-annotations" aria-hidden="true"></canvas><canvas data-role="chart" aria-label="Candlestick chart with moving averages and trade markers"></canvas><div data-role="loading" class="loading">Loading market data…</div></div>
-        <div class="chart-footer"><span data-role="window">Drag to pan · Scroll to zoom</span><span>Volume · UTC</span></div>
-        <div class="equity-header"><strong>Portfolio equity curve</strong><span data-role="equity-range" class="muted"></span></div><canvas data-role="equity" aria-label="Portfolio equity curve"></canvas>
-      </section>
-      <aside>
-        <section class="panel metrics"><div class="panel-header"><h2>Strategy results</h2><span data-role="scope-label" class="tag">UTC</span></div>
-          <div class="metric-main"><span>Final equity (USDT)</span><strong data-role="equity-value">—</strong><span data-role="return">—</span></div>
-          <dl><dt>Candles processed</dt><dd data-role="total-bars">—</dd><dt>Initial equity</dt><dd data-role="initial">—</dd><dt>Cash</dt><dd data-role="cash">—</dd><dt>Open instruments</dt><dd data-role="open-positions">—</dd><dt data-role="position-label">Chart position</dt><dd data-role="position">—</dd><dt>Signals</dt><dd data-role="signals">—</dd><dt>Orders / fills</dt><dd data-role="orders">—</dd><dt>Rejected orders</dt><dd data-role="rejected">—</dd><dt>Fees (USDT)</dt><dd data-role="fees">—</dd></dl>
-          <div class="conditions"><h3>Sandbox settings</h3><div>Execution <b>Next bar open</b></div><div>Slippage <b data-role="slippage">—</b></div><div>Commission <b>0.10%</b></div><div>Liquidity <b>10% participation</b></div></div>
-        </section>
-        <section class="panel trades"><div class="panel-header"><h2 data-role="fills-title">Recent fills</h2><span data-role="fill-count" class="muted"></span></div><table><thead><tr><th>Time (UTC)</th><th>Side</th><th>Price</th><th>Qty</th></tr></thead><tbody data-role="fills"></tbody></table></section>
-      </aside>
-    </div>
+<header class="top">
+  <strong class="brand">Backtest Engine</strong>
+  <div id="instances" role="tablist" aria-label="Open workspaces"></div>
+  <button type="button" id="new-strategy" disabled>New strategy</button>
+  <button type="button" id="new-chart" disabled title="Open another chart of this run">New chart</button>
+  <button type="button" id="tile" aria-pressed="true" title="Show every workspace, or only the selected one">Tile</button>
+  <span id="status" class="status" role="status">Starting the engine</span>
+</header>
+<div class="desktop-layout">
+  <nav class="navigator" aria-label="Instruments">
+    <label for="search-symbol" id="market">Instruments</label>
+    <input id="search-symbol" type="search" placeholder="Search ( / )" autocomplete="off" spellcheck="false">
+    <div id="watchlist"></div>
+  </nav>
+  <main id="workspaces"></main>
+</div>
+<template id="workspace-template"><article class="workspace">
+  <form data-role="controls" class="toolbar">
+    <div class="identity"><strong data-role="instance-name"></strong><span data-role="instance-status" class="muted" role="status"></span></div>
+    <label>Run on<select data-role="symbol" required></select></label>
+    <label>From (UTC)<input data-role="start-date" type="date"></label>
+    <label>Through (UTC)<input data-role="end-date" type="date"></label>
+    <label>Fast EMA<input data-role="fast" type="number" min="1" max="9999" required></label>
+    <label>Slow EMA<input data-role="slow" type="number" min="2" max="10000" required></label>
+    <label>Quantity<input data-role="quantity" type="number" max="1000" required></label>
+    <label>Results<select data-role="capture"><option value="full">Full charts</option><option value="summary">Summary only</option></select></label>
+    <button type="submit" class="primary" data-role="run">Run</button>
+    <div class="computation"><span class="muted">Run time</span><span data-role="compute-time"></span></div>
+    <button type="button" data-role="close" class="close" title="Close" aria-label="Close workspace">×</button>
+  </form>
+  <p class="problem" data-role="problem" role="alert" hidden></p>
+  <div class="pane-layout">
+    <section class="positions-panel">
+      <h2>Final positions <span class="muted" data-role="position-count"></span></h2>
+      <table><thead><tr><th>Instrument</th><th>Quantity</th></tr></thead><tbody data-role="positions"></tbody></table>
+    </section>
+    <section class="chart-panel">
+      <div class="chart-tools">
+        <h1 data-role="title"></h1>
+        <label class="inline">Chart<select data-role="chart-symbol"></select></label>
+        <div data-role="ranges" class="segmented" role="group" aria-label="History range"><button type="button" data-days="1">1D</button><button type="button" data-days="7" class="active">7D</button><button type="button" data-days="30">30D</button><button type="button" data-days="91">All</button></div>
+        <div class="segmented" role="group" aria-label="Zoom"><button type="button" data-role="minus" title="Zoom out ( - )" aria-label="Zoom out">−</button><button type="button" data-role="plus" title="Zoom in ( + )" aria-label="Zoom in">+</button><button type="button" data-role="fit" title="Show the whole range ( Home )">Fit</button><button type="button" data-role="latest" title="Latest candles ( End )">Latest</button></div>
+        <div class="legend"><span class="key fast">EMA <b data-role="fast-label"></b></span><span class="key slow">EMA <b data-role="slow-label"></b></span><span>△ Buy signal</span><span>▽ Sell signal</span><span>● Fill</span></div>
+      </div>
+      <div class="chart-area">
+        <canvas data-role="chart-grid" aria-hidden="true"></canvas><canvas data-role="chart-gpu" aria-hidden="true"></canvas><canvas data-role="chart-annotations" aria-hidden="true"></canvas>
+        <canvas data-role="chart" role="img" aria-label="Candlestick chart with moving averages and trade markers"></canvas>
+        <div data-role="readout" class="readout"></div>
+        <div data-role="loading" class="loading" hidden></div>
+        <div class="progress" aria-hidden="true"></div>
+      </div>
+      <div class="chart-footer" data-role="window"></div>
+      <div class="equity-area"><canvas data-role="equity" role="img" aria-label="Portfolio equity curve"></canvas><div data-role="equity-window" class="equity-window" hidden></div>
+        <div class="equity-label">Portfolio equity <span data-role="equity-range" class="muted"></span></div></div>
+    </section>
+    <aside>
+      <section class="metric-main"><span class="muted" data-role="equity-label">Final equity</span><strong data-role="equity-value"></strong><span data-role="return"></span><span class="muted" data-role="scope-label"></span></section>
+      <dl><dt>Candles processed</dt><dd data-role="total-bars"></dd><dt>Initial equity</dt><dd data-role="initial"></dd><dt>Cash</dt><dd data-role="cash"></dd><dt>Open instruments</dt><dd data-role="open-positions"></dd><dt class="chart-value">Position on chart</dt><dd class="chart-value" data-role="position"></dd><dt>Signals</dt><dd data-role="signals"></dd><dt>Orders / fills</dt><dd data-role="orders"></dd><dt>Rejected orders</dt><dd data-role="rejected"></dd><dt>Fees</dt><dd data-role="fees"></dd></dl>
+      <h2 title="Change these in backtest.toml, then restart the app">Sandbox</h2>
+      <dl data-role="sandbox"></dl>
+      <section class="trades"><h2>Recent fills <span data-role="fill-count" class="muted"></span></h2><table><thead><tr><th>Time (UTC)</th><th>Side</th><th>Price</th><th>Quantity</th></tr></thead><tbody data-role="fills"></tbody></table></section>
+    </aside>
+  </div>
 </article></template>
 </body></html>

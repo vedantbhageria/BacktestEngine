@@ -1,213 +1,212 @@
-# Backtest chart adapter
+# Backtest Engine app
 
-The Go gateway serves the browser UI. Commands travel over a persistent Unix
-domain socket to the Rust process using length-prefixed Protocol Buffers
-defined in `proto/control.proto`. Rust owns all replay and portfolio state.
+One Rust program loads the data, runs strategies, keeps their results and
+serves the dashboard on this computer. The desktop app starts that program and
+shows the dashboard in a window. [backtest.toml](../backtest.toml) controls both.
 
-The default gateway mode is multiplexed. Every request carries a nonzero
-request ID, and the gateway routes out-of-order replies to the originating
-HTTP request over a single persistent socket. Only frame writes are serialized.
-Rust can serve chart requests while independent strategies execute. The worker
-limit for concurrent strategies is two to four, depending on available CPUs.
-Each Windows Arrow section is tracked independently until the gateway
-acknowledges its mapping. The serial baseline is available with
-`-ipc-mode serial` (request ID zero). The HTTP response includes
-`X-Backtest-IPC-Mode` for verification.
+```mermaid
+flowchart LR
+    File["backtest.toml"] --> Panel["Control panel<br/>control_panel.rs"]
+    UI["Dashboard<br/>web/"] <-->|local HTTP| Server["server.rs"]
+    Server --> Runs["Run manager<br/>run_manager.rs"]
+    Panel --> Runs
+    Runs --> Data["Data manager<br/>data_manager.rs, candles.rs"]
+    Runs --> Strategies["Strategy manager<br/>strategy_manager.rs"]
+    Strategies --> Replay["Replay<br/>replay.rs"]
+    Sandbox["Sandbox builder<br/>sandbox_builder.rs"] --> Replay
+    Replay --> Recorder["Recorder<br/>recorder.rs"]
+    Recorder --> Results["Result store<br/>results.rs"]
+    Results --> Pages["Chart pages<br/>chart_pages.rs"]
+    Pages --> Server
+```
 
-## Compact order history
+## Run it
 
-Set `BTE_COMPACT_ORDERS` on the Rust server before starting a replay.
+From the repository root:
 
-| Setting | Active index | Archival |
+```sh
+cargo run --release --manifest-path charting/Cargo.toml -- backtest.toml
+```
+
+Open the address it prints. For the desktop window, see
+[desktop/README.md](desktop/README.md).
+
+Change a setting in `backtest.toml` and restart, or override one for a single
+start with `--set`:
+
+```sh
+cargo run --release --manifest-path charting/Cargo.toml -- backtest.toml --set sandbox.execution.spread_percent=0.2
+```
+
+While editing the dashboard, use `--set app.web_folder=charting/web` and reload
+the page to see each change. Otherwise the dashboard built into the program is
+used.
+
+## Where to look
+
+| To change or debug | Open |
+|---|---|
+| Any setting, its default or its allowed values | `backtest.toml`, `src/control_panel.rs` |
+| How settings become the engine's sandbox | `src/sandbox_builder.rs` |
+| Which instruments exist, and reading Parquet files | `src/data_manager.rs`, `src/candles.rs` |
+| Trading rules | `src/ema_crossover.rs` |
+| The list of strategies | `src/strategy_manager.rs` |
+| Threads and the event queue of a run | `src/replay.rs` |
+| What a run records for its charts | `src/recorder.rs` |
+| The order of steps in a run, and its log lines | `src/run_manager.rs` |
+| Memory limit and expiry of results | `src/results.rs` |
+| Data sent to a chart | `src/chart_pages.rs` |
+| HTTP addresses | `src/server.rs` |
+| Order matching, portfolio and margin | the core library in `../src` |
+
+To add a strategy, write its file next to `ema_crossover.rs`, name it in
+`StrategyName`, and add it to both matches in `strategy_manager.rs`.
+
+## Follow a run in the log
+
+Each line names the run and the stage that wrote it. The plan line holds every
+setting the run used, including its defaults.
+
+```text
+run 1 | plan | {"symbol":"BTCUSDT", ... "spread_percent":0.1, ...}
+run 1 | data | 1 instruments, 131040 bars, 0.6 ms
+run 1 | replay | 2358 signals, 2348 orders, 0 rejected, 2348 fills, final equity 85074.11, 60.4 ms
+run 1 | results | 1 stored, 3.3 of 1024 MiB used, 0 evicted
+run 2 | failed at data | Unknown instrument
+```
+
+The dashboard shows the same stage beside an error. The stages are settings,
+data, sandbox, strategy, replay, results and charts.
+
+## Strategy runs
+
+The default strategy buys 0.05 units after EMA 20 crosses above EMA 50 and
+sells when it crosses below. It starts with 100,000 USDT. Orders fill at the
+next candle's open with a 0.1% spread, 0.05% slippage, 0.1% commission and up
+to 10% of the candle's volume. All instruments in a run share one portfolio.
+
+From and Through select whole UTC days by candle opening time. A blank field
+uses all available history on that side. Indicators, orders and accounting
+start fresh at the first selected candle.
+
+**Summary only** returns final totals and positions. It runs the same strategy
+but keeps no chart history, so it uses none of the chart memory.
+
+Run time covers loading, the strategy and collecting results. It excludes
+drawing and chart requests.
+
+### Order storage
+
+`engine.order_storage` chooses how orders are kept. Results are identical.
+
+| Setting | Active orders | Finished orders |
 |---|---|---|
-| Unset | Full history | None |
-| `1` | Hash map | Synchronous |
-| `async` | Hash map | Background writer |
-| `slots` | Generational slots with overflow | Background writer |
+| `full` | In memory | In memory |
+| `compact` | Hash map | Written to a temporary file |
+| `background` | Hash map | Written by a background thread |
+| `slots` | Generational slots with overflow | Written by a background thread |
 
-Both background modes use three reusable buffers. For any archive mode,
-allow 104 bytes per submitted order in the transfer
-directory. Full order history remains the default. Chart capture and summary
-mode are separate choices. See [storage behavior and benchmarks](../docs/order-retention.md).
+The last three need about 104 bytes per order in `engine.scratch_folder`. See
+[storage behavior and benchmarks](../docs/order-retention.md).
 
-## Chart result budget
+### Chart memory
 
-Full-chart runs share a 1,024 MiB budget. Set `BTE_CHART_RESULT_MB` on the Rust
-server to a different whole number of MiB. A 13,104,000-bar run reserves about
-228 MiB, so the default keeps about four of them, or many smaller runs.
+Runs with full charts share `engine.chart_result_mb`, 1,024 MiB by default. A
+13,104,000-candle run uses about 228 MiB.
 
-Memory is reserved before a run starts and covers stored results, runs in
-progress and results being read. When space is short, the oldest result with no
-active reader is removed and its run ID expires. If active runs or readers hold
-the space, a new run waits up to 30 seconds and then fails with an error. A run
-larger than the whole budget is refused before it starts. Summary-only runs
-reserve nothing. The budget excludes replay working memory, order history and
-Arrow transfer buffers. After each full-chart run, the server logs the stored
-run count, reserved memory and eviction count to stderr.
+Memory is reserved before a run starts. When space is short, the oldest result
+that nobody is reading is removed, and its charts ask for a new run. If other
+runs or readers hold the space, a run waits up to
+`engine.result_wait_seconds`, then fails with an explanation. A run larger than
+the whole limit is refused at once. The limit excludes replay working memory
+and order history.
 
-## Build
+## Dashboard
 
-Run `cargo build --release` in charting, and `go build -o backtest_gateway .`
-from the gateway directory on Linux. The gateway can also be cross-compiled
-from Windows using `GOOS=linux GOARCH=amd64 CGO_ENABLED=0`. The Go protocol
-bindings were generated with protoc and protoc-gen-go v1.36.5. The browser's
-vendored Apache Arrow 21.1.0 decoder is accompanied by its license and notice.
+| File | Role |
+|---|---|
+| `web/app.js` | Tabs, watchlist, keys and engine status |
+| `web/workspace.js` | Controls and results of one strategy or chart |
+| `web/chart.js` | View, layers, crosshair and equity curve |
+| `web/renderer.js` | Candles and volume with WebGL 2, or a 2D canvas without it |
+| `web/candles.js` | Loaded pages, merged candles and the cache of recent charts |
+| `web/engine.js` | Requests, timeouts and reconnecting |
 
-## Start on the VM
+A chart loads 1,024-candle pages around the view and keeps recently used
+charts in memory. When candles would be narrower than a pixel, neighbors are
+merged into longer candles, so a frame costs the same for a day or for the
+whole history. The line under the chart says how long the drawn candles are.
+Signals and fills appear while there is room to tell them apart.
 
-Run both processes with the same VM user. The deployment reuses the existing
-Rust target directory.
+| Key | Action |
+|---|---|
+| Up, Down | Previous or next instrument |
+| Left, Right, Page Up, Page Down | Move the chart |
+| +, − | Zoom |
+| Home, End | Whole range, latest candles |
+| / | Search instruments |
 
-```sh
-CARGO_TARGET_DIR=/home/ubuntu/BacktestEngine/benchmarks/parquet_page_benchmark/target RUSTFLAGS="-C target-cpu=native" ~/.cargo/bin/cargo build --release --offline
-mkdir -p -m 700 /home/ubuntu/BacktestEngine/.runtime /dev/shm/backtest-chart-ubuntu
-/home/ubuntu/BacktestEngine/benchmarks/parquet_page_benchmark/target/release/backtest_chart_server /home/ubuntu/BacktestEngine/data/synthetic/crypto_1m_2026-09-21_to_2026-12-21 /home/ubuntu/BacktestEngine/.runtime/chart.sock /dev/shm/backtest-chart-ubuntu /home/ubuntu/BacktestEngine/benchmarks/scheduler_benchmark/target/release/scheduler_benchmark /home/ubuntu/BacktestEngine/.cache/schedules
-```
+Dragging moves the chart, the wheel zooms at the pointer, and Shift with the
+wheel moves sideways. Double-click returns to the latest candles.
 
-In another terminal, start the gateway.
+If the engine stops, open charts stay usable and the page reconnects when it
+returns. Results live in the engine's memory, so rerun a strategy to load
+charts that were not open before the restart.
 
-```sh
-/home/ubuntu/BacktestEngine/charting/gateway/backtest_gateway -listen 127.0.0.1:18765 -socket /home/ubuntu/BacktestEngine/.runtime/chart.sock -transfer-dir /dev/shm/backtest-chart-ubuntu -web /home/ubuntu/BacktestEngine/charting/web
-```
+## HTTP addresses
 
-## Connect from the laptop
+| Address | Result |
+|---|---|
+| `GET /api/symbols` | Instrument names |
+| `GET /api/settings` | The loaded control panel |
+| `POST /api/backtest` | Totals, positions, sandbox settings and a run ID |
+| `GET /api/chart` | An Arrow IPC file with candles, averages, signals and equity |
 
-Replace the capitalized names with your own SSH jump host and VM details.
+Backtests accept `symbol` (or `ALL`), `fast`, `slow`, `lots`, `start_date`,
+`end_date` (`YYYY-MM-DD`) and `summary_only`. Missing values come from
+`backtest.toml`. They need the header `X-Backtest-Request: run`, so other
+websites cannot start them. Charts accept `run_id`, `symbol`, and either `days`
+or `offset` and `rows`. Adding `days` to a page request also returns the equity
+curve and recent fills of that range. Errors return
+`{"error": "...", "stage": "..."}`.
 
-```sh
-ssh -N -L 127.0.0.1:18765:127.0.0.1:18765 -J JUMP_USER@JUMP_HOST VM_USER@VM_ADDRESS
-```
+The app listens on this computer only. It has no login, so keep it that way.
 
-Open http://127.0.0.1:18765/ while the tunnel is active.
-
-The default strategy buys 0.05 units after EMA20 crosses above EMA50 and exits when it crosses below. It begins with 100,000 USDT and uses simulated next-open fills, 0.05% slippage, 0.10% commission and 10% volume participation. Use From and Through to select the backtest dates in UTC. Both dates include the whole day, based on candle opening time. Leave either field blank to use the available history on that side. Indicators, orders and portfolio accounting start fresh at the first selected candle. The 1D, 7D, 30D and All buttons change the chart view within the completed run.
-
-Choose **Summary only** in Results for final portfolio metrics and per-instrument positions. This runs the same indicators, orders and fills over the selected dates. It skips chart history and uses no chart storage slot. Choose **Full charts** (the default) and rerun to inspect individual trades or open a chart workspace.
-
-The research workspace supports independent strategy instances with separate
-parameters, results, and portfolios. Add a strategy, select its universe, and
-press Run strategy. Add a chart from a completed strategy to reuse its
-immutable run ID without replaying. Charts have independent symbol, range,
-viewport and GPU buffers. Select a workspace from the navigator, or use the
-watchlist to change its instrument. Tile / stack switches the workspace
-arrangement. Older run IDs can expire when the chart result budget fills.
-
-## API and result lifetime
-
-| HTTP endpoint | Rust command | Result |
-|---|---|---|
-| GET /api/symbols | ListSymbols | Instrument list |
-| POST /api/backtest | RunBacktest | Run ID, strategy totals, computation time |
-| GET /api/chart | GetChartData | Binary Arrow IPC file |
-| POST /api/schedule/clear | ClearReplayIndex | Clear status |
-
-Backtest requests take `symbol` (or `ALL`), `fast`, `slow` and `lots` query
-parameters. Optional `start_date` and `end_date` use `YYYY-MM-DD` in UTC.
-Set `summary_only=true` to return totals and `positions` in `symbols` order
-with `run_id: null`. Omitting this flag produces a chartable run by default.
-The response includes the actual first and last candle opens in Unix milliseconds
-(`first_open_ms` and `last_open_ms`). Chart offsets start at zero within that
-run. Reversed dates and empty selections return HTTP 400. Backtests require the `X-Backtest-Request: run` header. Chart requests
-take `run_id`, `symbol` and either `days` or `offset` and `rows`. Clear
-requests require `X-Chart-Cache: clear`.
-
-The dashboard requests the last visible page (1,024-bar page size) when
-opening a symbol or history range. Its initial Arrow request includes the
-selected `days` value and receives compact equity extrema, recent fills,
-and the range length in schema metadata. Further aligned `offset`/`rows`
-requests set `days=0`. Adjacent missing pages are coalesced and retained
-within the active chart. Nearby pages are prefetched near a viewport boundary.
-
-WebGL 2 renders candlestick bodies, wicks and volume using instanced
-geometry. Each loaded page gets one GPU buffer, and zoom/pan changes the
-projection uniforms and visible instance ranges. Grid, annotations and
-crosshair use independent Canvas layers. Moving the crosshair leaves the
-candle buffers and chart layers intact.
-
-Every explicit backtest computes the strategy from scratch. Rust retains the
-recent full-chart results within a byte budget, including each instrument's
-indicator values, signals and fills, the shared equity curve and the selected
-Parquet row bounds.
-The engine reads matching minute candles in batches of up to 2,048 per instrument.
-Chart pages read their own slices from the source file. Rerun the strategy if
-the file changes. Indicator and equity histories grow with the selected range.
-Switching instruments and time ranges reads the existing result. On Linux and
-macOS Rust writes the requested slice as an uncompressed Arrow IPC file. Linux
-uses the configured RAM-backed transfer directory. Go maps the file read-only,
-streams its bytes, and removes the file after the response. On Windows Rust
-writes directly into a named pagefile-backed memory section. Go opens a
-read-only view and acknowledges ownership over the domain socket. Rust can
-then release the original mapping. Both platforms retain the same Arrow file
-format and Protobuf contract.
-
-Each strategy instance has one computation timer covers request handling in Rust, data
-preparation, strategy processing and result collection. Chart slicing,
-transport and rendering occur after computation. All instruments share one
-100,000 USDT portfolio. The minute streams share an aligned time grid.
-Clear replay index targets the existing generated sparse-tick schedule.
-
-## Benchmark
+## Tests and benchmarks
 
 ```sh
-python3 benchmarks/transfer.py --rounds 5 --output transfer-results.json
+cargo test --release --manifest-path charting/Cargo.toml
+node charting/benchmarks/dashboard.mjs current http://127.0.0.1:18765/
+node charting/benchmarks/dashboard-check.mjs http://127.0.0.1:18765/
+node charting/desktop/check.mjs
 ```
 
-The benchmark measures repeated Protobuf control requests and Arrow slices via
-the local Go gateway. The chart response's Server-Timing header reports the
-IPC call (including Arrow slice construction) and the mmap operation.
+`dashboard.mjs` measures opening, switching, panning and zooming in headless
+Chrome. `dashboard-check.mjs` compares every loaded candle, signal and fill with
+the engine's data, and checks switching, zoom limits and graphics recovery.
+`check.mjs` opens the packaged desktop app, stops its engine and checks
+that the window recovers.
 
-### Concurrent IPC benchmark
+`standalone.py` and `dashboard.mjs` compared this version with commit 551e1b0,
+the last one with the Go gateway. All 51 results and chart responses matched.
 
-Run `node charting/desktop/benchmark-multiplex.cjs` on Windows after building native
-binaries. On the VM, launch a gateway for each mode and invoke
-`python3 charting/benchmarks/multiplex.py --url http://127.0.0.1:18766 --mode serial --rounds 3 --output serial.json`
-(or `--mode multiplex`). Each mode warms the candle cache, then measures
-twelve concurrent 1,024-bar slices alone and during two simultaneous
-13,104,000-bar strategy runs with different EMA parameters. Each chart
-payload is checked against its idle counterpart. Results are in
-`benchmarks/multiplex-{windows,linux}-{serial,multiplex}.json`.
+| Median on the same Windows computer | With gateway | Now |
+|---|---:|---:|
+| Full run, 13,104,000 candles, 8 alternating pairs | 3,342 ms | 3,306 ms |
+| Load one chart page | 1.90 ms | 1.52 ms |
+| Switch to a new instrument | 31.7 ms | 30.4 ms |
+| Switch back to a recent instrument | 31.8 ms | 13.9 ms |
+| Drag 20,000 candles, slowest 5% of frames | 66.7 ms | 16.8 ms |
+| Drag 120,000 candles, slowest 5% of frames | 283.5 ms | 16.7 ms |
+| Dashboard JavaScript memory | 30.5 MiB | 3.6 MiB |
 
-Median of three rounds (milliseconds):
+The four full-run pairs saved in `standalone-windows.json` were noisier: 3,727
+ms with the gateway and 3,964 ms now. The eight pairs above, and six more in
+fresh processes (3,329 and 3,313 ms), did not repeat that gap.
 
-| Platform | Mode | Idle chart p50 | Mixed chart p50 | Mixed chart p95 | Mixed workload |
-|---|---|---:|---:|---:|---:|
-| Windows | Serial | 5.88 | 6807.31 | 6808.89 | 6963.05 |
-| Windows | Multiplex | 5.65 | 7.61 | 8.87 | 3823.61 |
-| Linux | Serial | 4.92 | 9558.36 | 9567.42 | 9731.72 |
-| Linux | Multiplex | 6.52 | 12.15 | 17.78 | 6152.84 |
+`benchmarks/renderer-data.mjs` and `renderer-run.mjs` compare candle renderers.
+Results named `bte1`, `multiplex`, `transfer` and `dashboard-render` were
+measured on the gateway version. Their scripts are in commit 551e1b0.
 
-The strategies produced identical summaries under both modes on each machine.
-All twelve mixed-workload chart requests completed before either strategy in
-every multiplexed round. The desktop smoke benchmark,
-`node charting/benchmarks/multiplex-ui.mjs`, verifies four WebGL chart panes
-and an interactive viewport update during two full-market backtests.
-
-### Laptop renderer benchmark
-
-From the repository root, retrieve the dataset over the existing VM tunnel and
-run the local Chromium benchmark:
-
-```powershell
-node charting/benchmarks/renderer-data.mjs
-$env:RENDER_BENCH_PWSH = (Get-Command pwsh).Source
-node charting/benchmarks/renderer-run.mjs
-```
-
-The renderer benchmark loads the last seven days for each of the 100
-instruments and the entire 91-day BTC history. It compares one full-size
-candlestick chart and a 100-chart overview at 1440 × 900 physical pixels.
-Each renderer uses the same pan/zoom trajectory, data, price scaling, and
-candlestick geometry. Two 6.5-second rounds follow a one-second warm-up.
-The results include CPU submission time, animation frame intervals, Chromium
-CPU time, process memory, and Windows GPU-engine utilization. GPU use is
-reported as the busiest browser-owned GPU engine for each sample.
-The raw results are saved to `benchmarks/renderer-results.json`.
-
-The actual dashboard benchmark is available with
-`node charting/benchmarks/dashboard-render.mjs webgl` while the VM tunnel is
-active. Its report includes chart transfers, warm pan/zoom timings,
-page-cache checks, and crosshair-only redraw counts.
-
-The native desktop build and platform-specific build instructions are in
-[desktop/README.md](desktop/README.md). The Windows application starts its own
-Rust and Go processes and reads the included Parquet dataset locally.
+`web/arrow.js` is Apache Arrow 21.1.0. Its license and notice are
+beside it.

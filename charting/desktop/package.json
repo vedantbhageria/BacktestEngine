@@ -4,5 +4,5 @@
   "version": "1.0.0",
   "private": true,
   "main": "main.cjs",
-  "description": "Desktop dashboard for the VM backtest engine"
+  "description": "Desktop window for the local backtest engine"
 }
