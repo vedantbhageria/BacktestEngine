@@ -1,7 +1,8 @@
 //! Shared chronological event-processing interfaces for historical and live bars.
 
-use crate::history::Bar;
+use crate::history::{Bar, BarHistory};
 use crate::indicator_plan::{IndicatorPlan, IndicatorValue, InstrumentIndicators};
+use crate::look_back::{LookBack, PastSnapshot};
 use crate::market::{MarketRegistry, MarketState, Quote, Trade};
 use crate::order::{ExecutionReport, Fill, OrderActions, OrderCommand, OrderEngine, OrderError, OrderId, OrderRecord, OrderUpdate, ReportKind, Side};
 use crate::execution::{DepthLevel, ExecutionError, ExecutionSimulator};
@@ -293,6 +294,7 @@ pub struct SnapshotView<'a> {
     markets: &'a [MarketState],
     batch: &'a SnapshotBatch,
     portfolio: Option<&'a PortfolioEngine>,
+    look_back: Option<&'a LookBack>,
 }
 
 impl SnapshotView<'_> {
@@ -317,6 +319,20 @@ impl SnapshotView<'_> {
         })
     }
 
+    /// The snapshot `ago` observations before the instrument's newest one.
+    /// 0 is the newest. An instrument absent from this timestamp keeps its
+    /// own count. `None` before that much data has been seen, or beyond the
+    /// strategy's `look_back`.
+    pub fn past(&self, instrument: InstrumentId, ago: usize) -> Option<PastSnapshot<'_>> {
+        self.look_back?.past(instrument, ago)
+    }
+
+    /// Price columns up to and including the newest observation, oldest first.
+    /// `None` unless the strategy asked for a `look_back`.
+    pub fn history(&self, instrument: InstrumentId) -> Option<&BarHistory> {
+        self.look_back?.bars(instrument)
+    }
+
     /// The most recent consumed indicator snapshot, including this batch.
     /// Instruments absent from this timestamp retain their preceding snapshot.
     pub fn latest_indicators(&self, instrument: InstrumentId) -> Option<&[IndicatorValue]> {
@@ -332,6 +348,11 @@ impl SnapshotView<'_> {
 pub trait Strategy {
     fn on_snapshot(&mut self, view: &SnapshotView<'_>, orders: &mut OrderActions<'_>);
 
+    /// How many observations before the newest one `SnapshotView::past` can
+    /// reach, for each instrument. Read once, when the engine is created.
+    /// Memory for all of them is reserved then. 0 keeps no history.
+    fn look_back(&self) -> usize { 0 }
+
     fn on_order_update(&mut self, _update: &OrderUpdate, _orders: &mut OrderActions<'_>) {}
     fn on_quote(&mut self, _instrument: InstrumentId, _quote: Quote, _orders: &mut OrderActions<'_>) {}
 }
@@ -343,6 +364,7 @@ pub struct CentralEventEngine<S> {
     indicator_count: usize,
     orders: OrderEngine,
     portfolio: Option<PortfolioEngine>,
+    look_back: Option<LookBack>,
 }
 
 impl<S: Strategy> CentralEventEngine<S> {
@@ -350,6 +372,7 @@ impl<S: Strategy> CentralEventEngine<S> {
         Self {
             markets: registry.markets().iter().map(|definition| MarketState::new(definition.clone(), indicator_count)).collect(),
             stats: EngineStats::default(),
+            look_back: LookBack::new(registry, strategy.look_back(), indicator_count),
             strategy,
             indicator_count,
             orders: OrderEngine::new(registry),
@@ -531,8 +554,14 @@ impl<S: Strategy> CentralEventEngine<S> {
 
     fn dispatch_snapshot(&mut self, batch: &mut SnapshotBatch) {
         if batch.is_opening() { return; }
+        // Recorded here, not by the producer, which is already further ahead.
+        if let Some(look_back) = &mut self.look_back {
+            for (event, values) in batch.events.iter().zip(&batch.snapshots) {
+                if event.kind != ObservationKind::CandleOpen { look_back.push(event.instrument, event.bar, values); }
+            }
+        }
         self.strategy.on_snapshot(&SnapshotView {
-            markets: &self.markets, batch, portfolio: self.portfolio.as_ref(),
+            markets: &self.markets, batch, portfolio: self.portfolio.as_ref(), look_back: self.look_back.as_ref(),
         }, &mut OrderActions::new(&mut self.orders, batch.timestamp_ns, self.portfolio.as_ref()));
         // The final observation for each instrument becomes its persistent
         // snapshot. Its predecessor returns to the queue for the producer.
@@ -861,6 +890,75 @@ mod tests {
         while let Some(result) = rx.receive_mut(|batch| engine.process(batch)) { result.unwrap(); }
         assert_eq!(engine.stats().events, 4);
         assert_eq!(engine.strategy().seen, 3);
+    }
+
+    #[test]
+    fn look_back_matches_what_the_strategy_saw_while_the_producer_is_ahead() {
+        const LOOK_BACK: usize = 5;
+        #[derive(Default)]
+        struct Remembers { seen: [Vec<(Bar, Vec<IndicatorValue>)>; 2], calls: usize }
+        impl Strategy for Remembers {
+            fn look_back(&self) -> usize { LOOK_BACK }
+            fn on_snapshot(&mut self, view: &SnapshotView<'_>, _orders: &mut OrderActions<'_>) {
+                self.calls += 1;
+                for event in view.iter() {
+                    self.seen[event.instrument.slot as usize].push((*event.bar, event.indicators.to_vec()));
+                }
+                for (slot, seen) in self.seen.iter().enumerate() {
+                    let instrument = id(slot as u32);
+                    for ago in 0..seen.len() + LOOK_BACK + 2 {
+                        let expected = if ago <= LOOK_BACK { seen.iter().rev().nth(ago) } else { None };
+                        let actual = view.past(instrument, ago);
+                        assert_eq!(actual.map(|past| (past.bar, past.indicators.to_vec())), expected.cloned());
+                        assert!(actual.is_none_or(|past| past.bar.timestamp_ns <= view.timestamp_ns()));
+                    }
+                    let closes = seen[seen.len().saturating_sub(LOOK_BACK + 1)..].iter().map(|(bar, _)| bar.close).collect::<Vec<_>>();
+                    assert_eq!(view.history(instrument).unwrap().close(), closes);
+                }
+                assert!(view.past(id(9), 0).is_none() && view.history(id(9)).is_none());
+                assert!(view.past(InstrumentId::new(3, 0), 0).is_none());
+            }
+        }
+        let registry = registry(2);
+        let mut producer = IndicatorProducer::new(&plan(), &registry);
+        let mut engine = CentralEventEngine::new(&registry, 1, Remembers::default());
+        let (mut tx, mut rx) = event_block_channel(16, 8, 3, 1).unwrap();
+        // Everything is published before the first callback. The second
+        // instrument is sparse and sometimes trades twice in one timestamp.
+        for start in (0..96).step_by(8) {
+            tx.publish(|block| {
+                for time in start..start + 8 {
+                    let price = 10.0 + time as f64;
+                    let trade = |price| (id(1), Trade { timestamp_ns: time, price, quantity: 1.0 }, true, None);
+                    block.append(|batch| match time % 4 {
+                        0 => producer.fill_opens(batch, time, [(id(0), price)].into_iter()),
+                        3 => producer.fill_trades(batch, time, [trade(price), trade(price + 0.5)].into_iter()),
+                        _ => producer.fill_candles(batch, time - 1, time, [(id(0), bar(time, price))].into_iter()),
+                    })?;
+                }
+                Ok(())
+            }).unwrap();
+        }
+        drop(tx);
+        while let Some(result) = rx.receive_mut(|block| engine.process_block(block)) { result.unwrap(); }
+        assert_eq!(engine.strategy().calls, 72);
+        assert_eq!(engine.strategy().seen.each_ref().map(Vec::len), [48, 48]);
+    }
+
+    #[test]
+    fn look_back_is_off_unless_requested() {
+        struct Plain;
+        impl Strategy for Plain {
+            fn on_snapshot(&mut self, view: &SnapshotView<'_>, _orders: &mut OrderActions<'_>) {
+                assert!(view.past(id(0), 0).is_none() && view.history(id(0)).is_none());
+            }
+        }
+        let registry = registry(1);
+        let mut engine = CentralEventEngine::new(&registry, 1, Plain);
+        let mut batch = SnapshotBatch::new(1, 1);
+        IndicatorProducer::new(&plan(), &registry).fill(&mut batch, 1, [(id(0), bar(1, 10.0))].into_iter()).unwrap();
+        engine.process(&mut batch).unwrap();
+        assert!(engine.look_back.is_none());
     }
 
     #[test]

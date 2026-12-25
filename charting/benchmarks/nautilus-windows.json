@@ -1,0 +1,2676 @@
+{
+ "settings": {
+  "sandbox.execution.spread_percent": 0.0,
+  "sandbox.execution.slippage_percent": 0.0,
+  "sandbox.execution.volume_participation_percent": 100.0
+ },
+ "records": [
+  {
+   "case": "ours:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 149.5344997383654,
+   "ready_ms": 27.12699957191944,
+   "runs": [
+    {
+     "ms": 89.22959957271814,
+     "disk_mib": 3.18017578125,
+     "cpu_ms": 109.375,
+     "peak_working_set_mib": 8.91796875,
+     "peak_private_mib": 3.99609375,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 47.40290017798543,
+     "disk_mib": 0.4140625,
+     "cpu_ms": 187.5,
+     "peak_working_set_mib": 9.51953125,
+     "peak_private_mib": 4.39453125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 48.77449991181493,
+     "disk_mib": 0.0625,
+     "cpu_ms": 281.25,
+     "peak_working_set_mib": 9.51953125,
+     "peak_private_mib": 4.5390625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 43.5979999601841,
+     "disk_mib": 0.0,
+     "cpu_ms": 359.375,
+     "peak_working_set_mib": 9.51953125,
+     "peak_private_mib": 4.5390625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 151.24759962782264,
+   "ready_ms": 16.83499990031123,
+   "runs": [
+    {
+     "ms": 70.32809965312481,
+     "disk_mib": 0.0,
+     "cpu_ms": 109.375,
+     "peak_working_set_mib": 9.4609375,
+     "peak_private_mib": 4.4375,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "stream:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 10845,
+   "speed_check_ms": 199.48519999161363,
+   "ready_ms": 2501.596000045538,
+   "runs": [
+    {
+     "ms": 15369.735700078309,
+     "disk_mib": 29.65380859375,
+     "cpu_ms": 14437.5,
+     "peak_working_set_mib": 267.828125,
+     "peak_private_mib": 893.59765625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 14947.898199781775,
+     "disk_mib": 36.0029296875,
+     "cpu_ms": 29250.0,
+     "peak_working_set_mib": 269.046875,
+     "peak_private_mib": 902.59765625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 12813.48259979859,
+     "disk_mib": 45.65478515625,
+     "cpu_ms": 41906.25,
+     "peak_working_set_mib": 270.125,
+     "peak_private_mib": 908.2421875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "stream:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 10845,
+   "speed_check_ms": 232.83230001106858,
+   "ready_ms": 2250.009000301361,
+   "runs": [
+    {
+     "ms": 15043.399900197983,
+     "disk_mib": 2.2255859375,
+     "cpu_ms": 14250.0,
+     "peak_working_set_mib": 267.75,
+     "peak_private_mib": 893.65625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "loaded:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 10845,
+   "speed_check_ms": 253.80219984799623,
+   "ready_ms": 2513.0437002517283,
+   "runs": [
+    {
+     "ms": 14761.749099940062,
+     "disk_mib": 45.95361328125,
+     "cpu_ms": 13734.375,
+     "peak_working_set_mib": 262.9453125,
+     "peak_private_mib": 887.15234375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 12463.410799857229,
+     "disk_mib": 18.27197265625,
+     "cpu_ms": 26015.625,
+     "peak_working_set_mib": 264.1015625,
+     "peak_private_mib": 887.67578125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 8353.519599884748,
+     "disk_mib": 33.38525390625,
+     "cpu_ms": 33984.375,
+     "peak_working_set_mib": 264.4609375,
+     "peak_private_mib": 887.9375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "loaded:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 10845,
+   "speed_check_ms": 147.85199984908104,
+   "ready_ms": 2337.972500361502,
+   "runs": [
+    {
+     "ms": 10727.199300192297,
+     "disk_mib": 3.14208984375,
+     "cpu_ms": 10031.25,
+     "peak_working_set_mib": 262.0390625,
+     "peak_private_mib": 886.87109375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 150.97949979826808,
+   "ready_ms": 32.50670013949275,
+   "runs": [
+    {
+     "ms": 1005.7911998592317,
+     "disk_mib": 6.19677734375,
+     "cpu_ms": 1031.25,
+     "peak_working_set_mib": 104.68359375,
+     "peak_private_mib": 145.9453125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 511.4611000753939,
+     "disk_mib": 8.24853515625,
+     "cpu_ms": 1578.125,
+     "peak_working_set_mib": 104.82421875,
+     "peak_private_mib": 145.9453125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 500.6075999699533,
+     "disk_mib": 11.1171875,
+     "cpu_ms": 2125.0,
+     "peak_working_set_mib": 104.82421875,
+     "peak_private_mib": 145.9453125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 143.12840020284057,
+   "ready_ms": 21.456799935549498,
+   "runs": [
+    {
+     "ms": 987.3919999226928,
+     "disk_mib": 0.00390625,
+     "cpu_ms": 1000.0,
+     "peak_working_set_mib": 104.234375,
+     "peak_private_mib": 149.36328125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 143.73569982126355,
+   "ready_ms": 21.351699717342854,
+   "runs": [
+    {
+     "ms": 875.730499625206,
+     "disk_mib": 5.43212890625,
+     "cpu_ms": 906.25,
+     "peak_working_set_mib": 138.8671875,
+     "peak_private_mib": 171.1640625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 280.2464999258518,
+     "disk_mib": 0.0078125,
+     "cpu_ms": 1171.875,
+     "peak_working_set_mib": 141.5078125,
+     "peak_private_mib": 176.67578125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 266.88280003145337,
+     "disk_mib": 0.03125,
+     "cpu_ms": 1437.5,
+     "peak_working_set_mib": 141.5078125,
+     "peak_private_mib": 176.67578125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 142.05929962918162,
+   "ready_ms": 20.404899958521128,
+   "runs": [
+    {
+     "ms": 865.2428998611867,
+     "disk_mib": 0.00830078125,
+     "cpu_ms": 875.0,
+     "peak_working_set_mib": 138.8359375,
+     "peak_private_mib": 170.9609375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 143.4051999822259,
+   "ready_ms": 1202.9757001437247,
+   "imported_ms": 1476.4514998532832,
+   "runs": [
+    {
+     "ms": 2008.9612998999655,
+     "disk_mib": 59.53125,
+     "cpu_ms": 1531.25,
+     "peak_working_set_mib": 101.42578125,
+     "peak_private_mib": 69.2265625,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 148.86590000241995,
+     "disk_mib": 0.1171875,
+     "cpu_ms": 1656.25,
+     "peak_working_set_mib": 107.17578125,
+     "peak_private_mib": 76.60546875,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 148.29930011183023,
+     "disk_mib": 0.0,
+     "cpu_ms": 1781.25,
+     "peak_working_set_mib": 107.71484375,
+     "peak_private_mib": 77.6328125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 128.36379976943135,
+     "disk_mib": 0.0,
+     "cpu_ms": 1906.25,
+     "peak_working_set_mib": 107.76953125,
+     "peak_private_mib": 77.6328125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 127,
+   "speed_check_ms": 158.13250001519918,
+   "ready_ms": 1056.3794998452067,
+   "imported_ms": 1344.0298000350595,
+   "runs": [
+    {
+     "ms": 1862.1239997446537,
+     "disk_mib": 0.61328125,
+     "cpu_ms": 1515.625,
+     "peak_working_set_mib": 101.32421875,
+     "peak_private_mib": 69.14453125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 141.31739968433976,
+   "ready_ms": 927.3455999791622,
+   "imported_ms": 1192.9987999610603,
+   "runs": [
+    {
+     "ms": 1619.7973000817,
+     "disk_mib": 13.529296875,
+     "cpu_ms": 1328.125,
+     "peak_working_set_mib": 101.27734375,
+     "peak_private_mib": 69.09765625,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 130.36289997398853,
+     "disk_mib": 0.1171875,
+     "cpu_ms": 1468.75,
+     "peak_working_set_mib": 107.16796875,
+     "peak_private_mib": 76.71484375,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 133.30860016867518,
+     "disk_mib": 0.0625,
+     "cpu_ms": 1531.25,
+     "peak_working_set_mib": 108.0,
+     "peak_private_mib": 77.8125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 124.91829972714186,
+     "disk_mib": 0.0,
+     "cpu_ms": 1656.25,
+     "peak_working_set_mib": 108.0,
+     "peak_private_mib": 77.8125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 127,
+   "speed_check_ms": 144.25640041008592,
+   "ready_ms": 971.3430996052921,
+   "imported_ms": 1240.9944999963045,
+   "runs": [
+    {
+     "ms": 1736.0237995162606,
+     "disk_mib": 1.171875,
+     "cpu_ms": 1578.125,
+     "peak_working_set_mib": 101.49609375,
+     "peak_private_mib": 69.40234375,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 143.37659999728203,
+   "ready_ms": 19.233400002121925,
+   "runs": [
+    {
+     "ms": 894.8109997436404,
+     "disk_mib": 10.25244140625,
+     "cpu_ms": 875.0,
+     "peak_working_set_mib": 138.9375,
+     "peak_private_mib": 171.01953125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 286.4691000431776,
+     "disk_mib": 0.0,
+     "cpu_ms": 1171.875,
+     "peak_working_set_mib": 141.375,
+     "peak_private_mib": 176.46875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 276.20270010083914,
+     "disk_mib": 0.05078125,
+     "cpu_ms": 1421.875,
+     "peak_working_set_mib": 141.375,
+     "peak_private_mib": 176.46875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 144.17170034721494,
+   "ready_ms": 19.096200354397297,
+   "runs": [
+    {
+     "ms": 898.4141000546515,
+     "disk_mib": 0.14453125,
+     "cpu_ms": 921.875,
+     "peak_working_set_mib": 139.0,
+     "peak_private_mib": 171.12109375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 144.17199976742268,
+   "ready_ms": 17.80600007623434,
+   "runs": [
+    {
+     "ms": 955.3223000839353,
+     "disk_mib": 5.49365234375,
+     "cpu_ms": 921.875,
+     "peak_working_set_mib": 105.1015625,
+     "peak_private_mib": 145.203125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 517.7827998995781,
+     "disk_mib": 0.1015625,
+     "cpu_ms": 1421.875,
+     "peak_working_set_mib": 105.26171875,
+     "peak_private_mib": 145.203125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 504.1743000037968,
+     "disk_mib": 0.00390625,
+     "cpu_ms": 1937.5,
+     "peak_working_set_mib": 105.26171875,
+     "peak_private_mib": 145.203125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 150.85630025714636,
+   "ready_ms": 18.714499659836292,
+   "runs": [
+    {
+     "ms": 1040.1121997274458,
+     "disk_mib": 0.0,
+     "cpu_ms": 968.75,
+     "peak_working_set_mib": 101.0078125,
+     "peak_private_mib": 149.3125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "loaded:1",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 10845,
+   "speed_check_ms": 147.02680008485913,
+   "ready_ms": 2448.6308000050485,
+   "runs": [
+    {
+     "ms": 11069.970100186765,
+     "disk_mib": 90.8798828125,
+     "cpu_ms": 9984.375,
+     "peak_working_set_mib": 262.109375,
+     "peak_private_mib": 886.875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 8247.493099886924,
+     "disk_mib": 2.86328125,
+     "cpu_ms": 17937.5,
+     "peak_working_set_mib": 263.5859375,
+     "peak_private_mib": 887.78515625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 9382.9430998303,
+     "disk_mib": 38.8134765625,
+     "cpu_ms": 26937.5,
+     "peak_working_set_mib": 263.80859375,
+     "peak_private_mib": 887.80859375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "loaded:1",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 10845,
+   "speed_check_ms": 155.17630008980632,
+   "ready_ms": 2476.073700003326,
+   "runs": [
+    {
+     "ms": 11447.182800155133,
+     "disk_mib": 3.1533203125,
+     "cpu_ms": 10843.75,
+     "peak_working_set_mib": 262.2109375,
+     "peak_private_mib": 887.3203125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "stream:1",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 10845,
+   "speed_check_ms": 147.10699999704957,
+   "ready_ms": 2545.0451001524925,
+   "runs": [
+    {
+     "ms": 11394.492899999022,
+     "disk_mib": 27.384765625,
+     "cpu_ms": 10453.125,
+     "peak_working_set_mib": 267.6328125,
+     "peak_private_mib": 893.6875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 9240.832599811256,
+     "disk_mib": 21.6494140625,
+     "cpu_ms": 19437.5,
+     "peak_working_set_mib": 268.96875,
+     "peak_private_mib": 903.140625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 9134.583500213921,
+     "disk_mib": 42.39501953125,
+     "cpu_ms": 28281.25,
+     "peak_working_set_mib": 272.65625,
+     "peak_private_mib": 910.68359375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "stream:1",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 10845,
+   "speed_check_ms": 147.5386000238359,
+   "ready_ms": 2308.351400308311,
+   "runs": [
+    {
+     "ms": 10709.818300325423,
+     "disk_mib": 0.3828125,
+     "cpu_ms": 9765.625,
+     "peak_working_set_mib": 267.46484375,
+     "peak_private_mib": 893.38671875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 157.2108999826014,
+   "ready_ms": 17.18000043183565,
+   "runs": [
+    {
+     "ms": 83.98710004985332,
+     "disk_mib": 2.78564453125,
+     "cpu_ms": 171.875,
+     "peak_working_set_mib": 9.1953125,
+     "peak_private_mib": 4.28125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 42.775699868798256,
+     "disk_mib": 0.0,
+     "cpu_ms": 250.0,
+     "peak_working_set_mib": 9.31640625,
+     "peak_private_mib": 4.28125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 42.374900076538324,
+     "disk_mib": 0.0,
+     "cpu_ms": 312.5,
+     "peak_working_set_mib": 9.33984375,
+     "peak_private_mib": 4.515625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 47.151099890470505,
+     "disk_mib": 0.0,
+     "cpu_ms": 390.625,
+     "peak_working_set_mib": 9.33984375,
+     "peak_private_mib": 4.53515625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 156.65549971163273,
+   "ready_ms": 16.533399932086468,
+   "runs": [
+    {
+     "ms": 67.12759984657168,
+     "disk_mib": 0.0,
+     "cpu_ms": 156.25,
+     "peak_working_set_mib": 9.203125,
+     "peak_private_mib": 4.3671875,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 149.19960033148527,
+   "ready_ms": 16.297600232064724,
+   "runs": [
+    {
+     "ms": 84.87740019336343,
+     "disk_mib": 2.78564453125,
+     "cpu_ms": 62.5,
+     "peak_working_set_mib": 8.92578125,
+     "peak_private_mib": 3.828125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 42.62190032750368,
+     "disk_mib": 0.0,
+     "cpu_ms": 140.625,
+     "peak_working_set_mib": 9.25,
+     "peak_private_mib": 4.12890625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 42.87289967760444,
+     "disk_mib": 0.0,
+     "cpu_ms": 234.375,
+     "peak_working_set_mib": 9.3828125,
+     "peak_private_mib": 4.203125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 46.54149990528822,
+     "disk_mib": 0.0625,
+     "cpu_ms": 328.125,
+     "peak_working_set_mib": 9.3984375,
+     "peak_private_mib": 4.203125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 146.95549989119172,
+   "ready_ms": 18.39460013434291,
+   "runs": [
+    {
+     "ms": 70.41490031406283,
+     "disk_mib": 0.09375,
+     "cpu_ms": 109.375,
+     "peak_working_set_mib": 9.14453125,
+     "peak_private_mib": 3.91015625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "stream:1",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 10845,
+   "speed_check_ms": 145.69579996168613,
+   "ready_ms": 2541.6733999736607,
+   "runs": [
+    {
+     "ms": 11353.04079996422,
+     "disk_mib": 45.140625,
+     "cpu_ms": 10359.375,
+     "peak_working_set_mib": 267.6484375,
+     "peak_private_mib": 893.375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 9793.680400121957,
+     "disk_mib": 6.91796875,
+     "cpu_ms": 19875.0,
+     "peak_working_set_mib": 269.20703125,
+     "peak_private_mib": 901.9765625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 9472.957099787891,
+     "disk_mib": 13.12890625,
+     "cpu_ms": 28843.75,
+     "peak_working_set_mib": 269.703125,
+     "peak_private_mib": 906.3515625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "stream:1",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 10845,
+   "speed_check_ms": 149.81169998645782,
+   "ready_ms": 2454.0349999442697,
+   "runs": [
+    {
+     "ms": 12967.966399621218,
+     "disk_mib": 7.265625,
+     "cpu_ms": 12000.0,
+     "peak_working_set_mib": 267.61328125,
+     "peak_private_mib": 893.28125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "loaded:1",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 10845,
+   "speed_check_ms": 154.36240006238222,
+   "ready_ms": 2372.604299802333,
+   "runs": [
+    {
+     "ms": 10802.689099684358,
+     "disk_mib": 26.09912109375,
+     "cpu_ms": 9921.875,
+     "peak_working_set_mib": 263.15234375,
+     "peak_private_mib": 887.19140625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 8220.032200217247,
+     "disk_mib": 1.8984375,
+     "cpu_ms": 17859.375,
+     "peak_working_set_mib": 264.23046875,
+     "peak_private_mib": 887.71875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    },
+    {
+     "ms": 8464.416499715298,
+     "disk_mib": 8.630859375,
+     "cpu_ms": 25828.125,
+     "peak_working_set_mib": 264.63671875,
+     "peak_private_mib": 887.98046875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "loaded:1",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 10845,
+   "speed_check_ms": 148.85450014844537,
+   "ready_ms": 2307.9086001962423,
+   "runs": [
+    {
+     "ms": 10908.164100255817,
+     "disk_mib": 1.802734375,
+     "cpu_ms": 10046.875,
+     "peak_working_set_mib": 262.9453125,
+     "peak_private_mib": 886.93359375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954033,
+     "fees": 10201.51580657
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 151.7636999487877,
+   "ready_ms": 19.747399725019932,
+   "runs": [
+    {
+     "ms": 1034.0495998971164,
+     "disk_mib": 5.84130859375,
+     "cpu_ms": 1015.625,
+     "peak_working_set_mib": 101.20703125,
+     "peak_private_mib": 149.55078125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 519.9965997599065,
+     "disk_mib": 1.23828125,
+     "cpu_ms": 1562.5,
+     "peak_working_set_mib": 101.20703125,
+     "peak_private_mib": 149.55078125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 513.3113996125758,
+     "disk_mib": 0.05859375,
+     "cpu_ms": 2109.375,
+     "peak_working_set_mib": 102.56640625,
+     "peak_private_mib": 149.55078125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 147.43669982999563,
+   "ready_ms": 18.231400288641453,
+   "runs": [
+    {
+     "ms": 959.7002002410591,
+     "disk_mib": 1.1484375,
+     "cpu_ms": 953.125,
+     "peak_working_set_mib": 102.55859375,
+     "peak_private_mib": 138.625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 148.69230007752776,
+   "ready_ms": 18.72739987447858,
+   "runs": [
+    {
+     "ms": 867.0151997357607,
+     "disk_mib": 5.39697265625,
+     "cpu_ms": 906.25,
+     "peak_working_set_mib": 136.87890625,
+     "peak_private_mib": 170.4921875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 286.02869994938374,
+     "disk_mib": 0.0,
+     "cpu_ms": 1171.875,
+     "peak_working_set_mib": 139.47265625,
+     "peak_private_mib": 176.0625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 263.6007000692189,
+     "disk_mib": 0.0625,
+     "cpu_ms": 1421.875,
+     "peak_working_set_mib": 139.47265625,
+     "peak_private_mib": 176.0625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 148.93530029803514,
+   "ready_ms": 17.981499899178743,
+   "runs": [
+    {
+     "ms": 847.1821001730859,
+     "disk_mib": 0.125,
+     "cpu_ms": 843.75,
+     "peak_working_set_mib": 138.72265625,
+     "peak_private_mib": 171.21875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 148.93360016867518,
+   "ready_ms": 1185.3454001247883,
+   "imported_ms": 1438.7190002016723,
+   "runs": [
+    {
+     "ms": 1860.0460002198815,
+     "disk_mib": 13.806640625,
+     "cpu_ms": 1609.375,
+     "peak_working_set_mib": 101.38671875,
+     "peak_private_mib": 69.17578125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 135.14279993250966,
+     "disk_mib": 0.0,
+     "cpu_ms": 1750.0,
+     "peak_working_set_mib": 107.22265625,
+     "peak_private_mib": 76.70703125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 127.88409972563386,
+     "disk_mib": 0.0,
+     "cpu_ms": 1875.0,
+     "peak_working_set_mib": 107.51953125,
+     "peak_private_mib": 76.91796875,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 129.494100343436,
+     "disk_mib": 0.0,
+     "cpu_ms": 1984.375,
+     "peak_working_set_mib": 107.82421875,
+     "peak_private_mib": 77.22265625,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 127,
+   "speed_check_ms": 146.0199998691678,
+   "ready_ms": 893.2954999618232,
+   "imported_ms": 1170.9576002322137,
+   "runs": [
+    {
+     "ms": 1617.4043999053538,
+     "disk_mib": 0.13671875,
+     "cpu_ms": 1671.875,
+     "peak_working_set_mib": 101.50390625,
+     "peak_private_mib": 69.4453125,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 3,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 149.31449992582202,
+   "ready_ms": 1020.5410998314619,
+   "imported_ms": 1301.8775996752083,
+   "runs": [
+    {
+     "ms": 1781.556999310851,
+     "disk_mib": 12.638671875,
+     "cpu_ms": 1437.5,
+     "peak_working_set_mib": 101.22265625,
+     "peak_private_mib": 69.04296875,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 132.70350033417344,
+     "disk_mib": 0.0,
+     "cpu_ms": 1546.875,
+     "peak_working_set_mib": 107.171875,
+     "peak_private_mib": 76.63671875,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 141.82480005547404,
+     "disk_mib": 0.0,
+     "cpu_ms": 1656.25,
+     "peak_working_set_mib": 107.7109375,
+     "peak_private_mib": 77.71484375,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 132.42619996890426,
+     "disk_mib": 0.0,
+     "cpu_ms": 1781.25,
+     "peak_working_set_mib": 107.7109375,
+     "peak_private_mib": 77.71484375,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 3,
+   "cache": "warm",
+   "evicted_files": 127,
+   "speed_check_ms": 157.79599966481328,
+   "ready_ms": 1160.8573999255896,
+   "imported_ms": 1438.245799858123,
+   "runs": [
+    {
+     "ms": 1972.4719002842903,
+     "disk_mib": 0.62109375,
+     "cpu_ms": 1515.625,
+     "peak_working_set_mib": 101.3125,
+     "peak_private_mib": 69.171875,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 3,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 207.46090030297637,
+   "ready_ms": 26.84199996292591,
+   "runs": [
+    {
+     "ms": 977.9862998984754,
+     "disk_mib": 5.79931640625,
+     "cpu_ms": 937.5,
+     "peak_working_set_mib": 144.63671875,
+     "peak_private_mib": 182.14453125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 309.2280998826027,
+     "disk_mib": 0.0,
+     "cpu_ms": 1250.0,
+     "peak_working_set_mib": 144.87109375,
+     "peak_private_mib": 186.14453125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 285.4006998240948,
+     "disk_mib": 0.0,
+     "cpu_ms": 1500.0,
+     "peak_working_set_mib": 144.87109375,
+     "peak_private_mib": 186.14453125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:1",
+   "trial": 3,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 176.60020012408495,
+   "ready_ms": 19.788500387221575,
+   "runs": [
+    {
+     "ms": 955.6106003001332,
+     "disk_mib": 0.1640625,
+     "cpu_ms": 953.125,
+     "peak_working_set_mib": 138.74609375,
+     "peak_private_mib": 171.421875,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 3,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 254.553799983114,
+   "ready_ms": 19.29570036008954,
+   "runs": [
+    {
+     "ms": 1043.0630003102124,
+     "disk_mib": 5.66943359375,
+     "cpu_ms": 1031.25,
+     "peak_working_set_mib": 98.65625,
+     "peak_private_mib": 147.8125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 553.9555000141263,
+     "disk_mib": 0.125,
+     "cpu_ms": 1546.875,
+     "peak_working_set_mib": 100.86328125,
+     "peak_private_mib": 147.8125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 538.7702998705208,
+     "disk_mib": 0.19921875,
+     "cpu_ms": 2125.0,
+     "peak_working_set_mib": 102.98046875,
+     "peak_private_mib": 147.8125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 3,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 177.1233999170363,
+   "ready_ms": 85.81219986081123,
+   "runs": [
+    {
+     "ms": 1064.4406997598708,
+     "disk_mib": 0.2265625,
+     "cpu_ms": 1046.875,
+     "peak_working_set_mib": 103.97265625,
+     "peak_private_mib": 145.203125,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 145.78549982979894,
+   "ready_ms": 42.51269996166229,
+   "runs": [
+    {
+     "ms": 123.82519990205765,
+     "disk_mib": 2.78564453125,
+     "cpu_ms": 125.0,
+     "peak_working_set_mib": 9.109375,
+     "peak_private_mib": 4.2421875,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 67.30159977450967,
+     "disk_mib": 0.00927734375,
+     "cpu_ms": 234.375,
+     "peak_working_set_mib": 9.33984375,
+     "peak_private_mib": 4.4375,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 64.76119998842478,
+     "disk_mib": 0.0,
+     "cpu_ms": 375.0,
+     "peak_working_set_mib": 9.421875,
+     "peak_private_mib": 4.4375,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 48.316999804228544,
+     "disk_mib": 0.0,
+     "cpu_ms": 484.375,
+     "peak_working_set_mib": 9.73046875,
+     "peak_private_mib": 4.62890625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 145.4167002812028,
+   "ready_ms": 17.648099921643734,
+   "runs": [
+    {
+     "ms": 69.69729997217655,
+     "disk_mib": 0.0,
+     "cpu_ms": 125.0,
+     "peak_working_set_mib": 9.08203125,
+     "peak_private_mib": 4.203125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 144.89190001040697,
+   "ready_ms": 22.572699934244156,
+   "runs": [
+    {
+     "ms": 993.7114999629557,
+     "disk_mib": 5.40380859375,
+     "cpu_ms": 968.75,
+     "peak_working_set_mib": 104.9609375,
+     "peak_private_mib": 145.12890625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 515.8204003237188,
+     "disk_mib": 1.00146484375,
+     "cpu_ms": 1531.25,
+     "peak_working_set_mib": 105.08984375,
+     "peak_private_mib": 145.12890625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    },
+    {
+     "ms": 530.5788000114262,
+     "disk_mib": 7.17333984375,
+     "cpu_ms": 2093.75,
+     "peak_working_set_mib": 105.08984375,
+     "peak_private_mib": 145.12890625,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 201,
+   "speed_check_ms": 152.01199986040592,
+   "ready_ms": 22.611400112509727,
+   "runs": [
+    {
+     "ms": 1007.8782001510262,
+     "disk_mib": 18.97119140625,
+     "cpu_ms": 1031.25,
+     "peak_working_set_mib": 105.0390625,
+     "peak_private_mib": 145.71484375,
+     "fills": 2359,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.389540382,
+     "fees": 10201.51580655
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 168.45969995483756,
+   "ready_ms": 1108.2224999554455,
+   "imported_ms": 1353.7055999040604,
+   "runs": [
+    {
+     "ms": 1857.389200013131,
+     "disk_mib": 16.85888671875,
+     "cpu_ms": 1625.0,
+     "peak_working_set_mib": 101.36328125,
+     "peak_private_mib": 69.234375,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 144.5809998549521,
+     "disk_mib": 0.0,
+     "cpu_ms": 1765.625,
+     "peak_working_set_mib": 107.22265625,
+     "peak_private_mib": 76.68359375,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 141.77670003846288,
+     "disk_mib": 0.0,
+     "cpu_ms": 1921.875,
+     "peak_working_set_mib": 107.94140625,
+     "peak_private_mib": 77.6640625,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    },
+    {
+     "ms": 151.4266999438405,
+     "disk_mib": 0.0,
+     "cpu_ms": 2046.875,
+     "peak_working_set_mib": 107.94140625,
+     "peak_private_mib": 77.6640625,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "amibroker:1",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 127,
+   "speed_check_ms": 144.17120022699237,
+   "ready_ms": 903.772700112313,
+   "imported_ms": 1201.1520001105964,
+   "runs": [
+    {
+     "ms": 1661.5839004516602,
+     "disk_mib": 0.990234375,
+     "cpu_ms": 1406.25,
+     "peak_working_set_mib": 101.2734375,
+     "peak_private_mib": 69.1015625,
+     "fills": 2356,
+     "orders": 2356,
+     "open": 0,
+     "equity": 95095.94
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 152.80629973858595,
+   "ready_ms": 78.07900011539459,
+   "runs": [
+    {
+     "ms": 144.00660013779998,
+     "disk_mib": 2.80517578125,
+     "cpu_ms": 46.875,
+     "peak_working_set_mib": 9.15234375,
+     "peak_private_mib": 4.0,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 42.6195003092289,
+     "disk_mib": 0.0,
+     "cpu_ms": 171.875,
+     "peak_working_set_mib": 9.375,
+     "peak_private_mib": 4.390625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 48.60020009800792,
+     "disk_mib": 0.0,
+     "cpu_ms": 265.625,
+     "peak_working_set_mib": 9.42578125,
+     "peak_private_mib": 4.55078125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    },
+    {
+     "ms": 45.306900050491095,
+     "disk_mib": 0.0,
+     "cpu_ms": 359.375,
+     "peak_working_set_mib": 9.42578125,
+     "peak_private_mib": 4.55078125,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "ours:1",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 147.91349973529577,
+   "ready_ms": 16.2669001147151,
+   "runs": [
+    {
+     "ms": 66.35119998827577,
+     "disk_mib": 0.0,
+     "cpu_ms": 109.375,
+     "peak_working_set_mib": 9.08203125,
+     "peak_private_mib": 4.0625,
+     "fills": 2358,
+     "orders": 2358,
+     "signals": 2358,
+     "open": 0,
+     "equity": 95081.38954064724,
+     "fees": 10201.51580629325
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 153.71300000697374,
+   "ready_ms": 21.53260027989745,
+   "runs": [
+    {
+     "ms": 4621.549600269645,
+     "disk_mib": 256.537109375,
+     "cpu_ms": 6078.125,
+     "peak_working_set_mib": 138.97265625,
+     "peak_private_mib": 154.828125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 3049.809299875051,
+     "disk_mib": 0.53125,
+     "cpu_ms": 10750.0,
+     "peak_working_set_mib": 142.80859375,
+     "peak_private_mib": 158.6171875,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 3073.173699900508,
+     "disk_mib": 0.109375,
+     "cpu_ms": 15515.625,
+     "peak_working_set_mib": 146.15625,
+     "peak_private_mib": 159.03125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 153.87060027569532,
+   "ready_ms": 20.69989964365959,
+   "runs": [
+    {
+     "ms": 3188.775399699807,
+     "disk_mib": 0.484375,
+     "cpu_ms": 4796.875,
+     "peak_working_set_mib": 138.6875,
+     "peak_private_mib": 154.58203125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:100",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 157.1637000888586,
+   "ready_ms": 22.447200026363134,
+   "runs": [
+    {
+     "ms": 57111.7083998397,
+     "disk_mib": 1532.51416015625,
+     "cpu_ms": 62000.0,
+     "peak_working_set_mib": 5950.98828125,
+     "peak_private_mib": 6999.58203125,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    },
+    {
+     "ms": 55292.99939982593,
+     "disk_mib": 968.3388671875,
+     "cpu_ms": 123484.375,
+     "peak_working_set_mib": 6635.7265625,
+     "peak_private_mib": 7026.63671875,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    }
+   ]
+  },
+  {
+   "case": "amibroker:97",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 196.1536998860538,
+   "ready_ms": 2402.898099273443,
+   "imported_ms": 23611.217599362135,
+   "runs": [
+    {
+     "ms": 33563.37719922885,
+     "disk_mib": 1223.35205078125,
+     "cpu_ms": 31203.125,
+     "peak_working_set_mib": 1407.9296875,
+     "peak_private_mib": 1978.125,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 8409.107699990273,
+     "disk_mib": 2.2578125,
+     "cpu_ms": 40796.875,
+     "peak_working_set_mib": 1413.76953125,
+     "peak_private_mib": 1986.92578125,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 8472.84090006724,
+     "disk_mib": 7.4345703125,
+     "cpu_ms": 50421.875,
+     "peak_working_set_mib": 1413.83203125,
+     "peak_private_mib": 1988.91796875,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 8649.430700112134,
+     "disk_mib": 19.587890625,
+     "cpu_ms": 60093.75,
+     "peak_working_set_mib": 1414.1328125,
+     "peak_private_mib": 1991.64453125,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    }
+   ]
+  },
+  {
+   "case": "amibroker:97",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 150.88759968057275,
+   "ready_ms": 858.5725002922118,
+   "imported_ms": 21697.125700302422,
+   "runs": [
+    {
+     "ms": 31868.01250046119,
+     "disk_mib": 1066.3837890625,
+     "cpu_ms": 31750.0,
+     "peak_working_set_mib": 1408.03125,
+     "peak_private_mib": 1978.15234375,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 10012.36469997093,
+     "disk_mib": 14.5546875,
+     "cpu_ms": 42890.625,
+     "peak_working_set_mib": 1413.609375,
+     "peak_private_mib": 1990.48828125,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 9264.741299673915,
+     "disk_mib": 67.6767578125,
+     "cpu_ms": 53031.25,
+     "peak_working_set_mib": 1414.140625,
+     "peak_private_mib": 1990.48828125,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 9520.003500394523,
+     "disk_mib": 5.58203125,
+     "cpu_ms": 63562.5,
+     "peak_working_set_mib": 1414.140625,
+     "peak_private_mib": 1991.09765625,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:100",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 151.90380020067096,
+   "ready_ms": 43.15780010074377,
+   "runs": [
+    {
+     "ms": 66783.33509992808,
+     "disk_mib": 1648.26171875,
+     "cpu_ms": 70593.75,
+     "peak_working_set_mib": 6632.0859375,
+     "peak_private_mib": 6988.2109375,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    },
+    {
+     "ms": 65947.89370009676,
+     "disk_mib": 886.95703125,
+     "cpu_ms": 141500.0,
+     "peak_working_set_mib": 6753.30078125,
+     "peak_private_mib": 7119.99609375,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 236.05279996991158,
+   "ready_ms": 568.5682999901474,
+   "runs": [
+    {
+     "ms": 5255.9547000564635,
+     "disk_mib": 256.99658203125,
+     "cpu_ms": 5390.625,
+     "peak_working_set_mib": 138.6328125,
+     "peak_private_mib": 155.03515625,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 3564.878599718213,
+     "disk_mib": 51.3623046875,
+     "cpu_ms": 11328.125,
+     "peak_working_set_mib": 143.62109375,
+     "peak_private_mib": 158.8203125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 3726.830600295216,
+     "disk_mib": 23.84814453125,
+     "cpu_ms": 17140.625,
+     "peak_working_set_mib": 145.43359375,
+     "peak_private_mib": 159.984375,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 149.15570011362433,
+   "ready_ms": 17.643300350755453,
+   "runs": [
+    {
+     "ms": 3090.806500054896,
+     "disk_mib": 15.7109375,
+     "cpu_ms": 4968.75,
+     "peak_working_set_mib": 139.03125,
+     "peak_private_mib": 154.0390625,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 185.72149984538555,
+   "ready_ms": 18.350500147789717,
+   "runs": [
+    {
+     "ms": 4645.075200125575,
+     "disk_mib": 215.1826171875,
+     "cpu_ms": 5640.625,
+     "peak_working_set_mib": 138.5703125,
+     "peak_private_mib": 154.35546875,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 4180.7487001642585,
+     "disk_mib": 49.88525390625,
+     "cpu_ms": 12234.375,
+     "peak_working_set_mib": 143.35546875,
+     "peak_private_mib": 159.05078125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 4595.3146000392735,
+     "disk_mib": 98.67578125,
+     "cpu_ms": 18687.5,
+     "peak_working_set_mib": 147.15625,
+     "peak_private_mib": 159.234375,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 165.79549992457032,
+   "ready_ms": 19.53410031273961,
+   "runs": [
+    {
+     "ms": 3447.4519002251327,
+     "disk_mib": 3.6328125,
+     "cpu_ms": 5328.125,
+     "peak_working_set_mib": 138.5078125,
+     "peak_private_mib": 154.76171875,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "rust-stream:100",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 199.30370012298226,
+   "ready_ms": 38.44819962978363,
+   "runs": [
+    {
+     "ms": 61333.68239970878,
+     "disk_mib": 660.3818359375,
+     "cpu_ms": 67093.75,
+     "peak_working_set_mib": 6576.75,
+     "peak_private_mib": 6979.6171875,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    },
+    {
+     "ms": 55108.01910003647,
+     "disk_mib": 222.68896484375,
+     "cpu_ms": 128062.5,
+     "peak_working_set_mib": 6669.3671875,
+     "peak_private_mib": 7008.91015625,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    }
+   ]
+  },
+  {
+   "case": "amibroker:97",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 127,
+   "speed_check_ms": 145.64229967072606,
+   "ready_ms": 1000.5711996927857,
+   "imported_ms": 22195.348599459976,
+   "runs": [
+    {
+     "ms": 32890.080199576914,
+     "disk_mib": 1177.02734375,
+     "cpu_ms": 33093.75,
+     "peak_working_set_mib": 1407.88671875,
+     "peak_private_mib": 1977.87890625,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 10069.784699939191,
+     "disk_mib": 8.515625,
+     "cpu_ms": 44718.75,
+     "peak_working_set_mib": 1414.015625,
+     "peak_private_mib": 1987.66796875,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 10044.475300237536,
+     "disk_mib": 18.10107421875,
+     "cpu_ms": 56062.5,
+     "peak_working_set_mib": 1414.015625,
+     "peak_private_mib": 1989.5234375,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    },
+    {
+     "ms": 10029.698600061238,
+     "disk_mib": 28.18994140625,
+     "cpu_ms": 67390.625,
+     "peak_working_set_mib": 1414.14453125,
+     "peak_private_mib": 1989.8515625,
+     "fills": 252871,
+     "orders": 252871,
+     "open": 31,
+     "equity": 93333.69
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:100",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 153.78009993582964,
+   "ready_ms": 46.405000146478415,
+   "runs": [
+    {
+     "ms": 72386.1793000251,
+     "disk_mib": 782.974609375,
+     "cpu_ms": 72875.0,
+     "peak_working_set_mib": 8175.12109375,
+     "peak_private_mib": 8376.03515625,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    },
+    {
+     "ms": 57156.323899980634,
+     "disk_mib": 335.28955078125,
+     "cpu_ms": 128406.25,
+     "peak_working_set_mib": 8180.96875,
+     "peak_private_mib": 8380.28515625,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    }
+   ]
+  },
+  {
+   "case": "rust-loaded:100",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 201,
+   "speed_check_ms": 158.95249973982573,
+   "ready_ms": 37.102799862623215,
+   "runs": [
+    {
+     "ms": 81205.70069970563,
+     "disk_mib": 1163.4736328125,
+     "cpu_ms": 81312.5,
+     "peak_working_set_mib": 8151.61328125,
+     "peak_private_mib": 8371.09375,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    },
+    {
+     "ms": 73012.78579980135,
+     "disk_mib": 391.59130859375,
+     "cpu_ms": 151265.625,
+     "peak_working_set_mib": 8151.82421875,
+     "peak_private_mib": 8371.09375,
+     "fills": 260933,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.032549853,
+     "fees": 12219.32758645
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 0,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 147.82450022175908,
+   "ready_ms": 32.19350008293986,
+   "runs": [
+    {
+     "ms": 5113.878699950874,
+     "disk_mib": 222.06103515625,
+     "cpu_ms": 6343.75,
+     "peak_working_set_mib": 138.640625,
+     "peak_private_mib": 154.6328125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 4621.301699895412,
+     "disk_mib": 4.6279296875,
+     "cpu_ms": 13625.0,
+     "peak_working_set_mib": 142.5703125,
+     "peak_private_mib": 158.41015625,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 4645.19239962101,
+     "disk_mib": 0.73046875,
+     "cpu_ms": 20453.125,
+     "peak_working_set_mib": 144.890625,
+     "peak_private_mib": 158.859375,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 0,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 229.10879971459508,
+   "ready_ms": 18.04330013692379,
+   "runs": [
+    {
+     "ms": 3234.0554003603756,
+     "disk_mib": 5.2333984375,
+     "cpu_ms": 5125.0,
+     "peak_working_set_mib": 138.59375,
+     "peak_private_mib": 154.453125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 1,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 217.42630004882812,
+   "ready_ms": 22.378799971193075,
+   "runs": [
+    {
+     "ms": 4385.615099687129,
+     "disk_mib": 222.82275390625,
+     "cpu_ms": 5437.5,
+     "peak_working_set_mib": 139.171875,
+     "peak_private_mib": 152.94140625,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 3001.3268999755383,
+     "disk_mib": 10.64599609375,
+     "cpu_ms": 10234.375,
+     "peak_working_set_mib": 142.00390625,
+     "peak_private_mib": 157.7109375,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 2977.000600192696,
+     "disk_mib": 2.3671875,
+     "cpu_ms": 14687.5,
+     "peak_working_set_mib": 146.515625,
+     "peak_private_mib": 158.77734375,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 1,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 144.62300017476082,
+   "ready_ms": 16.208499670028687,
+   "runs": [
+    {
+     "ms": 3036.788699682802,
+     "disk_mib": 1.65625,
+     "cpu_ms": 5078.125,
+     "peak_working_set_mib": 138.546875,
+     "peak_private_mib": 154.51953125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 2,
+   "cache": "cold",
+   "evicted_files": 102,
+   "speed_check_ms": 145.73969971388578,
+   "ready_ms": 16.33100025355816,
+   "runs": [
+    {
+     "ms": 4146.9955001957715,
+     "disk_mib": 214.4697265625,
+     "cpu_ms": 5234.375,
+     "peak_working_set_mib": 138.6953125,
+     "peak_private_mib": 154.5,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 3002.703499980271,
+     "disk_mib": 3.1171875,
+     "cpu_ms": 10093.75,
+     "peak_working_set_mib": 143.3125,
+     "peak_private_mib": 158.67578125,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    },
+    {
+     "ms": 3052.4027002975345,
+     "disk_mib": 1.35546875,
+     "cpu_ms": 14765.625,
+     "peak_working_set_mib": 145.375,
+     "peak_private_mib": 158.9140625,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  },
+  {
+   "case": "ours:100",
+   "trial": 2,
+   "cache": "warm",
+   "evicted_files": 102,
+   "speed_check_ms": 148.6328998580575,
+   "ready_ms": 16.86970004811883,
+   "runs": [
+    {
+     "ms": 3066.7375000193715,
+     "disk_mib": 2.03125,
+     "cpu_ms": 4593.75,
+     "peak_working_set_mib": 138.1875,
+     "peak_private_mib": 154.49609375,
+     "fills": 260848,
+     "orders": 260848,
+     "signals": 260885,
+     "open": 32,
+     "equity": 93293.03254620548,
+     "fees": 12219.32759008653
+    }
+   ]
+  }
+ ]
+}

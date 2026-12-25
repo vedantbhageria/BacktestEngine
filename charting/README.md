@@ -62,6 +62,30 @@ used.
 To add a strategy, write its file next to `ema_crossover.rs`, name it in
 `StrategyName`, and add it to both matches in `strategy_manager.rs`.
 
+A strategy can look back at past candles or ticks. It says how far when it
+starts, and the engine keeps that much for each instrument:
+
+```rust
+fn look_back(&self) -> usize { 50 }
+
+fn on_snapshot(&mut self, view: &SnapshotView<'_>, orders: &mut OrderActions<'_>) {
+    for event in view.iter() {
+        // Five candles ago, with the indicator values from that moment.
+        if let Some(past) = view.past(event.instrument, 5) {
+            let (close, first_indicator) = (past.bar.close, past.indicators.first());
+        }
+        // Closing prices, oldest first. The last one is the current candle.
+        let closes = view.history(event.instrument).unwrap().close();
+    }
+}
+```
+
+The default is 0, which keeps nothing. `past` returns `None` until enough
+candles have been seen. Only data the strategy has already reached is there.
+With 100 instruments and 13.1 million candles, a 3.1 s run took 3.9 to 4.0 s
+with a look-back of 10 or 50, and 4.3 s with 1,000. Left at 0, it costs nothing
+measurable.
+
 ## Follow a run in the log
 
 Each line names the run and the stage that wrote it. The plan line holds every
@@ -203,6 +227,50 @@ the last one with the Go gateway. All 51 results and chart responses matched.
 The four full-run pairs saved in `standalone-windows.json` were noisier: 3,727
 ms with the gateway and 3,964 ms now. The eight pairs above, and six more in
 fresh processes (3,329 and 3,313 ms), did not repeat that gap.
+
+### Compared with NautilusTrader and AmiBroker
+
+`benchmarks/nautilus/compare.py` runs the same moving average crossover, without
+charts, in each engine. The candles, 0.1% fee and order size are the same, with no
+spread or slippage. Orders fill at the next open. NautilusTrader fills at the close
+of the candle that caused the order, which is the same price in this data. Times
+are medians in seconds on one Windows laptop, with the lowest and highest in
+brackets. Memory is the median peak working set of repeat runs.
+
+| 100 instruments, 13,104,000 candles | First run | Repeat run | Memory |
+|---|---:|---:|---:|
+| This engine | 4.6 (4.1–5.3) | 3.3 (3.0–4.6) | 144 MiB |
+| NautilusTrader, Rust, read in chunks | 61.3 (57.1–66.8) | 55.3 (55.1–65.9) | 6,669 MiB |
+| NautilusTrader, Rust, loaded first | 76.8 (72.4–81.2) | 65.1 (57.2–73.0) | 8,166 MiB |
+| AmiBroker, 97 instruments | 32.9 (31.9–33.6) | 9.5 (8.4–10.1) | 1,414 MiB |
+
+| BTCUSDT, 131,040 candles | First run | Repeat run | Memory |
+|---|---:|---:|---:|
+| This engine | 0.09 | 0.05 | 9 MiB |
+| NautilusTrader, Rust, read in chunks | 1.01 | 0.52 | 105 MiB |
+| NautilusTrader, Rust, loaded first | 0.89 | 0.28 | 141 MiB |
+| NautilusTrader, Python, read in chunks | 11.39 | 9.63 | 270 MiB |
+| NautilusTrader, Python, loaded first | 11.07 | 8.41 | 264 MiB |
+| AmiBroker | 1.86 | 0.13 | 108 MiB |
+
+A first run includes starting the program, with its files and the candles removed
+from the Windows file cache. A repeat run uses the same process again.
+
+- `expected.py` works out the trades separately. This engine and both Rust modes
+  of NautilusTrader ended at its account value, 93,293.03 for 100 instruments and
+  95,081.39 for BTCUSDT. Python was only run on BTCUSDT.
+- AmiBroker is the 6.93 demo with 32-bit prices. It imports text files on each first
+  run, fits 97 instruments in its cache and rounds each profit to whole cents.
+  Those differences explain its account value. The time its purchase reminder was
+  open is not counted.
+- Only minute candles were compared, not ticks. NautilusTrader also handles live
+  trading and more order types, so it does more work for each candle. Its versions are 1.228.0 for Python and commit
+  1e856b1 for Rust.
+- Some trials of this engine overlapped with other work on the laptop. Three more
+  were added, and no trial was removed. The laptop was not boosting its clock speed.
+
+`docs/engine-map.html` explains the designs side by side. All measurements are in
+`benchmarks/nautilus-windows.json`.
 
 `benchmarks/renderer-data.mjs` and `renderer-run.mjs` compare candle renderers.
 Results named `bte1`, `multiplex`, `transfer` and `dashboard-render` were

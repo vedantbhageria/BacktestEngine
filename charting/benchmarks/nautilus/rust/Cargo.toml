@@ -1,0 +1,35 @@
+# Runs the comparison in NautilusTrader's Rust engine. Needs its source checked out
+# next to this repository, and its Cargo.lock copied here for the same dependencies.
+[package]
+name = "nautilus-rust"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+nautilus-backtest = { path = "../../../../../nautilus_trader/crates/backtest", features = ["streaming"] }
+nautilus-common = { path = "../../../../../nautilus_trader/crates/common" }
+nautilus-execution = { path = "../../../../../nautilus_trader/crates/execution" }
+nautilus-model = { path = "../../../../../nautilus_trader/crates/model" }
+nautilus-persistence = { path = "../../../../../nautilus_trader/crates/persistence" }
+nautilus-portfolio = { path = "../../../../../nautilus_trader/crates/portfolio" }
+nautilus-trading = { path = "../../../../../nautilus_trader/crates/trading" }
+anyhow = "1"
+arrow = { version = "60", default-features = false }
+mimalloc = "0.1"
+parquet = { version = "60", default-features = false, features = ["arrow", "zstd", "snap", "lz4"] }
+rust_decimal = "1"
+serde_json = "1"
+
+[patch.crates-io]
+pyo3-stub-gen = { path = "../../../../../nautilus_trader/patches/pyo3-stub-gen" }
+
+# The same release settings as NautilusTrader's own workspace.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[workspace]

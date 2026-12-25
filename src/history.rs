@@ -189,6 +189,16 @@ impl BarHistory {
     #[inline]
     pub fn capacity(&self) -> usize { self.capacity }
 
+    /// The bar `ago` observations before the newest, where 0 is the newest.
+    /// `None` when it is not retained or some column was not stored.
+    pub fn bar(&self, ago: usize) -> Option<Bar> {
+        let row = self.len.checked_sub(ago)?.checked_sub(1)?;
+        Some(Bar {
+            timestamp_ns: *self.timestamps().get(row)?, open: *self.open().get(row)?, high: *self.high().get(row)?,
+            low: *self.low().get(row)?, close: *self.close().get(row)?, volume: *self.volume().get(row)?,
+        })
+    }
+
     #[inline]
     pub fn timestamps(&self) -> &[i64] { self.ordered(self.timestamps.as_deref()) }
 

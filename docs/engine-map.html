@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow a candle: this engine and NautilusTrader</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --page:#e9eef3;--sheet:#fff;--ink:#14202e;--soft:#51606f;--line:#b6c2cd;--wire:#3c4b5a;
+  --share:#cdebdd;--share-line:#2c8060;--pick:#14202e;--pick-ink:#fff;--match:#ffe9a8;--match-line:#a97a00;
+  --better:#0b5c94;--worse:#a63c12;--mixed:#6a4a94;--same:#51606f;
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#0d141d;--sheet:#17212e;--ink:#e4ebf3;--soft:#9fb0c1;--line:#38495b;--wire:#9fb0c1;
+  --share:#173f33;--share-line:#54b892;--pick:#e4ebf3;--pick-ink:#0d141d;--match:#4a3c10;--match-line:#e0b23c;
+  --better:#7cc0f2;--worse:#f59a70;--mixed:#c3a6ec;--same:#9fb0c1;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3,.box b,[role=tab]{font-family:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px 48px}
+h1{font-size:32px;line-height:1.15;margin:0 0 8px;font-weight:600}
+.lede{margin:0;max-width:66ch;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--better);outline-offset:2px}
+
+.key{display:flex;flex-wrap:wrap;gap:8px 24px;margin:20px 0 0;padding:0;list-style:none;font-size:14px;color:var(--soft)}
+.key li{display:flex;align-items:center;gap:8px}
+.key i{display:block;width:30px;border-top:1.5px solid var(--wire)}
+.key .k-share{border-top-width:5px}
+.key .k-note{border-top:2px dotted var(--wire)}
+.key .k-green{height:16px;border:1.5px solid var(--share-line);background:var(--share);border-radius:3px}
+
+[role=tablist]{display:flex;gap:4px;margin:24px 0 0;border-bottom:2px solid var(--ink)}
+[role=tab]{background:none;border:0;padding:10px 16px;border-radius:6px 6px 0 0;font-size:16px;color:var(--soft)}
+[role=tab]:hover{color:var(--ink)}
+[role=tab][aria-selected=true]{background:var(--ink);color:var(--page)}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:28px;align-items:start;margin-top:20px}
+.map-intro{margin:0 0 16px;max-width:66ch}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:44px;padding:0 13.5px}
+.cols h2{font-size:18px;margin:0 0 2px;font-weight:600}
+.cols .sub{margin:0 0 12px;font-size:14px;color:var(--soft)}
+
+.box{display:block;width:100%;text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:4px;padding:9px 12px;position:relative}
+.box b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+.box span{display:block;font-size:14px;line-height:1.35;color:var(--soft)}
+.box.green{background:var(--share);border-color:var(--share-line)}
+.box.green span{color:inherit}
+button.box{scroll-margin:20px}
+button.box:hover{border-color:var(--ink)}
+button.box .tag{position:absolute;top:10px;right:12px;font-size:13px;font-weight:600;line-height:1.3}
+button.box b{padding-right:58px}
+button.box[aria-pressed=true]{background:var(--pick);border-color:var(--pick);color:var(--pick-ink)}
+button.box[aria-pressed=true] span,button.box[aria-pressed=true] .tag{color:inherit}
+.theirs{border-style:solid}
+.theirs.match{background:var(--match);border-color:var(--match-line);box-shadow:0 0 0 2px var(--match-line)}
+.theirs.match span{color:inherit}
+.t-better,.box .t-better{color:var(--better)}.t-worse,.box .t-worse{color:var(--worse)}.t-mixed,.box .t-mixed{color:var(--mixed)}
+.t-same,.t-removed,.box .t-same,.box .t-removed{color:var(--same)}
+
+/* A link between two boxes. The label sits beside the wire. */
+.wire{display:flex;align-items:center;min-height:34px;padding-left:26px;position:relative;font-size:13px;line-height:1.25;color:var(--soft)}
+.wire::before{content:"";position:absolute;left:12px;top:0;bottom:7px;border-left:1.5px solid var(--wire)}
+.wire::after{content:"";position:absolute;left:7.5px;bottom:0;border:5px solid transparent;border-top:8px solid var(--wire);border-bottom:0}
+.wire.share::before{left:10px;border-left-width:5px}
+.wire.note::before{border-left:2px dotted var(--wire)}
+.worker{border:1.5px solid var(--line);border-radius:6px;padding:10px 12px 12px;margin:0 -13.5px}
+.worker>h3{font-size:14px;font-weight:600;margin:0 0 8px}
+/* The order goes back up to the exchange. */
+.loop{position:relative;padding-right:20px;margin-right:-4px}
+.loop::before{content:"";position:absolute;right:4px;top:26px;bottom:26px;width:14px;border:2px dotted var(--wire);border-left:0;border-radius:0 8px 8px 0}
+.loop::after{content:"";position:absolute;right:14px;top:22px;border:5px solid transparent;border-right:8px solid var(--wire);border-left:0}
+.loop-note{margin:6px 20px 0 0;text-align:right;font-size:13px;color:var(--soft)}
+
+.facts{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:14px}
+.facts caption{text-align:left;font-size:16px;font-weight:600;margin-bottom:6px}
+.facts th,.facts td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.facts th:first-child,.facts td:first-child{text-align:left;padding-left:0}
+.small{font-size:13px;color:var(--soft);max-width:72ch;margin:0}
+
+/* The queue: full boxes move right on top, empty ones come back underneath. */
+.belt{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:0 18px;align-items:center}
+.belt .ends{align-self:stretch;display:flex}
+.belt .ends .box{display:flex;flex-direction:column;justify-content:center}
+.belt .ends .tag{position:static;order:3;margin-top:6px}
+.belt .ends b{padding:0!important}
+.track{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}
+.track .box b{padding:0}
+.track .box .tag{position:static;display:block;margin-top:4px}
+.dir{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;color:var(--soft)}
+.dir::before,.dir::after{content:"";flex:1;border-top:2px dotted var(--wire)}
+.dir.thick::before,.dir.thick::after{border-top:5px solid var(--wire)}
+.stack{box-shadow:5px 5px 0 -1px var(--sheet),5px 5px 0 0 var(--line)}
+.belt-mid{display:flex;flex-direction:column}
+.belt-low{margin:18px 0 0}
+
+.panel{position:sticky;top:20px;background:var(--sheet);border:1.5px solid var(--ink);border-radius:6px;padding:20px 22px;max-height:calc(100vh - 40px);overflow:auto}
+.panel h2{font-size:24px;line-height:1.2;margin:0;font-weight:600}
+.verdict{margin:6px 0 14px;font-weight:600}
+.panel h3{font-size:16px;margin:18px 0 4px;font-weight:600}
+.panel p{margin:0}
+.panel ul{margin:0;padding:0;list-style:none}
+.panel li{padding:5px 0 5px 68px;position:relative}
+.panel li strong{position:absolute;left:0;top:5px;font-weight:600}
+.panel .twin{margin-top:4px}
+.panel .proof{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.steps{display:flex;gap:8px;margin-top:16px}
+.steps button,.close{background:none;border:1.5px solid var(--line);border-radius:4px;padding:6px 14px}
+.steps button:hover,.close:hover{border-color:var(--ink)}
+.steps button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.close,.narrow{display:none}
+.more{margin:28px 0 0;max-width:66ch}
+.link{background:none;border:0;padding:0;color:var(--better);text-decoration:underline;text-underline-offset:3px}
+.main.full{grid-template-columns:minmax(0,1fr)}
+.bench{width:100%;border-collapse:collapse;margin:0 0 36px;table-layout:fixed}
+.bench caption{text-align:left;font:600 20px/1.3 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif;padding-bottom:8px}
+.bench th{text-align:left;font-weight:600;vertical-align:top;padding:12px 28px 12px 0}
+.bench thead th{color:var(--soft);font-size:14px;padding-bottom:6px}
+.bench td{padding:12px 28px 12px 0;vertical-align:top}
+.bench tbody tr{border-top:1px solid var(--line)}
+.bench strong{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.bench small{display:block;font-size:13px;color:var(--soft)}
+.bar{display:block;height:10px;margin:4px 0;background:var(--soft);border-radius:0 3px 3px 0;min-width:2px}
+.ours .bar{background:var(--better)}
+.bench .lab{display:none}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.notes h2,.detail-title{font-size:18px;font-weight:600;margin:0 0 6px}
+.notes p{margin:0 0 10px}.notes ul{margin:0;padding-left:18px}.notes li{margin-bottom:6px}
+.detail-title{margin-top:32px}
+.scroll{overflow-x:auto}
+#detail{min-width:860px;margin-top:0}
+#detail tbody th{font-weight:400}#detail .group th{font-weight:600;padding-top:16px;text-align:left}
+[hidden]{display:none!important}
+
+@media (max-width:1020px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .panel{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:52vh;border-width:2px 0 0;border-radius:12px 12px 0 0;z-index:2;padding:16px 20px 20px}
+  .close{display:block;float:right;margin-left:12px}
+  body.open .wrap{padding-bottom:56vh}
+}
+@media (max-width:680px){
+  .wrap{padding:20px 20px 40px}
+  h1{font-size:26px}
+  .cols{grid-template-columns:minmax(0,1fr);gap:32px}
+  [role=tab]{padding:9px 10px;font-size:15px}
+  .belt{grid-template-columns:minmax(0,1fr);gap:10px}
+  .notes{grid-template-columns:minmax(0,1fr);gap:24px}
+  .bench,.bench caption,.bench tbody{display:block}
+  .bench thead{display:none}
+  .bench tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;padding:12px 0}
+  .bench tbody th{grid-column:1/-1;padding:0 0 6px}
+  .bench td{padding:0}
+  .bench .lab{display:block}
+  .bench strong{font-size:16px}
+  .track{grid-template-columns:minmax(0,1fr)}
+  .wide{display:none}.narrow{display:inline}
+}
+@media (prefers-reduced-motion:no-preference){.box{transition:background-color .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Follow a candle</h1>
+    <p class="lede">Click any box in your engine. It explains what happens there in plain words, and whether that is better or worse than NautilusTrader. The matching part of Nautilus lights up.</p>
+    <ul class="key">
+      <li><i class="k-share"></i>shared, nothing is copied</li>
+      <li><i></i>copied or converted</li>
+      <li><i class="k-note"></i>a short message</li>
+      <li><i class="k-green"></i>memory used by more than one part</li>
+    </ul>
+  </header>
+
+  <div role="tablist" aria-label="Maps">
+    <button role="tab" id="tab-run" aria-controls="view-run" aria-selected="true">One backtest</button>
+    <button role="tab" id="tab-queue" aria-controls="view-queue" aria-selected="false" tabindex="-1">Inside the queue</button>
+    <button role="tab" id="tab-app" aria-controls="view-app" aria-selected="false" tabindex="-1">The whole app</button>
+    <button role="tab" id="tab-bench" aria-controls="view-bench" aria-selected="false" tabindex="-1">Benchmarks</button>
+  </div>
+
+  <div class="main">
+    <div>
+      <section id="view-run" role="tabpanel" aria-labelledby="tab-run">
+        <div class="cols">
+          <div>
+            <h2>Your engine</h2>
+            <p class="sub">Three workers, busy at the same time</p>
+            <button class="box" data-id="files"><b>Data files</b><span>candles or ticks, compressed</span></button>
+            <div class="wire">unpacked into memory</div>
+            <button class="box" data-id="reader"><b>Worker 1: the reader</b><span>unpacks the next 2,048 minutes</span></button>
+            <div class="wire share">hands over the whole batch</div>
+            <button class="box" data-id="calc"><b>Worker 2: the calculator</b><span>updates the moving averages</span></button>
+            <div class="wire">writes into an empty box</div>
+            <button class="box green" data-id="queue"><b>FIFO queue</b><span>8 boxes, used again and again</span></button>
+            <div class="wire share">averages swapped, prices copied</div>
+            <div class="worker">
+              <h3>Worker 3: the trader</h3>
+              <button class="box" data-id="prices"><b>Step 1: latest prices</b><span>and what the account is worth</span></button>
+              <div class="wire share"></div>
+              <div class="loop">
+                <button class="box" data-id="exchange"><b>Step 2: pretend exchange</b><span>fills orders that were waiting</span></button>
+                <div class="wire note">filled orders</div>
+                <button class="box" data-id="account"><b>Account</b><span>cash, positions, fees</span></button>
+                <div class="wire share"></div>
+                <button class="box" data-id="strategy"><b>Step 3: your strategy</b><span>did the averages cross?</span></button>
+                <div class="wire note">buy or sell</div>
+                <button class="box" data-id="cash"><b>Step 4: cash check</b><span>can the account afford it?</span></button>
+              </div>
+              <p class="loop-note">the order waits for the next opening price</p>
+            </div>
+          </div>
+          <div>
+            <h2>NautilusTrader</h2>
+            <p class="sub">One worker, one candle at a time</p>
+            <div class="box theirs" data-twin="files"><b>Data files</b><span>candles, ticks and more, compressed</span></div>
+            <div class="wire">unpacked into memory</div>
+            <div class="box theirs" data-twin="reader"><b>Candles in memory</b><span>100,000 at a time, or all of them</span></div>
+            <div class="wire share">looks at one candle</div>
+            <div class="worker">
+              <h3>The one worker repeats this for every candle</h3>
+              <div class="loop">
+                <div class="box theirs" data-twin="exchange"><b>Step 1: pretend exchange</b><span>tries the open, high, low and close</span></div>
+                <div class="wire share"></div>
+                <div class="box theirs" data-twin="prices"><b>Step 2: data engine</b><span>receives the candle</span></div>
+                <div class="wire">copies the candle in</div>
+                <div class="box green theirs" data-twin="prices account results"><b>Cache</b><span>a notebook of the last 10,000 candles per instrument, orders and accounts</span></div>
+                <div class="wire share"></div>
+                <div class="box theirs" data-twin="strategy"><b>Step 3: message bus</b><span>who asked for this candle?</span></div>
+                <div class="wire share">lets the strategy see it</div>
+                <div class="box theirs" data-twin="calc strategy"><b>Step 4: your strategy</b><span>updates its averages, did they cross?</span></div>
+                <div class="wire note">buy or sell</div>
+                <div class="box green theirs" data-twin="queue cash"><b>FIFO queue for orders</b><span>they wait until step 4 ends</span></div>
+                <div class="wire note"></div>
+                <div class="box theirs" data-twin="cash"><b>Step 5: risk check</b><span>is this order allowed?</span></div>
+              </div>
+              <p class="loop-note">the order fills at this candle's close</p>
+            </div>
+          </div>
+        </div>
+        <p class="more">With 100 instruments, a repeat run took 3.3 seconds in your engine and 55.3 seconds in Nautilus. <button class="link" id="to-bench">See all benchmark results</button></p>
+      </section>
+
+      <section id="view-queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+        <p class="map-intro">This is the FIFO queue, up close. Full boxes travel from the calculator to the trader. Empty ones come back to be filled again. Nautilus has no queue for candles, so nothing on its side matches this.</p>
+        <div class="belt">
+          <div class="ends"><button class="box" data-id="q-calc"><b>The calculator</b><span>fills boxes</span></button></div>
+          <div class="belt-mid">
+            <div class="dir thick">full boxes move this way <span class="wide">▸</span><span class="narrow">▾</span></div>
+            <div class="track">
+              <button class="box green" data-id="q-fill"><b>Box 4</b><span>being filled</span></button>
+              <button class="box green stack" data-id="q-full"><b>Boxes 3 and 2</b><span>full, waiting their turn</span></button>
+              <button class="box green" data-id="q-read"><b>Box 1</b><span>being read</span></button>
+            </div>
+            <div class="belt-low">
+              <button class="box green stack" data-id="q-empty"><b>Boxes 5 to 8</b><span>empty, ready to be used again</span></button>
+              <div class="dir" style="margin-top:14px"><span class="wide">◂</span><span class="narrow">▴</span> empty boxes come back</div>
+            </div>
+          </div>
+          <div class="ends"><button class="box" data-id="q-trader"><b>The trader</b><span>empties boxes</span></button></div>
+        </div>
+        <div style="margin-top:20px"><button class="box green" data-id="q-count"><b>Two counters</b><span>"boxes filled" and "boxes finished" tell each worker when it may go on</span></button></div>
+      </section>
+
+      <section id="view-app" role="tabpanel" aria-labelledby="tab-app" hidden>
+        <div class="cols">
+          <div>
+            <h2>Now</h2>
+            <p class="sub">Two programs</p>
+            <button class="box" data-id="window"><b>The window</b><span>charts and buttons</span></button>
+            <div class="wire note">"run this backtest", a local web request</div>
+            <div class="worker">
+              <h3>The engine</h3>
+              <button class="box" data-id="desk"><b>Front desk</b><span>one thread answers each request</span></button>
+              <div class="wire note"></div>
+              <button class="box" data-id="run"><b>One backtest</b><span>the three workers</span></button>
+              <div class="wire share">results stay in place</div>
+              <button class="box" data-id="results"><b>Finished results</b><span>kept in memory for the charts</span></button>
+            </div>
+            <p class="loop-note" style="text-align:left;margin-left:12px">The part you are looking at is copied to the window.</p>
+          </div>
+          <div>
+            <h2>Before</h2>
+            <p class="sub">Three programs, with a messenger in the middle</p>
+            <div class="box"><b>The window</b><span>charts and buttons</span></div>
+            <div class="wire note">local web request</div>
+            <button class="box" data-id="gateway"><b>Go gateway</b><span>passed messages along</span></button>
+            <div class="wire note"></div>
+            <button class="box green" data-id="socket"><b>Domain socket</b><span>a private pipe for short messages</span></button>
+            <div class="wire note"></div>
+            <div class="box"><b>The engine</b><span>ran the backtest</span></div>
+            <div class="wire">writes chart data</div>
+            <button class="box green" data-id="shared"><b>Shared memory</b><span>the gateway read chart data here</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-bench" role="tabpanel" aria-labelledby="tab-bench" hidden>
+        <p class="map-intro">Each engine ran the same simple strategy on the same made-up one-minute candles, without charts. Shorter bars are better. The big number is the middle result, and the fastest and slowest are below it.</p>
+        <div id="bench"></div>
+        <div class="notes">
+          <div>
+            <h2>Did they get the same answer?</h2>
+            <p>Yes, apart from AmiBroker. For 100 instruments, your engine and Nautilus Rust both ended with 93,293.03 USDT after 260,848 orders. A separate calculation gave the same amount. On BTCUSDT, those two and Nautilus Python all ended with 95,081.39.</p>
+            <p>AmiBroker ended slightly higher, with 93,333.69 and 95,095.94. It stores prices less precisely, rounds each profit to whole cents, and only 97 of the 100 instruments fit in its memory.</p>
+          </div>
+          <div>
+            <h2>What the words mean</h2>
+            <p><b>First run:</b> the program is started fresh, and its files have been cleared from the memory Windows uses to speed up reading.</p>
+            <p><b>Repeat run:</b> the same program runs the test again without closing.</p>
+            <p><b>Peak memory:</b> the most memory the program had held at one moment by the end of a repeat run.</p>
+          </div>
+          <div>
+            <h2>Before you rely on these numbers</h2>
+            <ul>
+              <li>It was one laptop, one strategy and made-up candles.</li>
+              <li>Ticks were not part of this comparison.</li>
+              <li>The slowest tests ran only 2 or 3 times.</li>
+              <li>Nautilus does more work for every candle, so part of the gap is features your engine does not have.</li>
+              <li>AmiBroker was the demo version. Its first run includes importing text files. The time its purchase reminder was open is left out.</li>
+              <li>Nautilus Python was only tested on BTCUSDT.</li>
+            </ul>
+          </div>
+        </div>
+        <h2 class="detail-title">More measurements</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label="More measurements"><table class="facts" id="detail"></table></div>
+        <p class="small">Processor time adds up the work of all threads, so it can be longer than the run itself. "Warm start" is a fresh program whose files are still in memory. "Private memory" is the most that was set aside for this program alone, including any part Windows moved to disk.</p>
+      </section>
+    </div>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+// v: verdict. what: plain description. points: compared with Nautilus.
+// twin: the matching part of Nautilus. proof: where the claim comes from.
+const BOXES={
+files:{t:'Data files',v:'better',line:'Less than half the size for the same candles',
+  what:'Your data rests on disk in compressed files, one for each instrument. Candles and ticks use the same idea: prices are stored as whole numbers, and each row only notes how far it is from a starting time. That keeps the files small.',
+  twin:'Its own files for candles, trades, quotes and order books.',
+  points:[['+','The same candles take 211 MB here. The Rust version of Nautilus needs 467 MB and the Python version 698 MB.'],
+    ['=','Both can play back candles and individual trades (ticks) from files.'],
+    ['−','The app window opens candle files only for now. Tick files are played back through the engine\'s own code.'],
+    ['−','Your engine understands quotes and order books, but has no file reader for them yet. Nautilus does.']],
+  proof:'File sizes were measured on the same 13.1 million candles. Tick files were not compared. The rest was read from both source codes.'},
+reader:{t:'Worker 1: the reader',v:'better',line:'Uses far less memory, but candles must have no gaps',
+  what:'This worker only reads ahead. While the others work on earlier candles, it unpacks the next 2,048 minutes, about a day and a half, for every instrument. When the batch is ready it hands the whole thing over without copying it. For ticks, a similar worker reads ahead in each file, and the ticks of all instruments are put in time order.',
+  twin:'Candles are loaded 100,000 at a time, or all at once.',
+  points:[['+','Only a small window of candles is in memory. The full run needed about 145 MB. Nautilus needed about 6,700 MB for the same work.'],
+    ['+','Reading overlaps with trading, so the trader rarely waits for the disk.'],
+    ['=','Ticks may come at any moment, with gaps of any length, in both engines.'],
+    ['−','Candle files are stricter. Every instrument needs a candle for every minute, and one missing minute stops the run with an error. Nautilus simply moves on to whichever candle comes next.']],
+  proof:'Memory was measured with candles. I have not traced why Nautilus needs that much, and another way of setting it up might need less.'},
+calc:{t:'Worker 2: the calculator',v:'mixed',line:'Faster, but with fewer indicators to choose from',
+  what:'This worker goes through the data in time order, candle by candle or tick by tick. For each one it updates the fast and slow moving averages and notes whether they crossed. By the time your strategy looks, the answers are ready.',
+  twin:'The averages are updated inside step 4, by the same worker that does everything else.',
+  points:[['+','The averages are worked out while the trader is busy with something else.'],
+    ['+','Indicators that need the same prices share the work of remembering them.'],
+    ['−','There are 12 kinds of indicator to choose from. Nautilus comes with about 40.'],
+    ['−','A new kind has to be built into the engine in Rust. In Nautilus you can write your own in Python.']],
+  proof:'Read from both source codes. The time this step saves was not measured on its own.'},
+queue:{t:'FIFO queue',v:'better',line:'Lets the workers run at the same time',
+  what:'FIFO means first in, first out, like a line at a shop. The calculator puts finished minutes in at one end and the trader takes them out at the other, always in order. There are 8 boxes and each holds 64 moments. With one-minute candles that is just over 4 hours of trading in total. Ticks go through the same queue.',
+  twin:'No queue for candles. Its FIFO queue only holds orders, as a to-do list for the same worker.',
+  points:[['+','Two workers can be busy at once. In the full run your engine kept about 1.6 processor cores busy, and Nautilus about 1.1.'],
+    ['+','If one side is briefly slow, the full boxes cover for it.'],
+    ['−','It is harder to get right and to debug than one worker doing things in order.'],
+    ['−','It cannot make the slowest worker faster. Each run also uses more of the processor, so running many backtests together gains less.']],
+  proof:'Processor use was measured. See the "Inside the queue" tab for how it works.'},
+prices:{t:'Step 1: latest prices',v:'better',line:'Lighter, and you choose how much history to keep',
+  what:'The trader takes one moment out of the box and writes down the newest price of every instrument. From those prices it works out what your account is worth right now. If your strategy asked to look back, the trader also saves this candle or tick, with its averages, in a list of its own.',
+  twin:'The data engine receives one candle and copies it into the cache.',
+  points:[['+','All instruments are updated together, and their prices sit side by side in memory, where the processor reaches them quickly.'],
+    ['+','The lists of averages are swapped with the box instead of being copied.'],
+    ['+','Your strategy can ask for a past candle together with the averages from that moment.'],
+    ['=','Both let a strategy look back. Yours keeps nothing until the strategy says how far, then saves exactly that much. Nautilus keeps the last 10,000 candles of each instrument without being asked.'],
+    ['=','The list never shows the future. The calculator works ahead, so the trader adds a candle only when your strategy reaches it.'],
+    ['=','Looking back is not free. Keeping the last 50 candles of 100 instruments made a 3.1 second run take 4.0 seconds. If a strategy does not use it, there is no measurable cost.']],
+  proof:'Read from both source codes. The cost was measured in your engine only.'},
+exchange:{t:'Step 2: pretend exchange',v:'worse',line:'Realistic timing, but only two kinds of order',
+  what:'No real exchange is involved, so this step plays its part. It takes orders that were already waiting and tries them against the new price. An order decided when one candle ends fills at the next opening price. Your spread, slippage and share-of-volume settings are applied here. It can also fill orders from ticks, from the best buy and sell quotes, or by working through an order book.',
+  twin:'Its own pretend exchange. It runs first, before the strategy sees the candle.',
+  points:[['+','Filling at the next opening price is built in, so a strategy cannot trade at a price it has only just seen. Nautilus has no setting for this. In our test it filled at the close of the candle the strategy had just looked at.'],
+    ['=','Both can fill from candles, ticks, quotes or an order book. Yours has been checked on quotes and order books with small tests only.'],
+    ['−','It handles two kinds of order: market and limit. Nautilus has nine, including stop and trailing stop orders.'],
+    ['−','Nautilus walks through each candle\'s open, high, low and close as separate steps. That matters for orders that trigger in the middle of a candle.']],
+  proof:'Read from both source codes and the Nautilus manual.'},
+account:{t:'Account',v:'same',line:'Same result to the cent, for simple buying and selling',
+  what:'Every filled order lands here. The account updates your cash, what you hold, the fees you paid and your profit or loss.',
+  twin:'Accounts and positions are kept in the cache.',
+  points:[['=','After 260,848 orders on 100 instruments, both ended at 93,293.03 USDT. A separate calculation gave the same number.'],
+    ['=','Both keep money as whole numbers of tiny units, so small rounding errors do not pile up.'],
+    ['−','Yours cannot yet handle funding payments on futures or forced liquidation. Nautilus can.']],
+  proof:'The final value was measured in both engines.'},
+strategy:{t:'Step 3: your strategy',v:'mixed',line:'Sees the whole market at once, but is less flexible',
+  what:'Your strategy gets its turn at every finished candle, or at every tick when you use ticks. It looks at the latest data and the ready-made averages. If the fast average crossed above the slow one it asks to buy, and if it crossed below it asks to sell.',
+  twin:'A message bus finds out who wants the candle, then the strategy sees that single candle.',
+  points:[['+','It sees every instrument for the same minute together. That suits strategies that compare or rank instruments. Nautilus shows one candle at a time, so the strategy has to collect them first.'],
+    ['−','Strategies must be written in Rust and built into the app, and there is only one so far. Nautilus strategies can be written in Python.'],
+    ['−','A Nautilus strategy can later trade live through its exchange connections. Yours has no live connection yet.']],
+  proof:'Read from both source codes.'},
+cash:{t:'Step 4: cash check',v:'worse',line:'Covers the money, but checks fewer things',
+  what:'Before an order is accepted, the account sets aside enough cash for it. For a purchase, the cash is checked again when the order fills, in case the price moved. The order then waits for the next opening price.',
+  twin:'The order waits in a FIFO queue, then goes through a risk check.',
+  points:[['=','Both refuse an order the account cannot pay for.'],
+    ['+','Yours checks a purchase again at the actual fill price, and can cancel the part you cannot afford.'],
+    ['−','Nautilus has more safety limits, such as the largest order value, how many orders may be sent per second, and a switch that halts trading.']],
+  proof:'Read from both source codes and the Nautilus manual.'},
+
+'q-calc':{t:'The calculator',v:'better',line:'Never waits for the trader, unless the queue is full',
+  what:'Worker 2 takes an empty box, writes 64 moments of prices and averages straight into it, and marks it ready. Then it moves on to the next empty box. If all 8 are full, it waits.',
+  twin:'Nothing matches. One worker does all the steps in turn.',
+  points:[['+','With one-minute candles it can work up to 4 hours of trading ahead of the trader.'],['−','When the trader is the slower one, the calculator ends up waiting anyway.']],
+  proof:'Read from both source codes.'},
+'q-fill':{t:'The box being filled',v:'better',line:'Written once, in its final place',
+  what:'This box belongs to the calculator alone. The trader cannot look inside until it is finished, so it never sees half-written data.',
+  twin:'Nothing matches. Candles stay in one list and the worker looks at them there.',
+  points:[['+','Averages are calculated directly into the box, so no second copy is needed.'],['−','Prices are copied in and out. They are small, but Nautilus avoids part of this by looking at each candle where it already is.']],
+  proof:'Read from both source codes.'},
+'q-full':{t:'Full boxes',v:'better',line:'A small stock that smooths things out',
+  what:'These boxes are finished and wait to be read in order. If the calculator pauses for a moment, the trader keeps going from this stock.',
+  twin:'Nothing matches. When its one worker pauses, everything pauses.',
+  points:[['+','Short delays on one side do not stop the other.'],['−','The boxes take up memory for as long as the run lasts. It is a fixed amount, set by two numbers in backtest.toml.']],
+  proof:'Read from both source codes.'},
+'q-read':{t:'The box being read',v:'better',line:'Emptied without copying the averages',
+  what:'This box now belongs to the trader. It goes through the 64 moments one at a time, and each one gets all the steps: prices, exchange, strategy, cash check. The next moment starts only when the last one is done.',
+  twin:'Its worker also finishes all steps before moving on, but for one candle of one instrument.',
+  points:[['+','The trader keeps the new list of averages and leaves its old list in the box. Swapping is much quicker than copying.'],['=','Both engines stay strictly in time order, so a run gives the same result every time.']],
+  proof:'Read from both source codes.'},
+'q-empty':{t:'Empty boxes',v:'mixed',line:'Better than Python Nautilus, no real gain over the Rust one',
+  what:'The trader has finished with these, so they go back to the calculator. The same 8 boxes go round for the whole run. No new ones are made and none are thrown away.',
+  twin:'Nothing matches directly.',
+  points:[['+','Asking the computer for new memory is slow. Python Nautilus does that for every candle, because each one becomes a separate object.'],['=','Rust Nautilus keeps its candles in one long list, so it avoids most of that cost too.']],
+  proof:'Read from both source codes.'},
+'q-trader':{t:'The trader',v:'mixed',line:'One worker, just like in Nautilus',
+  what:'Worker 3 takes the oldest full box, does all its trading steps, and gives the box back. If there is no full box, it waits.',
+  twin:'The one worker, which also has to read each candle and update the averages.',
+  points:[['+','It has less to do, because reading and calculating happen elsewhere.'],['=','Trading itself is still one worker in both engines. Orders share one account, so they have to be handled in order.']],
+  proof:'Read from both source codes.'},
+'q-count':{t:'Two counters',v:'mixed',line:'Very quick signals that Nautilus does not need',
+  what:'The calculator counts the boxes it has filled. The trader counts the boxes it has finished. Each changes only its own number and reads the other one, so they never fight over it. A worker with nothing to do checks a few times, then goes to sleep until it is woken.',
+  twin:'Nothing matches. With one worker there is nobody to signal.',
+  points:[['+','Usually neither worker has to stop and take a lock, so handing over a box is very quick.'],['−','This is the trickiest code in the engine. A mistake here could damage data without any error, so it has its own tests.']],
+  proof:'Read from both source codes.'},
+
+window:{t:'The window',v:'better',line:'A real app you can click through',
+  what:'This is the part you see: charts, settings and buttons. It is a separate program from the engine and has its own memory. It asks the engine for whatever it needs to show.',
+  twin:'No app window. You start a backtest from a script.',
+  points:[['+','You can run a test, switch instruments and zoom into trades without writing code.'],['+','If the engine crashes, the window stays open and starts it again.'],
+    ['−','Nautilus can turn a backtest into an interactive web page with ready-made performance numbers and charts. Yours has no such report yet.']],
+  proof:'Read from both source codes and the Nautilus manual.'},
+desk:{t:'Front desk',v:'mixed',line:'One extra step, but a tiny one',
+  what:'The engine listens for requests that never leave your computer. Each request gets its own thread, so you can scroll a chart while a backtest is running.',
+  twin:'No front desk. The script calls the engine directly.',
+  points:[['+','The window and the engine stay separate, so a problem in one does not take down the other.'],['−','Every request has to be packed and unpacked. That cost is small: a whole BTCUSDT backtest takes about 47 ms with the request included.']],
+  proof:'The time was measured. Nautilus in Rust took about 280 to 520 ms for the same repeat run.'},
+run:{t:'One backtest',v:'better',line:'About 17 times faster here, but it does less',
+  what:'The three workers read, calculate and trade at the same time. Open the "One backtest" tab to see each step.',
+  twin:'One worker goes through every candle of every instrument.',
+  points:[['+','100 instruments took 3.3 seconds. The Rust version of Nautilus took 55.3 seconds, with the same orders and final account value.'],
+    ['−','Some of that speed comes from doing less. Nautilus runs every candle through a general system that also handles live trading and many more kinds of order.']],
+  proof:'Measured on one laptop with one simple strategy. Other strategies could give a different gap.'},
+results:{t:'Finished results',v:'mixed',line:'Quick charts, within a memory limit',
+  what:'When a run ends, its averages, signals and trades stay in the engine\'s memory. That is why switching instruments does not run the backtest again. Results share a limit of 1,024 MB, and the oldest one that is not in use goes first.',
+  twin:'Orders and positions stay in the cache until the engine is reset.',
+  points:[['+','You can look back at several recent runs, and memory cannot grow without limit.'],['−','Results are gone when you close the app. They are not saved to disk yet.'],['−','Nautilus also keeps the full story of every order, which helps when you want to know why something happened.']],
+  proof:'Read from both source codes.'},
+gateway:{t:'Go gateway',v:'removed',line:'Removed when the app became standalone',
+  what:'This was a separate program between the window and the engine. It made sense when the engine ran on another computer. With everything on one computer, it only passed messages along.',
+  twin:'Nautilus has nothing like it for a backtest.',
+  points:[['+','Without it there is one program less to start, and one less that can break.'],['−','Without it the engine cannot be used from another computer. That is on purpose for now.']],
+  proof:'From this project\'s history.'},
+socket:{t:'Domain socket',v:'removed',line:'Went away together with the gateway',
+  what:'A domain socket is a private pipe between two programs on the same computer. The gateway used it to send the engine short messages, such as "run this backtest". When the gateway went, the pipe had nothing left to connect.',
+  twin:'Nautilus uses no domain sockets in a backtest, because everything happens inside one program.',
+  points:[['=','Today neither engine needs one. Inside a program, workers can reach the same memory directly, which is quicker than any pipe.'],['+','The window now talks to the engine with ordinary web requests, which are easier to look at when something goes wrong.']],
+  proof:'From this project\'s history.'},
+shared:{t:'Shared memory',v:'removed',line:'Replaced by one simple copy',
+  what:'Chart data was too big to send through the pipe comfortably. The engine put it in a piece of memory that the gateway could also read, and sent only a short "it is ready" message through the socket.',
+  twin:'Nautilus has nothing like it for a backtest.',
+  points:[['+','Now the engine sends the chart data straight to the window. That is one hand-over less, and loading a chart page became quicker: 1.5 ms instead of 1.9 ms.'],['−','If the engine ever moves to its own computer again, something has to take its place.']],
+  proof:'The loading times were measured before and after the change.'}
+};
+// Built from charting/benchmarks/nautilus-windows.json. Times are seconds: [middle, fastest, slowest].
+const BENCH=[{"title":"100 instruments, 13.1 million candles","rows":[
+  {"name":"Your engine","ours":true,"first":[4.6333,4.147,5.256],"repeat":[3.319,2.977,4.6452],"mem":144.3,"warm":3.1398,"cpu1":5.5391,"cpu2":5.3359,"priv":159,"disk":222,"n":[6,12]},
+  {"name":"AmiBroker, 97 instruments","ours":false,"first":[32.8901,31.868,33.5634],"repeat":[9.52,8.4091,10.0698],"mem":1414.0,"warm":null,"cpu1":31.75,"cpu2":10.5312,"priv":1990,"disk":1177,"n":[3,9]},
+  {"name":"Nautilus Rust, reading in chunks","ours":false,"first":[61.3337,57.1117,66.7833],"repeat":[55.293,55.108,65.9479],"mem":6669.4,"warm":null,"cpu1":67.0938,"cpu2":61.4844,"priv":7027,"disk":1533,"n":[3,3]},
+  {"name":"Nautilus Rust, loading all first","ours":false,"first":[76.7959,72.3862,81.2057],"repeat":[65.0846,57.1563,73.0128],"mem":8166.4,"warm":null,"cpu1":77.0938,"cpu2":62.7422,"priv":8376,"disk":973,"n":[2,2]}]},{"title":"BTCUSDT only, 131,040 candles","rows":[
+  {"name":"Your engine","ours":true,"first":[0.0892,0.084,0.144],"repeat":[0.0465,0.0424,0.0673],"mem":9.4,"warm":0.0697,"cpu1":0.1094,"cpu2":0.0938,"priv":4,"disk":3,"n":[5,15]},
+  {"name":"AmiBroker","ours":false,"first":[1.8574,1.6198,2.009],"repeat":[0.1333,0.1249,0.1514],"mem":107.7,"warm":1.736,"cpu1":1.5312,"cpu2":0.125,"priv":78,"disk":14,"n":[5,15]},
+  {"name":"Nautilus Rust, loading all first","ours":false,"first":[0.8853,0.867,0.978],"repeat":[0.2828,0.2636,0.3092],"mem":141.4,"warm":0.8818,"cpu1":0.9062,"cpu2":0.2656,"priv":177,"disk":6,"n":[4,8]},
+  {"name":"Nautilus Rust, reading in chunks","ours":false,"first":[1.0058,0.9553,1.0431],"repeat":[0.5168,0.5006,0.554],"mem":104.8,"warm":1.0079,"cpu1":1.0156,"cpu2":0.5469,"priv":146,"disk":6,"n":[5,10]},
+  {"name":"Nautilus Python, loading all first","ours":false,"first":[11.07,10.8027,14.7617],"repeat":[8.409,8.22,12.4634],"mem":264.2,"warm":10.9082,"cpu1":9.9844,"cpu2":7.9688,"priv":888,"disk":46,"n":[3,6]},
+  {"name":"Nautilus Python, reading in chunks","ours":false,"first":[11.3945,11.353,15.3697],"repeat":[9.6333,9.1346,14.9479],"mem":269.5,"warm":12.968,"cpu1":10.4531,"cpu2":9.25,"priv":905,"disk":30,"n":[3,6]}]}];
+const WORD={better:'Better',worse:'Worse',mixed:'Mixed',same:'Same',removed:'Removed'};
+const SIGN={'+':['Better','better'],'−':['Worse','worse'],'=':['Same','same']};
+const $=(s,r=document)=>[...r.querySelectorAll(s)];
+const panel=document.getElementById('panel'), start=panel.dataset;
+const last={};
+let current=null;
+
+for(const b of $('button.box')){
+  const tag=document.createElement('span');
+  tag.className='tag t-'+BOXES[b.dataset.id].v;
+  tag.textContent=WORD[BOXES[b.dataset.id].v];
+  b.append(tag);b.setAttribute('aria-pressed','false');
+  b.onclick=()=>pick(b.dataset.id);
+}
+const visible=()=>$('section:not([hidden]) button.box').map(b=>b.dataset.id);
+const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
+
+function pick(id,scroll){
+  current=id;
+  const box=BOXES[id], order=visible(), at=order.indexOf(id);
+  last[$('section:not([hidden])')[0].id]=id;
+  $('button.box').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  $('.theirs').forEach(b=>b.classList.toggle('match',b.dataset.twin.split(' ').includes(id)));
+  const close=make('button','Close','close');close.onclick=clear;
+  const list=make('ul');
+  for(const [sign,text] of box.points){
+    const li=make('li',text), [word,cls]=SIGN[sign];
+    li.prepend(make('strong',word,'t-'+cls));list.append(li);
+  }
+  const steps=make('div','','steps'), back=make('button','Back'), next=make('button','Next box');
+  back.disabled=at<1;next.disabled=at===order.length-1;
+  back.onclick=()=>step(at-1,'Back');next.onclick=()=>step(at+1,'Next box');
+  steps.append(back,next);
+  panel.replaceChildren(close,make('h2',box.t),make('p',(box.v==='removed'?'':WORD[box.v]+'. ')+box.line,'verdict t-'+box.v),
+    make('h3',box.v==='removed'?'What it did':'What happens here'),make('p',box.what),
+    make('h3','In Nautilus'),make('p',box.twin),
+    make('h3',box.v==='removed'?'What changed':'Yours compared with Nautilus'),list,
+    make('p',box.proof,'proof'),steps);
+  panel.hidden=false;panel.scrollTop=0;document.body.classList.add('open');
+  // On small screens the explanation covers the lower half, so bring the box above it.
+  if(scroll||innerWidth<=1020)$('button.box').find(b=>b.dataset.id===id).scrollIntoView({block:innerWidth<=1020?'start':'nearest'});
+}
+function step(at,label){
+  pick(visible()[at],true);
+  const same=$('.steps button',panel).find(b=>b.textContent===label&&!b.disabled)||$('.steps button:not(:disabled)',panel)[0];
+  same?.focus({preventScroll:true});
+}
+function clear(){
+  const id=current;panel.hidden=true;document.body.classList.remove('open');
+  $('button.box').forEach(b=>b.setAttribute('aria-pressed','false'));
+  $('.theirs').forEach(b=>b.classList.remove('match'));
+  $('button.box').find(b=>b.dataset.id===id)?.focus();
+}
+const secs=n=>(n<1?n.toFixed(2):n.toFixed(1))+' s', mb=n=>Math.round(n).toLocaleString('en')+' MB';
+for(const set of BENCH){
+  const table=make('table','','bench'), body=make('tbody');
+  table.append(make('caption',set.title));
+  table.insertAdjacentHTML('beforeend','<thead><tr><th scope="col">Engine</th><th scope="col">First run</th><th scope="col">Repeat run</th><th scope="col">Peak memory</th></tr></thead>');
+  const most={}; for(const key of ['first','repeat','mem'])most[key]=Math.max(...set.rows.map(x=>[x[key]].flat()[0]));
+  for(const x of set.rows){
+    const tr=make('tr','',x.ours?'ours':''), name=make('th',x.name); name.scope='row'; tr.append(name);
+    for(const [key,label] of [['first','First run'],['repeat','Repeat run'],['mem','Peak memory']]){
+      const td=make('td'), [mid,low,high]=[x[key]].flat(), bar=make('span','','bar');
+      bar.style.width=mid/most[key]*100+'%';
+      td.append(make('small',label,'lab'),make('strong',key==='mem'?mb(mid):secs(mid)),bar);
+      if(key!=='mem')td.append(make('small',secs(low).replace(' s','')+' to '+secs(high)));
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  table.append(body);document.getElementById('bench').append(table);
+}
+const detail=document.getElementById('detail');
+detail.insertAdjacentHTML('beforeend','<thead><tr><th scope="col">Engine</th><th scope="col">Runs, first / repeat</th><th scope="col">Warm start</th><th scope="col">Processor time, first</th><th scope="col">Processor time, repeat</th><th scope="col">Private memory</th><th scope="col">Read from disk, first</th></tr></thead>');
+for(const set of BENCH){
+  const body=make('tbody'), head=make('tr','','group'), title=make('th',set.title); title.colSpan=7; title.scope='rowgroup'; head.append(title); body.append(head);
+  for(const x of set.rows){
+    const tr=make('tr'), name=make('th',x.name); name.scope='row'; tr.append(name);
+    for(const text of [x.n.join(' / '),x.warm===null?'not run':secs(x.warm),secs(x.cpu1),secs(x.cpu2),mb(x.priv),mb(x.disk)])tr.append(make('td',text));
+    body.append(tr);
+  }
+  detail.append(body);
+}
+document.getElementById('to-bench').onclick=()=>{const t=document.getElementById('tab-bench');show(t);t.focus();};
+
+const tabs=$('[role=tab]');
+function show(tab){
+  tabs.forEach(t=>{const on=t===tab;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});
+  const view=tab.getAttribute('aria-controls');
+  // On small screens the explanation covers part of the map, so wait for a click.
+  const boxes=visible().length;
+  document.querySelector('.main').classList.toggle('full',!boxes);
+  document.querySelector('.lede').hidden=document.querySelector('.key').hidden=!boxes;
+  if(boxes&&innerWidth>1020)pick(last[view]||visible()[0]);
+  else{panel.hidden=true;document.body.classList.remove('open');$('button.box').forEach(b=>b.setAttribute('aria-pressed','false'));$('.theirs').forEach(b=>b.classList.remove('match'));}
+}
+tabs.forEach((t,i)=>{t.onclick=()=>show(t);t.onkeydown=e=>{
+  const move={ArrowRight:1,ArrowLeft:-1}[e.key];if(!move)return;
+  const to=tabs[(i+move+tabs.length)%tabs.length];show(to);to.focus();};});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&innerWidth<=1020&&!panel.hidden)clear();});
+show(tabs[0]);
+</script>
+</body>
+</html>
