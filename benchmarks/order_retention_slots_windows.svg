@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="690" viewBox="0 0 1080 690">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Segoe UI, sans-serif" fill="#1b3149" font-size="14">
+<text x="42" y="39" font-size="25" fill="#1b3149" text-anchor="start">Order retention across ten million submissions</text>
+<text x="42" y="68" font-size="14" fill="#1b3149" text-anchor="start">Median of five Windows runs per series   /   One symbol   /   Cash portfolio   /   25% rejected   /   Legend numbers = active orders</text>
+<path d="M42 99h38" stroke="#214d83" stroke-width="3" />
+<text x="85" y="104" font-size="13" fill="#214d83" text-anchor="start">Full · 1</text>
+<path d="M167 99h38" stroke="#214d83" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="210" y="104" font-size="13" fill="#214d83" text-anchor="start">Full · 100</text>
+<path d="M292 99h38" stroke="#ce5d28" stroke-width="3" />
+<text x="335" y="104" font-size="13" fill="#ce5d28" text-anchor="start">Sync · 1</text>
+<path d="M417 99h38" stroke="#ce5d28" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="460" y="104" font-size="13" fill="#ce5d28" text-anchor="start">Sync · 100</text>
+<path d="M542 99h38" stroke="#038372" stroke-width="3" />
+<text x="585" y="104" font-size="13" fill="#038372" text-anchor="start">Async · 1</text>
+<path d="M667 99h38" stroke="#038372" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="710" y="104" font-size="13" fill="#038372" text-anchor="start">Async · 100</text>
+<path d="M792 99h38" stroke="#7b40ac" stroke-width="3" />
+<text x="835" y="104" font-size="13" fill="#7b40ac" text-anchor="start">Slots · 1</text>
+<path d="M917 99h38" stroke="#7b40ac" stroke-width="3" stroke-dasharray="6 4"/>
+<text x="960" y="104" font-size="13" fill="#7b40ac" text-anchor="start">Slots · 100</text>
+<text x="43" y="144" font-size="17" fill="#1b3149" text-anchor="start">Live Rust heap · MiB (log scale)</text>
+<text x="86" y="338.0" font-size="13" fill="#1b3149" text-anchor="end">0.1</text>
+<path d="M96 333.0h394" stroke="#dce4eb"/>
+<text x="86" y="304.2" font-size="13" fill="#1b3149" text-anchor="end">1</text>
+<path d="M96 299.2h394" stroke="#dce4eb"/>
+<text x="86" y="270.4" font-size="13" fill="#1b3149" text-anchor="end">10</text>
+<path d="M96 265.4h394" stroke="#dce4eb"/>
+<text x="86" y="236.6" font-size="13" fill="#1b3149" text-anchor="end">100</text>
+<path d="M96 231.6h394" stroke="#dce4eb"/>
+<text x="86" y="202.8" font-size="13" fill="#1b3149" text-anchor="end">1000</text>
+<path d="M96 197.8h394" stroke="#dce4eb"/>
+<text x="86" y="169.0" font-size="13" fill="#1b3149" text-anchor="end">10000</text>
+<path d="M96 164.0h394" stroke="#dce4eb"/>
+<text x="96" y="356" font-size="13" fill="#1b3149" text-anchor="middle">10k</text>
+<text x="227" y="356" font-size="13" fill="#1b3149" text-anchor="middle">100k</text>
+<text x="358" y="356" font-size="13" fill="#1b3149" text-anchor="middle">1M</text>
+<text x="489" y="356" font-size="13" fill="#1b3149" text-anchor="middle">10M</text>
+<polyline points="96,281.88 227,251.37 358,220.85 489,180.15" stroke="#214d83" fill="none" stroke-width="2.6" />
+<polyline points="96,281.85 227,251.37 358,220.85 489,180.15" stroke="#214d83" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="96,329.22 227,329.11 358,329.11 489,329.11" stroke="#ce5d28" fill="none" stroke-width="2.6" />
+<polyline points="96,324.59 227,324.51 358,324.51 489,324.51" stroke="#ce5d28" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="96,307.89 227,307.87 358,307.87 489,307.87" stroke="#038372" fill="none" stroke-width="2.6" />
+<polyline points="96,306.67 227,306.65 358,306.65 489,306.65" stroke="#038372" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="96,307.24 227,307.22 358,307.22 489,307.22" stroke="#7b40ac" fill="none" stroke-width="2.6" />
+<polyline points="96,306.64 227,306.61 358,306.61 489,306.61" stroke="#7b40ac" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<text x="563" y="144" font-size="17" fill="#1b3149" text-anchor="start">Peak working set · MiB (log scale)</text>
+<text x="606" y="338.0" font-size="13" fill="#1b3149" text-anchor="end">1</text>
+<path d="M616 333.0h394" stroke="#dce4eb"/>
+<text x="606" y="295.75" font-size="13" fill="#1b3149" text-anchor="end">10</text>
+<path d="M616 290.75h394" stroke="#dce4eb"/>
+<text x="606" y="253.5" font-size="13" fill="#1b3149" text-anchor="end">100</text>
+<path d="M616 248.5h394" stroke="#dce4eb"/>
+<text x="606" y="211.25" font-size="13" fill="#1b3149" text-anchor="end">1000</text>
+<path d="M616 206.25h394" stroke="#dce4eb"/>
+<text x="606" y="169.0" font-size="13" fill="#1b3149" text-anchor="end">10000</text>
+<path d="M616 164.0h394" stroke="#dce4eb"/>
+<text x="616" y="356" font-size="13" fill="#1b3149" text-anchor="middle">10k</text>
+<text x="747" y="356" font-size="13" fill="#1b3149" text-anchor="middle">100k</text>
+<text x="878" y="356" font-size="13" fill="#1b3149" text-anchor="middle">1M</text>
+<text x="1009" y="356" font-size="13" fill="#1b3149" text-anchor="middle">10M</text>
+<polyline points="616,295.91 747,272.26 878,235.44 1009,187.22" stroke="#214d83" fill="none" stroke-width="2.6" />
+<polyline points="616,295.86 747,272.28 878,235.44 1009,187.22" stroke="#214d83" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="616,305.94 747,305.76 878,305.76 1009,305.76" stroke="#ce5d28" fill="none" stroke-width="2.6" />
+<polyline points="616,305.66 747,305.48 878,305.48 1009,305.48" stroke="#ce5d28" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="616,303.90 747,303.77 878,303.77 1009,303.77" stroke="#038372" fill="none" stroke-width="2.6" />
+<polyline points="616,303.63 747,303.50 878,303.50 1009,303.50" stroke="#038372" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="616,303.83 747,303.71 878,303.71 1009,303.71" stroke="#7b40ac" fill="none" stroke-width="2.6" />
+<polyline points="616,303.73 747,303.61 878,303.61 1009,303.61" stroke="#7b40ac" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<text x="43" y="395" font-size="17" fill="#1b3149" text-anchor="start">Scratch file · MiB</text>
+<text x="86" y="589.0" font-size="13" fill="#1b3149" text-anchor="end">0</text>
+<path d="M96 584.0h394" stroke="#dce4eb"/>
+<text x="86" y="546.75" font-size="13" fill="#1b3149" text-anchor="end">250</text>
+<path d="M96 541.75h394" stroke="#dce4eb"/>
+<text x="86" y="504.5" font-size="13" fill="#1b3149" text-anchor="end">500</text>
+<path d="M96 499.5h394" stroke="#dce4eb"/>
+<text x="86" y="462.25" font-size="13" fill="#1b3149" text-anchor="end">750</text>
+<path d="M96 457.25h394" stroke="#dce4eb"/>
+<text x="86" y="420.0" font-size="13" fill="#1b3149" text-anchor="end">1000</text>
+<path d="M96 415.0h394" stroke="#dce4eb"/>
+<text x="96" y="607" font-size="13" fill="#1b3149" text-anchor="middle">10k</text>
+<text x="227" y="607" font-size="13" fill="#1b3149" text-anchor="middle">100k</text>
+<text x="358" y="607" font-size="13" fill="#1b3149" text-anchor="middle">1M</text>
+<text x="489" y="607" font-size="13" fill="#1b3149" text-anchor="middle">10M</text>
+<polyline points="96,584.00 227,584.00 358,584.00 489,584.00" stroke="#214d83" fill="none" stroke-width="2.6" />
+<polyline points="96,584.00 227,584.00 358,584.00 489,584.00" stroke="#214d83" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="96,583.83 227,582.32 358,567.24 489,416.38" stroke="#ce5d28" fill="none" stroke-width="2.6" />
+<polyline points="96,583.83 227,582.32 358,567.24 489,416.38" stroke="#ce5d28" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="96,583.83 227,582.32 358,567.24 489,416.38" stroke="#038372" fill="none" stroke-width="2.6" />
+<polyline points="96,583.83 227,582.32 358,567.24 489,416.38" stroke="#038372" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="96,583.83 227,582.32 358,567.24 489,416.38" stroke="#7b40ac" fill="none" stroke-width="2.6" />
+<polyline points="96,583.83 227,582.32 358,567.24 489,416.38" stroke="#7b40ac" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<text x="563" y="395" font-size="17" fill="#1b3149" text-anchor="start">Throughput · thousand orders/s</text>
+<text x="606" y="589.0" font-size="13" fill="#1b3149" text-anchor="end">0</text>
+<path d="M616 584.0h394" stroke="#dce4eb"/>
+<text x="606" y="546.75" font-size="13" fill="#1b3149" text-anchor="end">500</text>
+<path d="M616 541.75h394" stroke="#dce4eb"/>
+<text x="606" y="504.5" font-size="13" fill="#1b3149" text-anchor="end">1000</text>
+<path d="M616 499.5h394" stroke="#dce4eb"/>
+<text x="606" y="462.25" font-size="13" fill="#1b3149" text-anchor="end">1500</text>
+<path d="M616 457.25h394" stroke="#dce4eb"/>
+<text x="606" y="420.0" font-size="13" fill="#1b3149" text-anchor="end">2000</text>
+<path d="M616 415.0h394" stroke="#dce4eb"/>
+<text x="616" y="607" font-size="13" fill="#1b3149" text-anchor="middle">10k</text>
+<text x="747" y="607" font-size="13" fill="#1b3149" text-anchor="middle">100k</text>
+<text x="878" y="607" font-size="13" fill="#1b3149" text-anchor="middle">1M</text>
+<text x="1009" y="607" font-size="13" fill="#1b3149" text-anchor="middle">10M</text>
+<polyline points="616,508.71 747,508.12 878,506.17 1009,518.02" stroke="#214d83" fill="none" stroke-width="2.6" />
+<polyline points="616,483.49 747,482.38 878,480.51 1009,487.18" stroke="#214d83" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="616,519.61 747,518.92 878,518.35 1009,522.14" stroke="#ce5d28" fill="none" stroke-width="2.6" />
+<polyline points="616,505.52 747,502.60 878,504.58 1009,516.37" stroke="#ce5d28" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="616,518.54 747,517.92 878,517.56 1009,521.77" stroke="#038372" fill="none" stroke-width="2.6" />
+<polyline points="616,502.03 747,499.49 878,503.89 1009,513.54" stroke="#038372" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<polyline points="616,502.43 747,500.42 878,500.86 1009,513.01" stroke="#7b40ac" fill="none" stroke-width="2.6" />
+<polyline points="616,474.92 747,475.16 878,469.71 1009,484.87" stroke="#7b40ac" fill="none" stroke-width="2.6" stroke-dasharray="6 4"/>
+<text x="42" y="653" font-size="14" fill="#1b3149" text-anchor="start">Horizontal axes show cumulative orders. Overlapping lines indicate similar measurements.</text>
+<text x="42" y="675" font-size="14" fill="#1b3149" text-anchor="start">Heap includes reserved capacity. Working set excludes filesystem cache outside the process. Scratch data is temporary.</text>
+</g></svg>

@@ -209,6 +209,10 @@ impl SnapshotBlock {
         }
     }
 
+    /// Reuse a locally consumed block without reallocating timestamp slots.
+    /// Each subsequent append clears the slot's old events before filling it.
+    pub fn clear(&mut self) { self.len = 0 }
+
     pub fn capacity(&self) -> usize { self.batches.len() }
     pub fn len(&self) -> usize { self.len }
     pub fn is_empty(&self) -> bool { self.len == 0 }
@@ -246,7 +250,7 @@ impl SnapshotBlockProducer {
         -> Result<usize, crate::spsc::PublishError<EventError>>
     {
         let (count, result) = self.queue.publish(|block| {
-            block.len = 0;
+            block.clear();
             let result = fill(block);
             if block.is_empty() {
                 return Err(result.err().unwrap_or(EventError::EmptyBatch));
@@ -372,6 +376,30 @@ impl<S: Strategy> CentralEventEngine<S> {
     pub fn into_strategy(self) -> S { self.strategy }
     pub fn markets(&self) -> &[MarketState] { &self.markets }
     pub fn market(&self, market: MarketId) -> Option<&MarketState> { self.markets.get(market as usize) }
+    /// Opt into active-only slices and disk-backed historical lookup before replay.
+    pub fn enable_compact_orders(&mut self, path: &std::path::Path) -> std::io::Result<()> {
+        self.orders.enable_compact(path)?;
+        if let Some(p) = &mut self.portfolio { p.compact_reservations(); }
+        Ok(())
+    }
+    /// Compact replay with a bounded background writer and the same lookup semantics.
+    pub fn enable_async_compact_orders(&mut self, path: &std::path::Path) -> std::io::Result<()> {
+        self.orders.enable_async_compact(path)?;
+        if let Some(p) = &mut self.portfolio { p.compact_reservations(); }
+        Ok(())
+    }
+    /// Opt into generational slots for active orders and reservations plus async archival.
+    pub fn enable_slot_orders(&mut self, path: &std::path::Path) -> std::io::Result<()> {
+        self.orders.enable_slot_orders(path)?;
+        if let Some(p) = &mut self.portfolio { p.slot_reservations(); }
+        Ok(())
+    }
+    /// Flush before accepting a compact replay result to surface deferred I/O errors.
+    pub fn flush_order_archive(&self) -> Result<(), OrderError> { self.orders.flush_archive() }
+    pub fn lookup_order(&self, id: OrderId) -> Result<OrderRecord, OrderError> { self.orders.lookup(id) }
+    /// Total submitted and rejected, including archived records.
+    pub fn order_counts(&self) -> (usize, usize) { self.orders.counts() }
+    /// Compact mode returns active orders only, in unspecified order.
     pub fn orders(&self) -> &[OrderRecord] { self.orders.orders() }
     pub fn portfolio(&self) -> Option<&PortfolioEngine> { self.portfolio.as_ref() }
     pub fn reserve_orders(&mut self, orders: usize, commands: usize) {
@@ -408,7 +436,7 @@ impl<S: Strategy> CentralEventEngine<S> {
                         }
                     }
                 }
-                OrderCommand::Cancel { order_id, .. } if self.orders.order(order_id).is_some_and(|order| order.status.is_terminal()) => continue,
+                OrderCommand::Cancel { order_id, .. } if self.orders.lookup(order_id)?.status.is_terminal() => continue,
                 _ => {}
             }
             return Ok(Some(command));
@@ -428,6 +456,7 @@ impl<S: Strategy> CentralEventEngine<S> {
     pub fn process_order_report(&mut self, report: ExecutionReport) -> Result<Option<OrderUpdate>, OrderError> {
         let update = self.orders.preview_at(report, self.stats.timestamp_ns)?;
         if let Some(update) = update {
+            self.orders.stage_update(&update)?;
             if let Some(portfolio) = &mut self.portfolio { portfolio.apply_update(&update)?; }
             self.orders.commit_update(update);
             self.stats.timestamp_ns = Some(report.timestamp_ns);
@@ -977,6 +1006,75 @@ mod tests {
         let balance = engine.portfolio().unwrap().account(0).unwrap();
         assert_eq!(balance.reserved_cash, 0);
         assert_eq!(balance.equity().unwrap(), 970);
+    }
+
+    #[test]
+    fn compact_staged_fill_is_hidden_until_portfolio_commit() {
+        check_staged_fill("sync");
+    }
+
+    #[test]
+    fn async_staged_fill_is_hidden_until_portfolio_commit() {
+        check_staged_fill("async");
+    }
+
+    #[test]
+    fn slot_staged_fill_is_hidden_until_portfolio_commit() {
+        check_staged_fill("slots");
+    }
+
+    fn check_staged_fill(storage: &str) {
+        use crate::margin::MarginModel;
+        use crate::order::{OrderKind, OrderRequest, OrderStatus, Side};
+        use crate::portfolio::{CollateralAccount, CollateralMode, InstrumentRisk};
+        struct Submit;
+        impl Strategy for Submit {
+            fn on_snapshot(&mut self, _: &SnapshotView<'_>, orders: &mut OrderActions<'_>) {
+                orders.submit(OrderRequest { instrument: id(0), side: Side::Buy, quantity_lots: 2, kind: OrderKind::Market }).unwrap();
+            }
+            fn on_order_update(&mut self, u: &OrderUpdate, orders: &mut OrderActions<'_>) {
+                assert_eq!(orders.order(u.order.id), Some(&u.order));
+                assert_eq!(orders.lookup(u.order.id), Ok(u.order));
+            }
+        }
+        let registry = registry(1);
+        let config = PortfolioConfig {
+            accounts: vec![CollateralAccount { name: "cash".into(), currency: "USD".into(), money_scale: 1, initial_cash: 1000, mode: CollateralMode::Cross }],
+            models: vec![MarginModel::CashSpot], groups: vec![],
+            instruments: vec![InstrumentRisk { instrument: id(0), account: 0, model: 0, price_tick: 1.0, tick_lot_value: 1, fee_bps: 0, market_order_buffer_bps: 0 }],
+        };
+        let path = std::env::temp_dir().join(format!("bte-stage-{}-{}.bin", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let mut engine = CentralEventEngine::with_portfolio(&registry, 1, Submit, config).unwrap();
+        match storage {
+            "slots" => engine.enable_slot_orders(&path).unwrap(),
+            "async" => engine.enable_async_compact_orders(&path).unwrap(),
+            _ => engine.enable_compact_orders(&path).unwrap(),
+        }
+        let mut producer = IndicatorProducer::new(&plan(), &registry);
+        let mut batch = SnapshotBatch::new(1, 1);
+        let mut first = None;
+        for t in 1..=2 {
+            producer.fill(&mut batch, t, [(id(0), bar(t, 100.0))].into_iter()).unwrap();
+            engine.process(&mut batch).unwrap();
+            let Some(OrderCommand::Submit { order_id, .. }) = engine.next_order_command().unwrap() else { panic!() };
+            let before = *engine.portfolio().unwrap().account(0).unwrap();
+            let fill = |price_ticks| ReportKind::Fill(Fill { quantity_lots: 2, price_ticks });
+            assert_eq!(engine.process_simulated_order_update(order_id, t, fill(0)),
+                Err(OrderError::Portfolio(PortfolioError::InconsistentReport)));
+            assert_eq!(engine.lookup_order(order_id).unwrap().status, OrderStatus::Pending);
+            assert_eq!(*engine.portfolio().unwrap().account(0).unwrap(), before);
+            let u = engine.process_simulated_order_update(order_id, t, fill(100)).unwrap().unwrap();
+            assert_eq!(u.report.sequence, 1);
+            first.get_or_insert(u);
+        }
+        let first = first.unwrap();
+        engine.flush_order_archive().unwrap();
+        assert_eq!(engine.lookup_order(first.order.id), Ok(first.order));
+        assert_eq!(engine.portfolio().unwrap().account(0).unwrap().cash, 600);
+        assert!(engine.orders().is_empty());
+        std::fs::OpenOptions::new().write(true).open(&path).unwrap().set_len(0).unwrap();
+        assert_eq!(engine.process_order_report(first.report), Err(OrderError::Archive(std::io::ErrorKind::UnexpectedEof)));
     }
 
     #[test]
