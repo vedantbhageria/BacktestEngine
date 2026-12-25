@@ -72,6 +72,8 @@ In another terminal, start the gateway.
 
 ## Connect from the laptop
 
+Replace the capitalized names with your own SSH jump host and VM details.
+
 ```sh
 ssh -N -L 127.0.0.1:18765:127.0.0.1:18765 -J JUMP_USER@JUMP_HOST VM_USER@VM_ADDRESS
 ```
