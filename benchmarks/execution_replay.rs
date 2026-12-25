@@ -34,6 +34,11 @@ pub fn full_plan(rolling_weighted: bool) -> IndicatorPlan {
     }).collect()).unwrap()
 }
 
+#[path = "replay_comparison.rs"]
+mod comparison;
+#[allow(unused_imports)]
+pub use comparison::{compare, Scheduled, Output};
+
 pub trait Feed: Sync {
     fn max_batch_events(&self) -> usize;
     fn events(&self) -> usize;
@@ -52,6 +57,7 @@ struct ExecutionStrategy {
     enabled: bool,
     observations: Vec<u64>,
     latest: Vec<Option<OrderId>>,
+    event_order: u64,
     checksum: u64,
     crossovers: u64,
     fill_reports: u64,
@@ -70,6 +76,8 @@ impl Strategy for ExecutionStrategy {
     fn on_snapshot(&mut self, view: &SnapshotView<'_>, orders: &mut OrderActions<'_>) {
         for event in view.iter() {
             let id = event.instrument.slot as usize;
+            self.event_order = self.event_order.rotate_left(11)
+                .wrapping_add(view.timestamp_ns() as u64 ^ (id as u64).rotate_left(23) ^ event.bar.open.to_bits());
             let close = event.bar.close;
             let fast = event.indicators[1].as_scalar().expect("Initialized EMA");
             let slow = event.indicators[2].as_scalar().expect("Initialized EMA");
@@ -172,23 +180,31 @@ fn process_cpu_seconds() -> Option<f64> {
     (status == 0).then(|| value.tv_sec as f64 + value.tv_nsec as f64 * 1e-9)
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
+fn process_cpu_seconds() -> Option<f64> {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetCurrentProcess() -> *mut std::ffi::c_void;
+        fn GetProcessTimes(process: *mut std::ffi::c_void, created: *mut u64, exited: *mut u64,
+                           kernel: *mut u64, user: *mut u64) -> i32;
+    }
+    let (mut created, mut exited, mut kernel, mut user) = (0, 0, 0, 0);
+    // FILETIME is two 32-bit words, in little-endian 100 ns units on Windows.
+    let ok = unsafe { GetProcessTimes(GetCurrentProcess(), &mut created, &mut exited, &mut kernel, &mut user) };
+    (ok != 0).then(|| (kernel + user) as f64 * 1e-7)
+}
+
+#[cfg(not(any(unix, windows)))]
 fn process_cpu_seconds() -> Option<f64> { None }
 
 fn elapsed_cpu(start: Option<f64>) -> Option<f64> {
     Some((process_cpu_seconds()? - start?).max(0.0))
 }
 
-fn measure(feed: &impl Feed, registry: &MarketRegistry, mode: &'static str, portfolio: Option<PortfolioConfig>, shape: QueueShape) -> Result<Measurement> {
-    let plan = full_plan(false);
-    let count = plan.requests().len();
-    let enabled = mode != "baseline";
-    let instruments = registry.markets().iter().map(|market| market.len()).sum();
-    let mut producer = IndicatorProducer::new(&plan, registry);
-    let strategy = ExecutionStrategy::new(enabled, instruments);
+fn replay_settings(feed: &impl Feed, mode: &'static str, portfolio: Option<PortfolioConfig>, shape: QueueShape) -> SandboxSettings {
     let liquidity = if mode == "fixed_liquidity" { LiquidityModel::FixedLots(20) }
         else { LiquidityModel::VolumeParticipation { percent: 10.0, missing_trade_lots: Some(200) } };
-    let settings = SandboxSettings {
+    SandboxSettings {
         execution_conditions: ExecutionConditions {
             simulator: ExecutionConfig {
                 liquidity, units: ExecutionUnits { price_tick: PRICE_TICK, quantity_lot: 0.001 },
@@ -200,7 +216,17 @@ fn measure(feed: &impl Feed, registry: &MarketRegistry, mode: &'static str, port
         },
         portfolio_and_margin: portfolio,
         communication: CommunicationSettings { timestamps_per_block: shape.timestamps, queue_blocks: shape.blocks, waiting: shape.wait },
-    };
+    }
+}
+
+fn measure(feed: &impl Feed, registry: &MarketRegistry, mode: &'static str, portfolio: Option<PortfolioConfig>, shape: QueueShape) -> Result<Measurement> {
+    let plan = full_plan(false);
+    let count = plan.requests().len();
+    let enabled = mode != "baseline";
+    let instruments = registry.markets().iter().map(|market| market.len()).sum();
+    let mut producer = IndicatorProducer::new(&plan, registry);
+    let strategy = ExecutionStrategy::new(enabled, instruments);
+    let settings = replay_settings(feed, mode, portfolio, shape);
     let (mut engine, mut simulator) = settings.create_engine(registry, count, strategy)?;
     if enabled {
         engine.reserve_orders((feed.events() - feed.opening_events()) / ORDER_INTERVAL as usize + instruments, instruments);
@@ -242,6 +268,14 @@ fn measure(feed: &impl Feed, registry: &MarketRegistry, mode: &'static str, port
     })?;
     let seconds = started.elapsed().as_secs_f64();
     let cpu_seconds = elapsed_cpu(cpu_started);
+    let outcome = validate(feed, &engine, enabled)?;
+    ensure!(publications == feed.timestamps().div_ceil(shape.timestamps), "Incorrect block publication count");
+    Ok(Measurement { mode, seconds, cpu_seconds, average_cpu_cores: cpu_seconds.map(|cpu| cpu / seconds),
+                     wait_policy: wait_name(shape.wait), timestamps_per_block: shape.timestamps, queue_blocks: shape.blocks,
+                     publications, queue_payload_bytes, outcome })
+}
+
+fn validate(feed: &impl Feed, engine: &backtest_engine::event_engine::CentralEventEngine<ExecutionStrategy>, enabled: bool) -> Result<Outcome> {
     let stats = engine.stats();
     let strategy = engine.strategy();
     let orders = engine.orders();
@@ -279,11 +313,8 @@ fn measure(feed: &impl Feed, registry: &MarketRegistry, mode: &'static str, port
     }
     ensure!(outcome.events == feed.events() as u64 && outcome.timestamps == feed.timestamps() as u64, "Incomplete execution replay");
     ensure!(outcome.opening_events == feed.opening_events() as u64 && outcome.opening_batches == feed.opening_batches() as u64, "Incomplete opening-event replay");
-    ensure!(publications == feed.timestamps().div_ceil(shape.timestamps), "Incorrect block publication count");
     ensure!(!enabled || (outcome.orders > 0 && outcome.fill_reports > 0), "Execution workload failed to generate fills");
-    Ok(Measurement { mode, seconds, cpu_seconds, average_cpu_cores: cpu_seconds.map(|cpu| cpu / seconds),
-                     wait_policy: wait_name(shape.wait), timestamps_per_block: shape.timestamps, queue_blocks: shape.blocks,
-                     publications, queue_payload_bytes, outcome })
+    Ok(outcome)
 }
 
 pub fn benchmark(feed: &impl Feed, registry: &MarketRegistry, dataset: &str, report: &Path) -> Result<()> {
@@ -323,6 +354,11 @@ pub fn benchmark(feed: &impl Feed, registry: &MarketRegistry, dataset: &str, rep
 
 const MONEY_SCALE: Money = 100_000_000_000;
 const STARTING_CASH: Money = 100_000 * MONEY_SCALE;
+
+/// Run one feed in its own process so peak memory includes input preparation.
+pub fn sparse_measurement(feed: &impl Feed, registry: &MarketRegistry) -> Result<impl Serialize> {
+    measure(feed, registry, "fixed_cross", portfolio_config(registry, "fixed_cross"), DEFAULT_QUEUE)
+}
 
 fn portfolio_config(registry: &MarketRegistry, mode: &str) -> Option<PortfolioConfig> {
     if mode == "execution_only" { return None; }

@@ -151,11 +151,41 @@ struct Account {
     balance: AccountBalance,
 }
 
+enum Reservations {
+    Full(Vec<Option<Reservation>>),
+    Active(std::collections::HashMap<usize, Reservation>),
+    Slots(crate::active_slots::ActiveSlots<Reservation>),
+}
+
+impl Reservations {
+    fn get(&self, index: usize) -> Option<Reservation> {
+        match self {
+            Self::Full(rows) => rows.get(index).copied().flatten(),
+            Self::Active(rows) => rows.get(&index).copied(),
+            Self::Slots(rows) => rows.get(index).copied(),
+        }
+    }
+    fn set(&mut self, index: usize, value: Option<Reservation>) {
+        match self {
+            Self::Full(rows) => {
+                if index >= rows.len() { rows.resize(index + 1, None); }
+                rows[index] = value;
+            }
+            Self::Slots(rows) => {
+                if let Some(row) = value { rows.set(index, row); } else { rows.remove(index); }
+            }
+            Self::Active(rows) => {
+                if let Some(row) = value { rows.insert(index, row); } else { rows.remove(&index); }
+            }
+        }
+    }
+}
+
 pub struct PortfolioEngine {
     markets: Vec<MarketPortfolio>,
     accounts: Vec<Account>,
     margin: MarginEngine,
-    reservations: Vec<Option<Reservation>>,
+    reservations: Reservations,
     cash_checks: CashCheckConfig,
 }
 
@@ -205,7 +235,7 @@ impl PortfolioEngine {
         let accounts = config.accounts.into_iter().map(|config| Account {
             balance: AccountBalance { cash: config.initial_cash, ..AccountBalance::default() }, config,
         }).collect();
-        Ok(Self { markets, accounts, margin, reservations: Vec::new(), cash_checks })
+        Ok(Self { markets, accounts, margin, reservations: Reservations::Full(Vec::new()), cash_checks })
     }
 
     pub fn account_count(&self) -> usize { self.accounts.len() }
@@ -217,7 +247,13 @@ impl PortfolioEngine {
         self.instrument(id)?;
         Some(self.markets[id.market as usize].positions.get(id.slot as usize))
     }
-    pub fn reserve_order_capacity(&mut self, capacity: usize) { self.reservations.reserve(capacity); }
+    pub fn reserve_order_capacity(&mut self, capacity: usize) { if let Reservations::Full(rows) = &mut self.reservations { rows.reserve(capacity); } }
+    pub(crate) fn slot_reservations(&mut self) {
+        self.reservations = Reservations::Slots(crate::active_slots::ActiveSlots::new());
+    }
+    pub(crate) fn compact_reservations(&mut self) {
+        self.reservations = Reservations::Active(Default::default());
+    }
     pub fn cash_checks(&self) -> CashCheckConfig { self.cash_checks }
 
     pub fn aggregate_equity(&self, rates: &[FxRate]) -> Result<Money, PortfolioError> {
@@ -267,7 +303,7 @@ impl PortfolioEngine {
     /// initial cost from the observed ask, or the latest mark when unavailable.
     pub(crate) fn reserve_with_quote(&mut self, id: OrderId, request: OrderRequest, quote: Option<crate::market::Quote>, timestamp_ns: i64) -> Result<(), PortfolioError> {
         let index = Self::order_index(id)?;
-        if self.reservations.get(index).is_some_and(Option::is_some) { return Err(PortfolioError::InconsistentReport); }
+        if self.reservations.get(index).is_some() { return Err(PortfolioError::InconsistentReport); }
         if request.quantity_lots == 0 { return Err(PortfolioError::InvalidQuantity); }
         let risk = *self.instrument(request.instrument).ok_or(PortfolioError::UnknownInstrument)?;
         let old = self.position(request.instrument).unwrap();
@@ -319,10 +355,9 @@ impl PortfolioEngine {
         }
         self.commit(risk, change);
         *self.markets[request.instrument.market as usize].prices[request.instrument.slot as usize].entry(risk_price).or_insert(0) += 1;
-        if index >= self.reservations.len() { self.reservations.resize(index + 1, None); }
-        self.reservations[index] = Some(Reservation {
+        self.reservations.set(index, Some(Reservation {
             instrument: request.instrument, side: request.side, remaining: request.quantity_lots, risk_price, cash_per_lot, fee_per_lot,
-        });
+        }));
         Ok(())
     }
 
@@ -331,7 +366,7 @@ impl PortfolioEngine {
     /// When cancellation is configured, the remaining reservation may fund a
     /// smaller fill and the unaffordable remainder is cancelled immediately.
     pub(crate) fn affordable_fill(&self, id: OrderId, price_ticks: i64, proposed: u64) -> Result<CashDecision, PortfolioError> {
-        let reservation = self.reservations.get(Self::order_index(id)?).and_then(|entry| *entry).ok_or(PortfolioError::UnknownReservation)?;
+        let reservation = self.reservations.get(Self::order_index(id)?).ok_or(PortfolioError::UnknownReservation)?;
         if proposed == 0 || proposed > reservation.remaining || price_ticks <= 0 { return Err(PortfolioError::InconsistentReport); }
         if reservation.cash_per_lot == 0 {
             return Ok(CashDecision { lots: proposed, cancel_remainder: false });
@@ -376,7 +411,7 @@ impl PortfolioEngine {
     /// record commits. Rejections without a reservation are risk-gate rejections.
     pub(crate) fn apply_update(&mut self, update: &OrderUpdate) -> Result<(), PortfolioError> {
         let index = Self::order_index(update.order.id)?;
-        let reservation = self.reservations.get(index).copied().flatten();
+        let reservation = self.reservations.get(index);
         let Some(mut reservation) = reservation else {
             if update.order.status == OrderStatus::Rejected { return Ok(()); }
             return Err(PortfolioError::UnknownReservation);
@@ -423,9 +458,9 @@ impl PortfolioEngine {
             let count = prices.get_mut(&reservation.risk_price).expect("Reserved order risk price");
             *count -= 1;
             if *count == 0 { prices.remove(&reservation.risk_price); }
-            self.reservations[index] = None;
+            self.reservations.set(index, None);
         } else {
-            self.reservations[index] = Some(reservation);
+            self.reservations.set(index, Some(reservation));
         }
         Ok(())
     }
@@ -556,6 +591,51 @@ mod tests {
     }
     fn fill(portfolio: &mut PortfolioEngine, engine: &mut OrderEngine, id: OrderId, sequence: u64, qty: u64, price: i64) {
         report(portfolio, engine, id, sequence, ReportKind::Fill(Fill { quantity_lots: qty, price_ticks: price }));
+    }
+
+    #[test]
+    fn slot_reservations_match_full_through_overlapping_generations() {
+        let setup = || fixture(vec![account("spot", 10_000_000, CollateralMode::Cross)],
+            vec![MarginModel::CashSpot], vec![], vec![InstrumentRisk { fee_bps: 10, ..risk(A, 0, 0) }]);
+        let (mut full, mut reference) = setup();
+        let (mut slots, mut candidate) = setup();
+        slots.slot_reservations();
+        let path = std::env::temp_dir().join(format!("slot-reservations-{}-{}.bin", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        candidate.enable_slot_orders(&path).unwrap();
+        full.mark(A, 100.0).unwrap();
+        slots.mark(A, 100.0).unwrap();
+        let mut ids = Vec::new();
+        for i in 0..1024 {
+            let qty = 3 + i % 9;
+            let id = submit(&mut full, &mut reference, A, Side::Buy, qty).unwrap();
+            assert_eq!(submit(&mut slots, &mut candidate, A, Side::Buy, qty), Ok(id));
+            ids.push(id);
+        }
+        // A coprime stride visits every slot exactly once and crosses generations.
+        for i in 0..1024 {
+            let id = ids[(i * 257) % ids.len()];
+            assert_eq!(slots.affordable_fill(id, 101, 2), full.affordable_fill(id, 101, 2));
+            for (sequence, kind) in [(1, ReportKind::Fill(Fill { quantity_lots: 2, price_ticks: 101 })),
+                                     (2, ReportKind::Cancelled)] {
+                let event = ExecutionReport { order_id: id, sequence, timestamp_ns: i as i64, kind };
+                let expected = reference.preview_at(event, None).unwrap().unwrap();
+                let actual = candidate.preview_at(event, None).unwrap().unwrap();
+                assert_eq!(actual, expected);
+                candidate.stage_update(&actual).unwrap();
+                slots.apply_update(&actual).unwrap();
+                full.apply_update(&expected).unwrap();
+                candidate.commit_update(actual);
+                reference.commit_update(expected);
+                assert_eq!(slots.account(0), full.account(0));
+                assert_eq!(slots.position(A), full.position(A));
+            }
+            assert_eq!(slots.affordable_fill(id, 101, 1), Err(PortfolioError::UnknownReservation));
+        }
+        candidate.flush_archive().unwrap();
+        assert!(candidate.orders().is_empty());
+        assert_eq!(slots.account(0).unwrap().reserved_cash, 0);
+        assert_eq!(slots.account(0).unwrap().reserved_fees, 0);
     }
 
     #[test]
@@ -772,3 +852,7 @@ mod tests {
         assert_eq!(balance.reserved_fees, 0);
     }
 }
+
+#[cfg(test)]
+#[path = "../benchmarks/active_lookup.rs"]
+mod active_lookup;

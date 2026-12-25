@@ -1,0 +1,1114 @@
+{
+  "canvas": {
+    "label": "canvas",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+    "all": {
+      "ms": 7057.900000095367,
+      "bytes": 779034,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18765/api/chart?run_id=1798025946755966470-139&symbol=BTCUSDT&days=7",
+          "bytes": 779034,
+          "ms": 419.89999985694885
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "full": {
+      "ms": 3624.399999856949,
+      "bytes": 10008058,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18765/api/chart?run_id=1798025946755966470-139&symbol=BTCUSDT&days=91",
+          "bytes": 10008058,
+          "ms": 3531.7000000476837
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "switched": {
+      "ms": 3613.2999999523163,
+      "bytes": 10047522,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18765/api/chart?run_id=1798025946755966470-139&symbol=ETHUSDT&days=91",
+          "bytes": 10047522,
+          "ms": 3530.899999856949
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "warm": {
+      "fps": 59.84715956173466,
+      "drawMedianMs": 1.2999999523162842,
+      "drawP95Ms": 1.7999999523162842,
+      "frameP95Ms": 16.799999999999272,
+      "drawCalls": 389,
+      "requests": 0
+    },
+    "state": {
+      "equity": "81,766.57",
+      "compute": "6,598.23 ms",
+      "bars": "13,104,000",
+      "title": "ETHUSDT",
+      "renderer": "Canvas"
+    }
+  },
+  "webgl": {
+    "label": "webgl",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+    "all": {
+      "ms": 4913,
+      "bytes": 96122,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18765/api/chart?run_id=1798026320159720958-2&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+          "bytes": 96122,
+          "ms": 49.40000009536743
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "full": {
+      "ms": 80.90000009536743,
+      "bytes": 107914,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18765/api/chart?run_id=1798026320159720958-2&symbol=BTCUSDT&offset=130048&rows=992&days=91",
+          "bytes": 107914,
+          "ms": 63.40000009536743
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "switched": {
+      "ms": 49.200000047683716,
+      "bytes": 106138,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:18765/api/chart?run_id=1798026320159720958-2&symbol=ETHUSDT&offset=130048&rows=992&days=91",
+          "bytes": 106138,
+          "ms": 38.299999952316284
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "warm": {
+      "fps": 59.99969309619899,
+      "drawMedianMs": 0.7999999523162842,
+      "drawP95Ms": 1.1000001430511475,
+      "frameP95Ms": 16.900000000001455,
+      "drawCalls": 390,
+      "requests": 0,
+      "incremental": {
+        "gpuDraws": 390,
+        "gpuUploads": 0,
+        "uploadedBytes": 0,
+        "hoverDraws": 390,
+        "pageRequests": 0
+      },
+      "cpuCores": 0.6474896329970062,
+      "gpuBusiestEngineMeanPct": 6.4,
+      "workingSetMiB": 811.2296875,
+      "privateMiB": 487.58046875,
+      "resourceSamples": [
+        {
+          "timestamp": 1798026333331,
+          "gpuBusiestEnginePct": 4,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 4,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0
+          },
+          "privateBytes": 503468032,
+          "workingSetBytes": 844058624
+        },
+        {
+          "timestamp": 1798026334462,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0
+          },
+          "privateBytes": 507015168,
+          "workingSetBytes": 847872000
+        },
+        {
+          "timestamp": 1798026335619,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0
+          },
+          "privateBytes": 509775872,
+          "workingSetBytes": 847888384
+        },
+        {
+          "timestamp": 1798026336744,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0
+          },
+          "privateBytes": 512098304,
+          "workingSetBytes": 850898944
+        },
+        {
+          "timestamp": 1798026337895,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0
+          },
+          "privateBytes": 523968512,
+          "workingSetBytes": 862461952
+        }
+      ]
+    },
+    "paging": {
+      "cold": {
+        "ms": 75.60000014305115,
+        "requests": 1,
+        "uploads": 1,
+        "bytes": 80898
+      },
+      "cached": {
+        "requests": 0,
+        "uploads": 0
+      },
+      "hoverOnly": {
+        "gpuDraws": 0,
+        "gpuUploads": 0,
+        "hoverDraws": 60
+      }
+    },
+    "state": {
+      "equity": "81,766.57",
+      "compute": "4,820.67 ms",
+      "bars": "13,104,000",
+      "title": "ETHUSDT",
+      "renderer": "WebGL 2"
+    }
+  },
+  "electron-desktop": {
+    "label": "electron-desktop",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+    "startupMs": 2921,
+    "startup": [
+      {
+        "url": "http://127.0.0.1:65339/api/symbols",
+        "bytes": 1042,
+        "ms": 12.100000143051147
+      },
+      {
+        "url": "http://127.0.0.1:65339/api/backtest?symbol=BTCUSDT&fast=20&slow=50&lots=50",
+        "bytes": 433,
+        "ms": 91.90000009536743
+      },
+      {
+        "url": "http://127.0.0.1:65339/api/chart?run_id=1798029007460877566-8&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+        "bytes": 95922,
+        "ms": 32.5
+      }
+    ],
+    "all": {
+      "ms": 6446.700000047684,
+      "bytes": 96122,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:65339/api/chart?run_id=1798029012009526165-10&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+          "bytes": 96122,
+          "ms": 39.59999990463257
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "full": {
+      "ms": 1998.2000000476837,
+      "bytes": 107914,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:65339/api/chart?run_id=1798029012009526165-10&symbol=BTCUSDT&offset=130048&rows=992&days=91",
+          "bytes": 107914,
+          "ms": 72.5
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "switched": {
+      "ms": 1997.7999999523163,
+      "bytes": 106146,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:65339/api/chart?run_id=1798029012009526165-10&symbol=ETHUSDT&offset=130048&rows=992&days=91",
+          "bytes": 106146,
+          "ms": 36.200000047683716
+        }
+      ],
+      "status": "● VM connected"
+    },
+    "warm": {
+      "fps": 0.9905613652765788,
+      "drawMedianMs": 1.1000001430511475,
+      "drawP95Ms": 1.5999999046325684,
+      "frameP95Ms": 1016.7000000000007,
+      "drawCalls": 6,
+      "requests": 0,
+      "incremental": {
+        "gpuDraws": 6,
+        "gpuUploads": 0,
+        "uploadedBytes": 0,
+        "hoverDraws": 6,
+        "pageRequests": 0
+      },
+      "cpuCores": 0.07611265370884569,
+      "gpuBusiestEngineMeanPct": 0,
+      "workingSetMiB": 473.09654017857144,
+      "privateMiB": 273.15345982142856,
+      "resourceSamples": [
+        {
+          "timestamp": 1798029031721,
+          "gpuBusiestEnginePct": 0,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+          },
+          "privateBytes": 284397568,
+          "workingSetBytes": 492978176
+        },
+        {
+          "timestamp": 1798029032801,
+          "gpuBusiestEnginePct": 0,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+          },
+          "privateBytes": 283086848,
+          "workingSetBytes": 492900352
+        },
+        {
+          "timestamp": 1798029033890,
+          "gpuBusiestEnginePct": 0,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+          },
+          "privateBytes": 291934208,
+          "workingSetBytes": 501825536
+        },
+        {
+          "timestamp": 1798029034988,
+          "gpuBusiestEnginePct": 0,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+          },
+          "privateBytes": 292749312,
+          "workingSetBytes": 502550528
+        },
+        {
+          "timestamp": 1798029036069,
+          "gpuBusiestEnginePct": 0,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+          },
+          "privateBytes": 284409856,
+          "workingSetBytes": 494104576
+        },
+        {
+          "timestamp": 1798029037175,
+          "gpuBusiestEnginePct": 0,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+          },
+          "privateBytes": 284016640,
+          "workingSetBytes": 493862912
+        },
+        {
+          "timestamp": 1798029038272,
+          "gpuBusiestEnginePct": 0,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0
+          },
+          "privateBytes": 284360704,
+          "workingSetBytes": 494321664
+        }
+      ]
+    },
+    "paging": {
+      "cold": {
+        "ms": 3026.9000000953674,
+        "requests": 1,
+        "uploads": 1,
+        "bytes": 80898
+      },
+      "cached": {
+        "requests": 0,
+        "uploads": 0
+      },
+      "hoverOnly": {
+        "gpuDraws": 0,
+        "gpuUploads": 0,
+        "hoverDraws": 60
+      }
+    },
+    "state": {
+      "equity": "81,766.57",
+      "compute": "4,421.45 ms",
+      "bars": "13,104,000",
+      "title": "ETHUSDT",
+      "renderer": "WebGL 2"
+    }
+  },
+  "electron-local": {
+    "label": "electron-local",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+    "startupMs": 1512,
+    "startup": [
+      {
+        "url": "http://127.0.0.1:62637/api/symbols",
+        "bytes": 1042,
+        "ms": 1.3999998569488525
+      },
+      {
+        "url": "http://127.0.0.1:62637/api/backtest?symbol=BTCUSDT&fast=20&slow=50&lots=50",
+        "bytes": 431,
+        "ms": 77.70000004768372
+      },
+      {
+        "url": "http://127.0.0.1:62637/api/chart?run_id=1798035136468327300-0&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+        "bytes": 95922,
+        "ms": 2.8999998569488525
+      }
+    ],
+    "all": {
+      "ms": 4179.400000095367,
+      "bytes": 96122,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:62637/api/chart?run_id=1798035140684061700-2&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+          "bytes": 96122,
+          "ms": 3.3999998569488525
+        }
+      ],
+      "status": "● Local engine connected"
+    },
+    "full": {
+      "ms": 30.200000047683716,
+      "bytes": 107914,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:62637/api/chart?run_id=1798035140684061700-2&symbol=BTCUSDT&offset=130048&rows=992&days=91",
+          "bytes": 107914,
+          "ms": 4.8999998569488525
+        }
+      ],
+      "status": "● Local engine connected"
+    },
+    "switched": {
+      "ms": 29.600000143051147,
+      "bytes": 106138,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:62637/api/chart?run_id=1798035140684061700-2&symbol=ETHUSDT&offset=130048&rows=992&days=91",
+          "bytes": 106138,
+          "ms": 4.799999952316284
+        }
+      ],
+      "status": "● Local engine connected"
+    },
+    "warm": {
+      "fps": 59.84807795595797,
+      "drawMedianMs": 1,
+      "drawP95Ms": 1.4000000953674316,
+      "frameP95Ms": 16.80000000000291,
+      "drawCalls": 389,
+      "requests": 0,
+      "incremental": {
+        "gpuDraws": 389,
+        "gpuUploads": 0,
+        "uploadedBytes": 0,
+        "hoverDraws": 389,
+        "pageRequests": 0
+      },
+      "cpuCores": 0.5287518304859108,
+      "gpuBusiestEngineMeanPct": 7.333333333333333,
+      "workingSetMiB": 481.86328125,
+      "privateMiB": 328.3274739583333,
+      "resourceSamples": [
+        {
+          "timestamp": 1798035151008,
+          "gpuBusiestEnginePct": 5,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0
+          },
+          "privateBytes": 345239552,
+          "workingSetBytes": 504512512
+        },
+        {
+          "timestamp": 1798035152099,
+          "gpuBusiestEnginePct": 8,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 8,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0
+          },
+          "privateBytes": 347688960,
+          "workingSetBytes": 507072512
+        },
+        {
+          "timestamp": 1798035153199,
+          "gpuBusiestEnginePct": 9,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 9,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0
+          },
+          "privateBytes": 351154176,
+          "workingSetBytes": 510869504
+        },
+        {
+          "timestamp": 1798035154285,
+          "gpuBusiestEnginePct": 8,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 8,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0
+          },
+          "privateBytes": 337862656,
+          "workingSetBytes": 499924992
+        },
+        {
+          "timestamp": 1798035155376,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0
+          },
+          "privateBytes": 340938752,
+          "workingSetBytes": 503173120
+        },
+        {
+          "timestamp": 1798035156476,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0
+          },
+          "privateBytes": 342773760,
+          "workingSetBytes": 506068992
+        }
+      ]
+    },
+    "paging": {
+      "cold": {
+        "ms": 39.59999990463257,
+        "requests": 1,
+        "uploads": 1,
+        "bytes": 80898
+      },
+      "cached": {
+        "requests": 0,
+        "uploads": 0
+      },
+      "hoverOnly": {
+        "gpuDraws": 0,
+        "gpuUploads": 0,
+        "hoverDraws": 60
+      }
+    },
+    "state": {
+      "equity": "81,766.57",
+      "compute": "4,139.95 ms",
+      "bars": "13,104,000",
+      "title": "ETHUSDT",
+      "renderer": "WebGL 2"
+    }
+  },
+  "chrome-local": {
+    "label": "chrome-local",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+    "startupMs": 1763,
+    "startup": [
+      {
+        "url": "http://127.0.0.1:57437/api/symbols",
+        "bytes": 1042,
+        "ms": 2.799999952316284
+      },
+      {
+        "url": "http://127.0.0.1:57437/api/backtest?symbol=BTCUSDT&fast=20&slow=50&lots=50",
+        "bytes": 431,
+        "ms": 73
+      },
+      {
+        "url": "http://127.0.0.1:57437/api/chart?run_id=1798035110274662500-0&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+        "bytes": 95922,
+        "ms": 3
+      }
+    ],
+    "all": {
+      "ms": 4769.5,
+      "bytes": 96122,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:57437/api/chart?run_id=1798035115081378800-2&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+          "bytes": 96122,
+          "ms": 4
+        }
+      ],
+      "status": "● Local engine connected"
+    },
+    "full": {
+      "ms": 31.5,
+      "bytes": 107914,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:57437/api/chart?run_id=1798035115081378800-2&symbol=BTCUSDT&offset=130048&rows=992&days=91",
+          "bytes": 107914,
+          "ms": 4.799999952316284
+        }
+      ],
+      "status": "● Local engine connected"
+    },
+    "switched": {
+      "ms": 31.299999952316284,
+      "bytes": 106138,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:57437/api/chart?run_id=1798035115081378800-2&symbol=ETHUSDT&offset=130048&rows=992&days=91",
+          "bytes": 106138,
+          "ms": 4.299999952316284
+        }
+      ],
+      "status": "● Local engine connected"
+    },
+    "warm": {
+      "fps": 59.9990769372779,
+      "drawMedianMs": 0.9000000953674316,
+      "drawP95Ms": 1.3999998569488525,
+      "frameP95Ms": 16.80000000000291,
+      "drawCalls": 389,
+      "requests": 0,
+      "incremental": {
+        "gpuDraws": 389,
+        "gpuUploads": 0,
+        "uploadedBytes": 0,
+        "hoverDraws": 389,
+        "pageRequests": 0
+      },
+      "cpuCores": 0.6460226389967817,
+      "gpuBusiestEngineMeanPct": 6.6,
+      "workingSetMiB": 885.51953125,
+      "privateMiB": 533.09140625,
+      "resourceSamples": [
+        {
+          "timestamp": 1798035126635,
+          "gpuBusiestEnginePct": 5,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 5,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0
+          },
+          "privateBytes": 565800960,
+          "workingSetBytes": 955715584
+        },
+        {
+          "timestamp": 1798035127822,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0
+          },
+          "privateBytes": 569815040,
+          "workingSetBytes": 955850752
+        },
+        {
+          "timestamp": 1798035129022,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0
+          },
+          "privateBytes": 546521088,
+          "workingSetBytes": 902590464
+        },
+        {
+          "timestamp": 1798035130185,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0
+          },
+          "privateBytes": 554684416,
+          "workingSetBytes": 912281600
+        },
+        {
+          "timestamp": 1798035131342,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0
+          },
+          "privateBytes": 558112768,
+          "workingSetBytes": 916234240
+        }
+      ]
+    },
+    "paging": {
+      "cold": {
+        "ms": 40.90000009536743,
+        "requests": 1,
+        "uploads": 1,
+        "bytes": 80898
+      },
+      "cached": {
+        "requests": 0,
+        "uploads": 0
+      },
+      "hoverOnly": {
+        "gpuDraws": 0,
+        "gpuUploads": 0,
+        "hoverDraws": 60
+      }
+    },
+    "state": {
+      "equity": "81,766.57",
+      "compute": "4,742.27 ms",
+      "bars": "13,104,000",
+      "title": "ETHUSDT",
+      "renderer": "WebGL 2"
+    }
+  },
+  "electron-multiplex-local": {
+    "label": "electron-multiplex-local",
+    "gpu": "ANGLE (Intel, Intel(R) Arc(TM) Graphics (0x00007D55) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.6314)",
+    "startupMs": 1070,
+    "startup": [
+      {
+        "url": "http://127.0.0.1:57583/api/symbols",
+        "bytes": 1042,
+        "ms": 2.200000047683716
+      },
+      {
+        "url": "http://127.0.0.1:57583/api/backtest?symbol=BTCUSDT&fast=20&slow=50&lots=50",
+        "bytes": 431,
+        "ms": 73.59999990463257
+      },
+      {
+        "url": "http://127.0.0.1:57583/api/chart?run_id=1798036163229644400-0&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+        "bytes": 95922,
+        "ms": 19.09999990463257
+      }
+    ],
+    "all": {
+      "ms": 3957.5,
+      "bytes": 96122,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:57583/api/chart?run_id=1798036167261394900-2&symbol=BTCUSDT&offset=130176&rows=864&days=7",
+          "bytes": 96122,
+          "ms": 4.3999998569488525
+        }
+      ],
+      "status": "Local engine connected"
+    },
+    "full": {
+      "ms": 39.90000009536743,
+      "bytes": 107914,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:57583/api/chart?run_id=1798036167261394900-2&symbol=BTCUSDT&offset=130048&rows=992&days=91",
+          "bytes": 107914,
+          "ms": 18.59999990463257
+        }
+      ],
+      "status": "Local engine connected"
+    },
+    "switched": {
+      "ms": 31.200000047683716,
+      "bytes": 106138,
+      "requests": [
+        {
+          "url": "http://127.0.0.1:57583/api/chart?run_id=1798036167261394900-2&symbol=ETHUSDT&offset=130048&rows=992&days=91",
+          "bytes": 106138,
+          "ms": 4.400000095367432
+        }
+      ],
+      "status": "Local engine connected"
+    },
+    "warm": {
+      "fps": 60,
+      "drawMedianMs": 1.3000001907348633,
+      "drawP95Ms": 2.9000000953674316,
+      "frameP95Ms": 17.299999999999272,
+      "drawCalls": 389,
+      "requests": 0,
+      "incremental": {
+        "gpuDraws": 389,
+        "gpuUploads": 0,
+        "uploadedBytes": 0,
+        "hoverDraws": 389,
+        "pageRequests": 0
+      },
+      "cpuCores": 0.6025375388716128,
+      "gpuBusiestEngineMeanPct": 10,
+      "workingSetMiB": 510.11640625,
+      "privateMiB": 345.4421875,
+      "resourceSamples": [
+        {
+          "timestamp": 1798036178964,
+          "gpuBusiestEnginePct": 7,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 7,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0
+          },
+          "privateBytes": 344842240,
+          "workingSetBytes": 515903488
+        },
+        {
+          "timestamp": 1798036180095,
+          "gpuBusiestEnginePct": 10,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 10,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0
+          },
+          "privateBytes": 355676160,
+          "workingSetBytes": 526950400
+        },
+        {
+          "timestamp": 1798036181227,
+          "gpuBusiestEnginePct": 11,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 11,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0
+          },
+          "privateBytes": 366538752,
+          "workingSetBytes": 538931200
+        },
+        {
+          "timestamp": 1798036182352,
+          "gpuBusiestEnginePct": 11,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 11,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0
+          },
+          "privateBytes": 365690880,
+          "workingSetBytes": 539901952
+        },
+        {
+          "timestamp": 1798036183563,
+          "gpuBusiestEnginePct": 11,
+          "gpuEngines": {
+            "luid_0x00000000_0x00010db8_phys_0_eng_9_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_5_engtype_compute": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_11_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_4_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_2_engtype_copy": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_3_engtype_videoprocessing": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_0_engtype_3d": 11,
+            "luid_0x00000000_0x00010db8_phys_0_eng_6_engtype_gsc": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_8_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_10_engtype_": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_1_engtype_videodecode": 0,
+            "luid_0x00000000_0x00010db8_phys_0_eng_7_engtype_": 0
+          },
+          "privateBytes": 378363904,
+          "workingSetBytes": 552792064
+        }
+      ]
+    },
+    "paging": {
+      "cold": {
+        "ms": 40,
+        "requests": 1,
+        "uploads": 1,
+        "bytes": 80898
+      },
+      "cached": {
+        "requests": 0,
+        "uploads": 0
+      },
+      "hoverOnly": {
+        "gpuDraws": 0,
+        "gpuUploads": 0,
+        "hoverDraws": 60
+      }
+    },
+    "state": {
+      "equity": "81,766.57",
+      "compute": "3,922.04 ms",
+      "bars": "13,104,000",
+      "title": "ETHUSDT",
+      "renderer": "WebGL 2"
+    }
+  }
+}

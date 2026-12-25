@@ -1,0 +1,60 @@
+{
+  "interaction": {
+    "elapsed_ms": 27.899999856948853,
+    "draws": 1,
+    "strategies_running": 2
+  },
+  "elapsed_ms": 4028.399999856949,
+  "workspaces": [
+    {
+      "id": 1,
+      "gpuDraws": 4,
+      "gpuUploads": 2,
+      "uploadedBytes": 34560,
+      "hoverDraws": 4,
+      "pageRequests": 2
+    },
+    {
+      "id": 2,
+      "gpuDraws": 2,
+      "gpuUploads": 2,
+      "uploadedBytes": 34560,
+      "hoverDraws": 2,
+      "pageRequests": 2
+    },
+    {
+      "id": 3,
+      "gpuDraws": 1,
+      "gpuUploads": 1,
+      "uploadedBytes": 17280,
+      "hoverDraws": 1,
+      "pageRequests": 1
+    },
+    {
+      "id": 4,
+      "gpuDraws": 1,
+      "gpuUploads": 1,
+      "uploadedBytes": 17280,
+      "hoverDraws": 1,
+      "pageRequests": 1
+    }
+  ],
+  "timers": [
+    "3,964.07 ms",
+    "3,964.07 ms",
+    "3,965.76 ms",
+    "3,467.71 ms"
+  ],
+  "titles": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BTCUSDT",
+    "BTCUSDT"
+  ],
+  "bars": [
+    "13,104,000",
+    "13,104,000",
+    "13,104,000",
+    "13,104,000"
+  ]
+}

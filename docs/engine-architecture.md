@@ -53,6 +53,17 @@ flowchart TD
 | Portfolio | Consumer-owned SoA position columns store signed lots, integer cost basis, marks, realized and unrealized P&L, fees and pending exposure. Cash, valuation, reserved cash and margin are maintained incrementally in fixed-point collateral-account units. |
 | Margin | Each instrument resolves to a collateral account and a configured cash, fixed, progressive-tier or scenario margin model. Initial and maintenance requirements and pending-order reservations update by affected instrument or risk group. |
 
+### Order retention
+
+Full history keeps all order records in submission order. For long replays,
+[compact order storage](order-retention.md) keeps working orders and reservations
+in memory and stages terminal records in a temporary file keyed by stable ID.
+The simulator retains FIFO priority independently of the active record layout.
+The optional [generational slot index](active-slots.md) uses the same order
+IDs, with a separate generation check for active orders and reservations.
+The optional background writer processes batches in FIFO order and returns
+buffers for reuse. Historical reads and final flush wait for all earlier writes.
+
 ## Simulated execution
 
 The same simulator and configuration can be used with historical and live observations. The broker-report entry point also supports externally observed execution reports through the same order lifecycle.

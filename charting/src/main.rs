@@ -3,7 +3,7 @@
 //! execution/portfolio path as the other sandbox workloads.
 
 use anyhow::{Context, Result, ensure};
-use arrow_array::{ArrayRef, Float64Array, Int8Array, Int64Array, RecordBatch, UInt32Array, UInt64Array};
+use arrow_array::{ArrayRef, Float64Array, Int8Array, Int64Array, RecordBatch};
 use arrow_ipc::writer::FileWriter;
 use arrow_schema::{DataType, Field, Schema};
 use backtest_engine::event_engine::{IndicatorProducer, SnapshotView, Strategy};
@@ -15,22 +15,24 @@ use backtest_engine::market::{InstrumentId, MarketDefinition, MarketRegistry};
 use backtest_engine::order::{OrderActions, OrderId, OrderKind, OrderRequest, OrderUpdate, ReportKind, Side};
 use backtest_engine::portfolio::{CollateralAccount, CollateralMode, InstrumentRisk, PortfolioConfig};
 use backtest_engine::sandbox::{ExecutionConditions, SandboxSettings};
-use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use serde::Serialize;
 use prost::Message;
-use std::collections::{BTreeMap, HashMap, VecDeque};
-use std::fs::{self, File, OpenOptions};
+use std::collections::{BTreeMap, HashMap};
+use std::fs;
 use std::io::{Read, Write};
 use std::num::NonZeroUsize;
-use std::os::unix::fs::{FileTypeExt, PermissionsExt};
-use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::{Arc, Mutex, atomic::{AtomicU64, Ordering}};
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::sync::{Arc, Mutex, Condvar, atomic::{AtomicU64, AtomicUsize, Ordering}};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+mod candles;
 mod control;
+mod ipc;
+mod results;
 use control::{Operation, Reply, Request};
+use ipc::UnixStream;
+use results::{Charge, ResultStore};
 
 const INTERVAL_NS: i64 = 60_000_000_000;
 const PRICE_SCALE: f64 = 100_000_000.0;
@@ -60,22 +62,28 @@ struct Summary {
 struct RunKey { symbol: String, fast: usize, slow: usize, quantity_lots: u64 }
 
 struct ChartRun {
-    candles: Vec<Arc<Vec<Bar>>>,
+    candles: Vec<candles::Source>,
     series: Vec<InstrumentSeries>,
     equity: Vec<f64>,
     positions: Vec<f64>,
     summary: Summary,
     total_bars: usize,
+    // Dropped last so the budget is credited after the buffers are freed.
+    charge: Option<Charge<StoredRun>>,
 }
 
 #[derive(Serialize)]
 struct RunResponse<'a> {
-    run_id: &'a str,
+    run_id: Option<&'a str>,
+    summary_only: bool,
+    positions: &'a [f64],
     symbols: &'a [String],
     fast: usize,
     slow: usize,
     quantity: f64,
     interval_ms: i64,
+    first_open_ms: i64,
+    last_open_ms: i64,
     total_bars: usize,
     instrument_count: usize,
     slippage_percent: f64,
@@ -97,7 +105,21 @@ impl InstrumentSeries {
     }
 }
 
+/// Bytes to reserve before a capture, and the part left for growing fill lists.
+fn capture_bytes(candles: &[candles::Source], symbols: &[String]) -> (usize, usize) {
+    let rows = candles[0].rows;
+    let bars = rows * candles.len();
+    // One byte per bar covers about one fill every 48 bars. Busier strategies
+    // extend their reservation while running.
+    let spare = bars;
+    let fixed = candles.iter().map(|source| size_of::<candles::Source>() + source.allocated_bytes()).sum::<usize>()
+        + symbols.iter().map(|symbol| size_of::<String>() + symbol.capacity()).sum::<usize>()
+        + candles.len() * (size_of::<InstrumentSeries>() + size_of::<f64>());
+    (fixed + bars * (2 * size_of::<f64>() + size_of::<i8>()) + rows * size_of::<f64>() + spare, spare)
+}
+
 struct EmaCrossover {
+    capture: bool,
     series: Vec<InstrumentSeries>,
     equity: Vec<f64>,
     signals: usize,
@@ -106,21 +128,44 @@ struct EmaCrossover {
     quantity_lots: u64,
     working: Vec<Option<OrderId>>,
     bars_seen: usize,
+    capture_error: Option<anyhow::Error>,
+    charge: Option<Charge<StoredRun>>,
+}
+
+impl EmaCrossover {
+    fn capture_fill(&mut self, slot: usize, fill: ChartFill) -> Result<()> {
+        let fills = &mut self.series[slot].fills;
+        if fills.len() == fills.capacity() {
+            // Both lists exist while the old one is copied, so charge the new one first.
+            let charge = self.charge.as_mut().context("Uncharged chart capture")?;
+            let old = fills.capacity();
+            let new = (old * 2).max(4);
+            charge.take(new * size_of::<ChartFill>())?;
+            fills.reserve_exact(new - old);
+            charge.give_back(old * size_of::<ChartFill>());
+        }
+        fills.push(fill);
+        Ok(())
+    }
 }
 
 impl Strategy for EmaCrossover {
     fn on_snapshot(&mut self, view: &SnapshotView<'_>, orders: &mut OrderActions<'_>) {
         self.bars_seen += 1;
         let ready = self.bars_seen >= self.slow;
-        self.equity.push(orders.portfolio().unwrap().account(0).unwrap().equity().unwrap() as f64 / MONEY_SCALE as f64);
+        if self.capture {
+            self.equity.push(orders.portfolio().unwrap().account(0).unwrap().equity().unwrap() as f64 / MONEY_SCALE as f64);
+        }
         for event in view.iter() {
             let mut signal = 0;
             if ready && event.indicators[2] == IndicatorValue::Signal(true) { signal = 1; }
             if ready && event.indicators[3] == IndicatorValue::Signal(true) { signal = -1; }
-            let series = &mut self.series[event.instrument.slot as usize];
-            series.fast.push(event.indicators[0].as_scalar().unwrap_or(f64::NAN));
-            series.slow.push(event.indicators[1].as_scalar().unwrap_or(f64::NAN));
-            series.signals.push(signal);
+            if self.capture {
+                let series = &mut self.series[event.instrument.slot as usize];
+                series.fast.push(event.indicators[0].as_scalar().unwrap_or(f64::NAN));
+                series.slow.push(event.indicators[1].as_scalar().unwrap_or(f64::NAN));
+                series.signals.push(signal);
+            }
             if signal == 0 { continue; }
             self.signals += 1;
             let working = &mut self.working[event.instrument.slot as usize];
@@ -145,52 +190,33 @@ impl Strategy for EmaCrossover {
     fn on_order_update(&mut self, update: &OrderUpdate, _orders: &mut OrderActions<'_>) {
         if let ReportKind::Fill(fill) = update.report.kind {
             self.fill_count += 1;
-            self.series[update.order.request.instrument.slot as usize].fills.push(ChartFill {
+            if !self.capture || self.capture_error.is_some() { return; }
+            let result = self.capture_fill(update.order.request.instrument.slot as usize, ChartFill {
                 time: update.report.timestamp_ns / 1_000_000,
                 side: if update.order.request.side == Side::Buy { "buy" } else { "sell" },
                 price: fill.price_ticks as f64 * PRICE_TICK,
                 quantity: fill.quantity_lots as f64 * QUANTITY_LOT,
                 order_id: update.order.id.value(),
             });
+            // Callbacks cannot fail. The replay loop stops on this error.
+            self.capture_error = result.err();
         }
     }
 }
 
-fn load_candles(path: &Path) -> Result<Vec<Bar>> {
-    let builder = ParquetRecordBatchReaderBuilder::try_new(File::open(path)?)?;
-    let bases: Vec<i64> = serde_json::from_str(builder.schema().metadata().get("row_group_bases_ms").context("Missing row-group bases")?)?;
-    ensure!(builder.schema().metadata().get("bar_interval_ms").map(String::as_str) == Some("60000"), "Expected one-minute candles");
-    let groups: Vec<usize> = builder.metadata().row_groups().iter().map(|group| group.num_rows() as usize).collect();
-    ensure!(groups.len() == bases.len(), "Invalid row-group metadata");
-    let mut candles = Vec::with_capacity(groups.iter().sum());
-    for (group, rows) in groups.into_iter().enumerate() {
-        let reader = ParquetRecordBatchReaderBuilder::try_new(File::open(path)?)?
-            .with_row_groups(vec![group]).with_batch_size(rows).build()?;
-        for batch in reader {
-            let batch = batch?;
-            let offsets = batch.column(0).as_any().downcast_ref::<UInt32Array>().context("Invalid timestamp offsets")?;
-            let prices = (1..=4).map(|index| batch.column(index).as_any().downcast_ref::<Int64Array>().context("Invalid price column"))
-                .collect::<Result<Vec<_>>>()?;
-            let volume = batch.column(5).as_any().downcast_ref::<UInt64Array>().context("Invalid volume column")?;
-            for row in 0..batch.num_rows() {
-                let timestamp_ns = (bases[group] + i64::from(offsets.value(row)) + 60_000) * 1_000_000;
-                ensure!(candles.last().is_none_or(|previous: &Bar| previous.timestamp_ns + INTERVAL_NS == timestamp_ns), "Expected contiguous minute candles");
-                candles.push(Bar {
-                    timestamp_ns, open: prices[0].value(row) as f64 / PRICE_SCALE,
-                    high: prices[1].value(row) as f64 / PRICE_SCALE, low: prices[2].value(row) as f64 / PRICE_SCALE,
-                    close: prices[3].value(row) as f64 / PRICE_SCALE, volume: volume.value(row) as f64 / PRICE_SCALE,
-                });
-            }
-        }
-    }
-    ensure!(!candles.is_empty(), "Empty instrument");
-    Ok(candles)
+#[derive(Clone, Copy)]
+enum OrderStorage<'a> {
+    Full,
+    Compact(&'a Path),
+    Background(&'a Path),
+    Slots(&'a Path),
 }
 
-fn replay(candles: Vec<Arc<Vec<Bar>>>, symbols: &[String], key: &RunKey) -> Result<ChartRun> {
-    let rows = candles[0].len();
-    let first = candles[0][0].timestamp_ns;
-    ensure!(candles.iter().all(|stream| stream.len() == rows && stream[0].timestamp_ns == first), "Minute instruments must share the same time grid");
+fn replay(candles: Vec<candles::Source>, symbols: &[String], key: &RunKey, capture: Option<Charge<StoredRun>>, storage: OrderStorage<'_>) -> Result<ChartRun> {
+    let summary_only = capture.is_none();
+    let rows = candles[0].rows;
+    let first = candles[0].first_ms;
+    ensure!(candles.iter().all(|stream| stream.rows == rows && stream.first_ms == first), "Minute instruments must share the same time grid");
     let count = candles.len();
     let total_bars = rows * count;
     let instruments: Vec<_> = (0..count).map(|slot| InstrumentId::new(0, slot as u32)).collect();
@@ -220,48 +246,79 @@ fn replay(candles: Vec<Arc<Vec<Bar>>>, symbols: &[String], key: &RunKey) -> Resu
         portfolio_and_margin: Some(portfolio), ..SandboxSettings::default()
     };
     let strategy = EmaCrossover {
-        series: (0..count).map(|_| InstrumentSeries::new(rows)).collect(),
-        equity: Vec::with_capacity(rows), signals: 0, fill_count: 0,
+        capture: !summary_only,
+        series: if summary_only { Vec::new() } else { (0..count).map(|_| InstrumentSeries::new(rows)).collect() },
+        equity: if summary_only { Vec::new() } else { Vec::with_capacity(rows) }, signals: 0, fill_count: 0,
         slow: key.slow, quantity_lots: key.quantity_lots, working: vec![None; count],
-        bars_seen: 0,
+        bars_seen: 0, capture_error: None, charge: capture,
     };
     let mut producer = IndicatorProducer::new(&plan, &registry);
     let (mut engine, mut simulator) = settings.create_engine(&registry, plan.requests().len(), strategy)?;
+    match storage {
+        OrderStorage::Full => {}
+        OrderStorage::Compact(path) => engine.enable_compact_orders(path)?,
+        OrderStorage::Background(path) => engine.enable_async_compact_orders(path)?,
+        OrderStorage::Slots(path) => engine.enable_slot_orders(path)?,
+    }
     let (mut tx, mut rx) = settings.event_channel(count, plan.requests().len()).map_err(|_| anyhow::anyhow!("Invalid chart event queue"))?;
-    let sources = candles.clone();
+    let sources = &candles;
     std::thread::scope(|scope| -> Result<()> {
+        // A rendezvous lets decoding overlap indicator computation. At most
+        // two synchronized chunks are live, even if the simulator falls behind.
+        let (send, ready) = std::sync::mpsc::sync_channel(0);
+        let loader = scope.spawn(move || -> Result<()> {
+            let mut streams = sources.iter().map(|source| source.stream(0, rows)).collect::<Result<Vec<_>>>()?;
+            for _ in (0..rows).step_by(candles::CHUNK) {
+                let mut batches = vec![Vec::new(); streams.len()];
+                for (stream, batch) in streams.iter_mut().zip(&mut batches) {
+                    stream.next_chunk(batch)?;
+                }
+                if send.send(batches).is_err() { break; }
+            }
+            Ok(())
+        });
         let handle = scope.spawn(move || -> Result<()> {
-            let mut index = 0;
-            while index < rows * 2 {
-                tx.publish(|block| {
-                    for _ in 0..block.capacity() {
-                        if index == rows * 2 { break; }
-                        let row = index / 2;
-                        let closing = sources[0][row].timestamp_ns;
-                        let opening = closing - INTERVAL_NS;
-                        if index % 2 == 0 {
-                            let input = instruments.iter().copied().zip(sources.iter().map(|stream| stream[row].open));
-                            block.append(|slot| producer.fill_opens(slot, opening, input))?;
-                        } else {
-                            let input = instruments.iter().copied().zip(sources.iter().map(|stream| stream[row]));
-                            block.append(|slot| producer.fill_candles(slot, opening, closing, input))?;
+            for batches in ready {
+                let chunk_rows = batches[0].len();
+                let mut index = 0;
+                while index < chunk_rows * 2 {
+                    tx.publish(|block| {
+                        for _ in 0..block.capacity() {
+                            if index == chunk_rows * 2 { break; }
+                            let row = index / 2;
+                            let closing = batches[0][row].timestamp_ns;
+                            let opening = closing - INTERVAL_NS;
+                            if index % 2 == 0 {
+                                let input = instruments.iter().copied().zip(batches.iter().map(|stream| stream[row].open));
+                                block.append(|slot| producer.fill_opens(slot, opening, input))?;
+                            } else {
+                                let input = instruments.iter().copied().zip(batches.iter().map(|stream| stream[row]));
+                                block.append(|slot| producer.fill_candles(slot, opening, closing, input))?;
+                            }
+                            index += 1;
                         }
-                        index += 1;
-                    }
-                    Ok(())
-                }).map_err(|error| anyhow::anyhow!("Chart producer failed: {error:?}"))?;
+                        Ok(())
+                    }).map_err(|error| anyhow::anyhow!("Chart producer failed: {error:?}"))?;
+                }
             }
             Ok(())
         });
         let consumed = (|| -> Result<()> {
-            while let Some(result) = rx.receive_mut(|block| engine.process_block_with_simulator(block, &mut simulator)) { result?; }
+            while let Some(result) = rx.receive_mut(|block| engine.process_block_with_simulator(block, &mut simulator)) {
+                result?;
+                if let Some(error) = &engine.strategy().capture_error { anyhow::bail!("{error}"); }
+            }
             Ok(())
         })();
         drop(rx);
         let produced = handle.join().map_err(|_| anyhow::anyhow!("Chart producer panicked"))?;
+        let loaded = loader.join().map_err(|_| anyhow::anyhow!("Candle reader panicked"))?;
         consumed?;
-        produced
+        produced?;
+        loaded
     })?;
+    engine.flush_order_archive()?;
+    let (orders, rejected_orders) = engine.order_counts();
     let strategy = engine.strategy();
     let portfolio = engine.portfolio().unwrap();
     let balance = portfolio.account(0).unwrap();
@@ -270,22 +327,26 @@ fn replay(candles: Vec<Arc<Vec<Bar>>>, symbols: &[String], key: &RunKey) -> Resu
         final_equity: balance.equity()? as f64 / MONEY_SCALE as f64, cash: balance.cash as f64 / MONEY_SCALE as f64,
         open_positions: portfolio.quantity_lots(0).unwrap().iter().filter(|&&quantity| quantity != 0).count(),
         realized_pnl: balance.realized_pnl as f64 / MONEY_SCALE as f64, fees: balance.fees as f64 / MONEY_SCALE as f64,
-        signals: strategy.signals, orders: engine.orders().len(),
-        rejected_orders: engine.orders().iter().filter(|order| order.status == backtest_engine::order::OrderStatus::Rejected).count(),
+        signals: strategy.signals, orders, rejected_orders,
         fills: strategy.fill_count,
     };
-    ensure!(strategy.equity.len() == rows && strategy.series.iter().all(|series| series.fast.len() == rows)
+    let captured = if summary_only { 0 } else { rows };
+    let captured_series = if summary_only { 0 } else { count };
+    ensure!(strategy.bars_seen == rows && strategy.equity.len() == captured
+        && strategy.series.len() == captured_series
+        && strategy.series.iter().all(|item| item.fast.len() == rows && item.slow.len() == rows && item.signals.len() == rows)
         && engine.stats().opening_events as usize == total_bars && engine.stats().events as usize == total_bars * 2, "Incomplete replay");
     let positions = portfolio.quantity_lots(0).unwrap().iter().map(|&lots| lots as f64 * QUANTITY_LOT).collect();
     let strategy = engine.into_strategy();
-    Ok(ChartRun { candles, series: strategy.series, equity: strategy.equity, positions, summary, total_bars })
+    Ok(ChartRun { candles, series: strategy.series, equity: strategy.equity, positions, summary, total_bars, charge: strategy.charge })
 }
 
 struct App {
     files: BTreeMap<String, PathBuf>,
-    cache: Mutex<BTreeMap<String, Arc<Vec<Bar>>>>,
+    run_slots: (Mutex<usize>, Condvar),
+    run_limit: usize,
     replay_index: Option<ReplayIndex>,
-    runs: Mutex<VecDeque<(String, Arc<StoredRun>)>>,
+    results: Arc<ResultStore<StoredRun>>,
     transfer_dir: PathBuf,
     sequence: AtomicU64,
 }
@@ -293,6 +354,19 @@ struct App {
 struct StoredRun {
     symbols: Vec<String>,
     result: ChartRun,
+}
+
+impl StoredRun {
+    fn allocated_bytes(&self) -> usize {
+        let run = &self.result;
+        run.candles.capacity() * size_of::<candles::Source>()
+            + run.candles.iter().map(candles::Source::allocated_bytes).sum::<usize>()
+            + self.symbols.capacity() * size_of::<String>() + self.symbols.iter().map(String::capacity).sum::<usize>()
+            + run.series.capacity() * size_of::<InstrumentSeries>()
+            + run.series.iter().map(|item| (item.fast.capacity() + item.slow.capacity()) * size_of::<f64>()
+                + item.signals.capacity() + item.fills.capacity() * size_of::<ChartFill>()).sum::<usize>()
+            + (run.equity.capacity() + run.positions.capacity()) * size_of::<f64>()
+    }
 }
 
 struct ReplayIndex {
@@ -310,35 +384,25 @@ impl ReplayIndex {
     }
 }
 
-impl App {
-    fn candles(&self, symbol: &str) -> Result<Arc<Vec<Bar>>> {
-        let path = self.files.get(symbol).context("Unknown instrument")?;
-        if let Some(candles) = self.cache.lock().unwrap_or_else(|e| e.into_inner()).get(symbol).cloned() {
-            return Ok(candles);
-        }
-        let candles = Arc::new(load_candles(path)?);
-        let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
-        Ok(cache.entry(symbol.to_owned()).or_insert(candles).clone())
-    }
-
-    fn universe(&self, symbols: &[String]) -> Result<Vec<Arc<Vec<Bar>>>> {
-        let workers = std::thread::available_parallelism().map_or(1, NonZeroUsize::get).min(symbols.len());
-        if workers == 1 { return symbols.iter().map(|symbol| self.candles(symbol)).collect(); }
-        std::thread::scope(|scope| {
-            let handles: Vec<_> = symbols.chunks(symbols.len().div_ceil(workers)).map(|chunk| {
-                scope.spawn(move || chunk.iter().map(|symbol| self.candles(symbol)).collect::<Result<Vec<_>>>())
-            }).collect();
-            let mut streams = Vec::with_capacity(symbols.len());
-            for handle in handles {
-                streams.extend(handle.join().map_err(|_| anyhow::anyhow!("Candle loader panicked"))??);
-            }
-            Ok(streams)
-        })
+struct RunPermit<'a>(&'a App);
+impl Drop for RunPermit<'_> {
+    fn drop(&mut self) {
+        let (slots, available) = &self.0.run_slots;
+        *slots.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+        available.notify_one();
     }
 }
 
 fn backtest(app: &App, request: &Request) -> Result<Vec<u8>> {
     let started = Instant::now();
+    let (slots, available) = &app.run_slots;
+    let mut active = slots.lock().unwrap_or_else(|e| e.into_inner());
+    while *active >= app.run_limit {
+        active = available.wait(active).unwrap_or_else(|e| e.into_inner());
+    }
+    *active += 1;
+    drop(active);
+    let _permit = RunPermit(app);
     let symbol = request.universe.clone();
     let fast = request.fast as usize;
     let slow = request.slow as usize;
@@ -347,8 +411,30 @@ fn backtest(app: &App, request: &Request) -> Result<Vec<u8>> {
     ensure!((1..=1_000_000).contains(&quantity_lots), "Invalid order quantity");
     let key = RunKey { symbol, fast, slow, quantity_lots };
     let symbols: Vec<String> = if key.symbol == "ALL" { app.files.keys().cloned().collect() } else { vec![key.symbol.clone()] };
-    let candles = app.universe(&symbols)?;
-    let run = replay(candles, &symbols, &key)?;
+    let window = candles::bounds(&request.start_date, &request.end_date)?;
+    let candles = symbols.iter().map(|symbol| {
+        let path = app.files.get(symbol).context("Unknown instrument")?;
+        candles::Source::open(path, window).map_err(|error| anyhow::anyhow!("{symbol}: {error}"))
+    }).collect::<Result<Vec<_>>>()?;
+    // Reserve before the replay allocates its chart buffers.
+    let capture = if request.summary_only { None } else {
+        let (bytes, spare) = capture_bytes(&candles, &symbols);
+        Some(app.results.reserve(bytes)?.with_spare(spare))
+    };
+    let archive;
+    let storage = match std::env::var("BTE_COMPACT_ORDERS").as_deref() {
+        Ok(mode @ ("1" | "async" | "slots")) => {
+            archive = app.transfer_dir.join(format!("orders-{}-{}.bin", std::process::id(),
+                app.sequence.fetch_add(1, Ordering::Relaxed)));
+            match mode {
+                "slots" => OrderStorage::Slots(&archive),
+                "async" => OrderStorage::Background(&archive),
+                _ => OrderStorage::Compact(&archive),
+            }
+        }
+        _ => OrderStorage::Full,
+    };
+    let run = replay(candles, &symbols, &key, capture, storage)?;
     let slippage_percent = match ExecutionConfig::default().slippage {
         SlippageModel::FixedPercent(percent) => percent, SlippageModel::None => 0.0,
     };
@@ -356,20 +442,28 @@ fn backtest(app: &App, request: &Request) -> Result<Vec<u8>> {
     let run_id = format!("{}-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos(),
         app.sequence.fetch_add(1, Ordering::Relaxed));
     let response = serde_json::to_vec(&RunResponse {
-        run_id: &run_id, symbols: &symbols, fast, slow, quantity: quantity_lots as f64 * QUANTITY_LOT,
+        run_id: (!request.summary_only).then_some(run_id.as_str()), summary_only: request.summary_only,
+        positions: &run.positions, symbols: &symbols, fast, slow, quantity: quantity_lots as f64 * QUANTITY_LOT,
+        first_open_ms: run.candles[0].first_ms, last_open_ms: run.candles[0].time_ms(run.candles[0].rows - 1),
         interval_ms: 60_000, total_bars: run.total_bars, instrument_count: symbols.len(), slippage_percent,
         compute_ms, summary: &run.summary,
     })?;
-    let mut runs = app.runs.lock().unwrap_or_else(|error| error.into_inner());
-    runs.push_back((run_id, Arc::new(StoredRun { symbols, result: run })));
-    // Bound the result store while allowing existing readers to finish.
-    while runs.len() > 3 { runs.pop_front(); }
+    if request.summary_only { return Ok(response); }
+    let mut stored = StoredRun { symbols, result: run };
+    let bytes = stored.allocated_bytes();
+    stored.result.charge.as_mut().context("Uncharged chart capture")?.settle(bytes)?;
+    app.results.insert(run_id, stored, bytes);
+    let usage = app.results.usage();
+    // A closed log must not lose a finished run.
+    let _ = writeln!(std::io::stderr(), "Chart results: {} runs, {:.1} of {} MiB reserved, {} evicted", usage.runs,
+        usage.used as f64 / results::MIB as f64, app.results.limit() / results::MIB, usage.evicted);
     Ok(response)
 }
 
-fn chart_data(app: &App, request: &Request) -> Result<Reply> {
-    let stored = app.runs.lock().unwrap_or_else(|e| e.into_inner()).iter()
-        .find(|(id, _)| id == &request.run_id).map(|(_, run)| run.clone())
+type TransferReply = (Reply, Option<ipc::ArrowMapping>);
+
+fn chart_data(app: &App, request: &Request) -> Result<TransferReply> {
+    let stored = app.results.get(&request.run_id)
         .context("Backtest result expired or unknown; run the strategy again")?;
     let slot = stored.symbols.iter().position(|symbol| symbol == &request.symbol)
         .context("Instrument is outside this backtest universe")?;
@@ -378,21 +472,50 @@ fn chart_data(app: &App, request: &Request) -> Result<Reply> {
     let series = &run.series[slot];
     let (start, end) = if request.rows > 0 {
         let start = usize::try_from(request.offset)?;
-        ensure!(start < source.len(), "Chart offset outside result");
-        (start, start.saturating_add(request.rows as usize).min(source.len()))
+        ensure!(start < source.rows, "Chart offset outside result");
+        (start, start.saturating_add(request.rows as usize).min(source.rows))
     } else {
         ensure!((1..=91).contains(&request.days), "Invalid chart range");
-        (source.len().saturating_sub(request.days as usize * 1440), source.len())
+        (source.rows.saturating_sub(request.days as usize * 1440), source.rows)
     };
-    let bars = &source[start..end];
+    let bars = source.page(start, end)?;
     let first_time = (bars[0].timestamp_ns - INTERVAL_NS) / 1_000_000;
     let last_time = (bars[bars.len() - 1].timestamp_ns - INTERVAL_NS) / 1_000_000;
     let fills = &series.fills[series.fills.partition_point(|fill| fill.time < first_time)
         ..series.fills.partition_point(|fill| fill.time <= last_time)];
-    let chart_metadata = serde_json::to_string(&serde_json::json!({
+    let mut metadata = serde_json::json!({
         "symbol": request.symbol, "position": run.positions[slot], "fills": fills,
-        "run_id": request.run_id, "offset": start, "total_rows": source.len()
-    }))?;
+        "run_id": request.run_id, "offset": start, "total_rows": source.rows
+    });
+    // Viewport requests may ask for the range overview alongside the first
+    // page. Later pages set days=0 and carry only their own candle/fill data.
+    if request.rows > 0 && request.days > 0 {
+        ensure!(request.days <= 91, "Invalid chart range");
+        let range_start = source.rows.saturating_sub(request.days as usize * 1440);
+        let first = source.time_ms(range_start);
+        let last = source.time_ms(source.rows - 1);
+        let range_fills = &series.fills[series.fills.partition_point(|fill| fill.time < first)
+            ..series.fills.partition_point(|fill| fill.time <= last)];
+        let equity = &run.equity[range_start..source.rows];
+        let bucket = equity.len().div_ceil(256);
+        let mut points = vec![(0, equity[0])];
+        // Preserve both extrema of each bucket in chronological order so a
+        // compact overview retains peaks and drawdowns.
+        for (index, chunk) in equity.chunks(bucket).enumerate() {
+            let min = chunk.iter().enumerate().min_by(|a, b| a.1.total_cmp(b.1)).unwrap();
+            let max = chunk.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).unwrap();
+            let mut extrema = [(index * bucket + min.0, *min.1), (index * bucket + max.0, *max.1)];
+            extrema.sort_unstable_by_key(|point| point.0);
+            points.extend(extrema);
+        }
+        points.push((equity.len() - 1, equity[equity.len() - 1]));
+        metadata["overview"] = serde_json::json!({
+            "range_start": range_start, "rows": equity.len(), "first_time": first,
+            "last_time": last, "equity": points, "fill_count": range_fills.len(),
+            "recent_fills": &range_fills[range_fills.len().saturating_sub(12)..]
+        });
+    }
+    let chart_metadata = serde_json::to_string(&metadata)?;
     let fields = vec![
         Field::new("time", DataType::Int64, false),
         Field::new("open", DataType::Float64, false), Field::new("high", DataType::Float64, false),
@@ -415,58 +538,140 @@ fn chart_data(app: &App, request: &Request) -> Result<Reply> {
         Arc::new(Float64Array::from(run.equity[start..end].to_vec())),
     ];
     let batch = RecordBatch::try_new(schema.clone(), columns)?;
-    let path = app.transfer_dir.join(format!("chart-{}-{}.arrow", std::process::id(),
-        app.sequence.fetch_add(1, Ordering::Relaxed)));
-    let file = OpenOptions::new().write(true).create_new(true).open(&path)?;
-    let written = (|| -> Result<()> {
-        let mut writer = FileWriter::try_new(file, &schema)?;
-        writer.write(&batch)?;
-        writer.finish()?;
-        Ok(())
-    })();
-    if let Err(error) = written {
-        let _ = fs::remove_file(&path);
-        return Err(error);
+    #[cfg(windows)]
+    {
+        let name = format!("Local\\BacktestEngine-{}-{}-{}", std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos(),
+            app.sequence.fetch_add(1, Ordering::Relaxed));
+        // Fixed-width columns require fewer than 80 bytes per row including
+        // validity bits. Reserve additional space for IPC headers, alignment,
+        // and the schema metadata repeated in the footer.
+        let capacity = bars.len() * 80 + schema.metadata()["chart"].len() * 2 + 65_536;
+        let mut mapping = ipc::ArrowMapping::new(&name, capacity)?;
+        let bytes = {
+            let mut cursor = std::io::Cursor::new(mapping.buffer());
+            {
+                let mut writer = FileWriter::try_new(&mut cursor, &schema)?;
+                writer.write(&batch)?;
+                writer.finish()?;
+            }
+            cursor.position()
+        };
+        Ok((Reply {version:1, arrow_bytes:bytes, arrow_mapping:name, ..Reply::default()}, Some(mapping)))
     }
-    Ok(Reply { version: 1, arrow_bytes: fs::metadata(&path)?.len(),
-        arrow_path: path.to_string_lossy().into_owned(), ..Reply::default() })
+    #[cfg(unix)]
+    {
+        let path = app.transfer_dir.join(format!("chart-{}-{}.arrow", std::process::id(),
+            app.sequence.fetch_add(1, Ordering::Relaxed)));
+        let file = ipc::create_transfer(&path)?;
+        let written = (|| -> Result<()> {
+            let mut writer = FileWriter::try_new(file, &schema)?;
+            writer.write(&batch)?;
+            writer.finish()?;
+            Ok(())
+        })();
+        if let Err(error) = written {
+            let _ = fs::remove_file(&path);
+            return Err(error);
+        }
+        Ok((Reply { version: 1, arrow_bytes: fs::metadata(&path)?.len(),
+            arrow_path: path.to_string_lossy().into_owned(), ..Reply::default() }, None))
+    }
 }
 
-fn dispatch(app: &App, request: Request) -> Result<Reply> {
+fn dispatch(app: &App, request: Request) -> Result<TransferReply> {
     ensure!(request.version == 1, "Unsupported command protocol version");
     let metadata_json = match Operation::try_from(request.operation)? {
         Operation::ListSymbols => serde_json::to_vec(&app.files.keys().collect::<Vec<_>>())?,
         Operation::RunBacktest => backtest(app, &request)?,
         Operation::GetChartData => return chart_data(app, &request),
         Operation::ClearReplayIndex => app.replay_index.as_ref().context("Replay index is not configured")?.clear()?,
+        Operation::ReleaseArrow => anyhow::bail!("No Arrow mapping is awaiting release"),
         Operation::Unspecified => anyhow::bail!("Missing operation"),
     };
-    Ok(Reply { version: 1, metadata_json, ..Reply::default() })
+    Ok((Reply { version: 1, metadata_json, ..Reply::default() }, None))
 }
 
-fn handle(mut stream: UnixStream, app: &App) -> Result<()> {
-    loop {
-        let mut header = [0u8; 4];
-        match stream.read_exact(&mut header) {
-            Ok(()) => (),
-            Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(()),
-            Err(error) => return Err(error.into()),
-        }
-        let length = u32::from_le_bytes(header) as usize;
-        ensure!((1..=1_048_576).contains(&length), "Invalid command frame length");
-        let mut payload = vec![0; length];
-        stream.read_exact(&mut payload)?;
-        let response = match Request::decode(payload.as_slice()).map_err(anyhow::Error::from)
-            .and_then(|request| dispatch(app, request)) {
-            Ok(response) => response,
-            Err(error) => Reply { version: 1, error: error.to_string(), ..Reply::default() },
-        };
-        let bytes = response.encode_to_vec();
-        if let Err(error) = stream.write_all(&(bytes.len() as u32).to_le_bytes()).and_then(|_| stream.write_all(&bytes)) {
+struct Connection {
+    writer: Mutex<UnixStream>,
+    pending: Mutex<Option<HashMap<String, ipc::ArrowMapping>>>,
+    in_flight: AtomicUsize,
+}
+
+impl Connection {
+    fn respond(&self, id: u64, result: Result<TransferReply>) -> Result<()> {
+        let (mut response, mapping) = result.unwrap_or_else(|error|
+            (Reply { version: 1, error: error.to_string(), ..Reply::default() }, None));
+        response.request_id = id;
+        let mut pending = self.pending.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(sections) = pending.as_mut() {
+            if let Some(mapping) = mapping { sections.insert(response.arrow_mapping.clone(), mapping); }
+            let bytes = response.encode_to_vec();
+            let mut writer = self.writer.lock().unwrap_or_else(|e| e.into_inner());
+            let result = writer.write_all(&(bytes.len() as u32).to_le_bytes())
+                .and_then(|_| writer.write_all(&bytes));
+            if result.is_ok() { return Ok(()); }
+            pending.take();
             if !response.arrow_path.is_empty() { let _ = fs::remove_file(&response.arrow_path); }
-            return Err(error.into());
+            return Err(result.unwrap_err().into());
         }
+        if !response.arrow_path.is_empty() { let _ = fs::remove_file(&response.arrow_path); }
+        Ok(())
     }
+}
+
+fn handle(mut stream: UnixStream, app: Arc<App>) -> Result<()> {
+    let session = Arc::new(Connection {
+        writer: Mutex::new(stream.try_clone()?),
+        pending: Mutex::new(Some(HashMap::new())),
+        in_flight: AtomicUsize::new(0),
+    });
+    let result = (|| -> Result<()> {
+        loop {
+            let mut header = [0u8; 4];
+            match stream.read_exact(&mut header) {
+                Ok(()) => (),
+                Err(error) if error.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(()),
+                Err(error) => return Err(error.into()),
+            }
+            let length = u32::from_le_bytes(header) as usize;
+            ensure!((1..=1_048_576).contains(&length), "Invalid command frame length");
+            let mut payload = vec![0; length];
+            stream.read_exact(&mut payload)?;
+            let request = Request::decode(payload.as_slice())?;
+            let id = request.request_id;
+            if request.version != 1 {
+                session.respond(id, Err(anyhow::anyhow!("Unsupported command protocol version")))?;
+                continue;
+            }
+            if request.operation == Operation::ReleaseArrow as i32 {
+                let removed = session.pending.lock().unwrap_or_else(|e| e.into_inner())
+                    .as_mut().and_then(|sections| sections.remove(&request.arrow_mapping));
+                session.respond(id, if removed.is_some() { Ok((Reply { version: 1, ..Reply::default() }, None)) }
+                    else { Err(anyhow::anyhow!("Unknown Arrow mapping")) })?;
+                continue;
+            }
+            // Request ID zero preserves the serialized protocol and its latency baseline.
+            if id == 0 {
+                session.respond(id, dispatch(&app, request))?;
+                continue;
+            }
+            if session.in_flight.fetch_add(1, Ordering::Relaxed) >= 64 {
+                session.in_flight.fetch_sub(1, Ordering::Relaxed);
+                session.respond(id, Err(anyhow::anyhow!("Too many outstanding requests")))?;
+                continue;
+            }
+            let app = app.clone();
+            let session = session.clone();
+            std::thread::spawn(move || {
+                let result = dispatch(&app, request);
+                let _ = session.respond(id, result);
+                session.in_flight.fetch_sub(1, Ordering::Relaxed);
+            });
+        }
+    })();
+    session.pending.lock().unwrap_or_else(|e| e.into_inner()).take();
+    result
 }
 
 fn main() -> Result<()> {
@@ -487,25 +692,28 @@ fn main() -> Result<()> {
         })
     } else { None };
     let transfer_dir = PathBuf::from(&args[3]);
-    fs::create_dir_all(&transfer_dir)?;
-    fs::set_permissions(&transfer_dir, fs::Permissions::from_mode(0o700))?;
+    ipc::prepare_directory(&transfer_dir)?;
     let transfer_dir = transfer_dir.canonicalize()?;
     let socket = Path::new(&args[2]);
-    if socket.exists() {
-        ensure!(fs::symlink_metadata(socket)?.file_type().is_socket() && UnixStream::connect(socket).is_err(), "Socket is already in use");
-        fs::remove_file(socket)?;
-    }
-    let app = Arc::new(App { files, cache: Mutex::new(BTreeMap::new()), replay_index,
-        runs: Mutex::new(VecDeque::new()), transfer_dir, sequence: AtomicU64::new(0) });
-    let listener = UnixListener::bind(socket)?;
-    fs::set_permissions(socket, fs::Permissions::from_mode(0o600))?;
+    let run_limit = (std::thread::available_parallelism().map_or(2, NonZeroUsize::get) / 2).clamp(2, 4);
+    let budget = match std::env::var("BTE_CHART_RESULT_MB") {
+        Ok(value) => value.parse::<usize>().ok().filter(|&mib| mib > 0).and_then(|mib| mib.checked_mul(results::MIB))
+            .context("BTE_CHART_RESULT_MB must be a positive whole number of MiB")?,
+        Err(_) => results::DEFAULT_BUDGET_MIB * results::MIB,
+    };
+    let app = Arc::new(App { files, replay_index, run_slots: (Mutex::new(0), Condvar::new()), run_limit,
+        results: ResultStore::new(budget, Duration::from_secs(30)), transfer_dir, sequence: AtomicU64::new(0) });
+    let listener = ipc::bind(socket)?;
     println!("Rust engine listening on {} with {} instruments", socket.display(), app.files.len());
     for stream in listener.incoming() {
         let stream = stream?;
         let app = app.clone();
         std::thread::spawn(move || {
-            if let Err(error) = handle(stream, &app) { eprintln!("Engine IPC error: {error:#}"); }
+            if let Err(error) = handle(stream, app) { eprintln!("Engine IPC error: {error:#}"); }
         });
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod order_retention_test;
