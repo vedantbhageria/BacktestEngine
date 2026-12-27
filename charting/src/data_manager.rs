@@ -4,13 +4,15 @@ use anyhow::{Context, Result, ensure};
 use backtest_engine::market::{InstrumentId, MarketDefinition, MarketRegistry};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::time::SystemTime;
-use crate::candles::{self, INTERVAL_MS, Source};
+use std::time::UNIX_EPOCH;
+use serde_json::Value;
+use market_data::Kind;
+use market_data::candles::{self, INTERVAL_MS, Source};
 use crate::control_panel::{DataSettings, RunPlan};
 
 pub const ALL: &str = "ALL";
 
-pub struct DataManager { market: String, files: BTreeMap<String, PathBuf> }
+pub struct DataManager { market: String, files: BTreeMap<String, Vec<PathBuf>> }
 
 /// Instruments that share one minute grid. Slots follow the order of `symbols`.
 pub struct MarketData { pub market: String, pub symbols: Vec<String>, pub candles: Vec<Source> }
@@ -18,14 +20,7 @@ pub struct MarketData { pub market: String, pub symbols: Vec<String>, pub candle
 impl DataManager {
     pub fn open(settings: &DataSettings) -> Result<Self> {
         let folder = settings.folder.display();
-        let mut files = BTreeMap::new();
-        for entry in std::fs::read_dir(&settings.folder).with_context(|| format!("Cannot read data.folder {folder}"))? {
-            let path = entry?.path();
-            if path.extension().and_then(|value| value.to_str()) == Some("parquet") {
-                files.insert(path.file_stem().context("Missing instrument symbol")?.to_string_lossy().into_owned(), path);
-            }
-        }
-        ensure!(!files.is_empty(), "No Parquet instruments found in data.folder {folder}");
+        let files = Kind::Candles.instruments(&settings.folder).with_context(|| format!("Cannot use data.folder {folder}"))?;
         let default = &settings.default_symbol;
         ensure!(default == ALL || files.contains_key(default), "data.default_symbol {default} is not in {folder}");
         Ok(Self { market: settings.market.clone(), files })
@@ -37,20 +32,25 @@ impl DataManager {
         let window = candles::bounds(&plan.start_date, &plan.end_date)?;
         let symbols: Vec<String> = if plan.symbol == ALL { self.files.keys().cloned().collect() } else { vec![plan.symbol.clone()] };
         let candles = symbols.iter().map(|symbol| {
-            let path = self.files.get(symbol).context("Unknown instrument")?;
-            Source::open(path, window).with_context(|| symbol.clone())
+            let files = self.files.get(symbol).context("Unknown instrument")?;
+            Source::open(files, window).with_context(|| symbol.clone())
         }).collect::<Result<Vec<_>>>()?;
         MarketData::new(self.market.clone(), symbols, candles)
     }
 
-    /// An instrument's closing price in a candle of a saved run. `modified` is
-    /// when the candle file was last changed before that run.
-    pub fn close_at(&self, symbol: &str, opened_ms: i64, modified: SystemTime) -> Result<f64> {
-        let path = self.files.get(symbol).context("No candle file in data.folder")?;
-        let source = Source::open(path, (opened_ms, opened_ms + INTERVAL_MS))?;
-        ensure!(source.modified == modified, "The candle file changed after this run");
+    /// An instrument's closing price in a candle of a saved run. `before`
+    /// is what `file_times` gave for that run.
+    pub fn close_at(&self, symbol: &str, opened_ms: i64, before: &Value) -> Result<f64> {
+        let files = self.files.get(symbol).context("No candle files in data.folder")?;
+        let source = Source::open(files, (opened_ms, opened_ms + INTERVAL_MS))?;
+        ensure!(file_times(&source)?.as_object().is_some_and(|now| now.iter().all(|(file, time)| &before[file] == time)), "The candle file changed after this run");
         source.close(0)
     }
+}
+
+/// When each candle file in use was last changed, by the name of the file.
+pub fn file_times(source: &Source) -> Result<Value> {
+    source.files().map(|(name, modified)| Ok((name, u64::try_from(modified.duration_since(UNIX_EPOCH)?.as_nanos())?))).collect()
 }
 
 impl MarketData {

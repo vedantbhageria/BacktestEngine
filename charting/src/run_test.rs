@@ -2,14 +2,14 @@ use super::*;
 use anyhow::Result;
 use arrow_array::cast::AsArray;
 use arrow_array::types::TimestampMillisecondType;
-use arrow_array::{ArrayRef, Int64Array, RecordBatch, UInt32Array, UInt64Array};
-use parquet::arrow::ArrowWriter;
+use arrow_array::RecordBatch;
 use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 use crate::account_history::AccountHistory;
-use crate::candles::Source;
+use market_data::{Kind, SCALE};
+use market_data::candles::{Candle, INTERVAL_MS, Source};
 use crate::chart_pages::{self, PageRequest};
 use crate::control_panel::{FillAt, Margin, OrderStorage, QueueWait, Remainder, Settings};
 use crate::data_manager::MarketData;
@@ -24,17 +24,11 @@ impl Fixture {
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
         std::fs::create_dir(&folder)?;
         for (symbol, price, cycle) in [("A", 100, 120), ("B", 200, 90)] {
-            let mut columns = vec![("offset", Arc::new(UInt32Array::from_iter_values((0..rows).map(|i| i as u32 * 60_000))) as ArrayRef)];
-            for (name, step) in [("open", 0), ("high", 3), ("low", -1), ("close", 2)] {
-                columns.push((name, Arc::new(Int64Array::from_iter_values((0..rows).map(|i| (price + step + (i % cycle) as i64) * 100_000_000)))));
-            }
-            columns.push(("volume", Arc::new(UInt64Array::from(vec![100_000_000_000; rows]))));
-            let mut batch = RecordBatch::try_from_iter(columns)?;
-            batch.schema_metadata_mut().insert("bar_interval_ms", "60000".to_string());
-            batch.schema_metadata_mut().insert("row_group_bases_ms", "[0]".to_string());
-            let mut writer = ArrowWriter::try_new(File::create_new(folder.join(symbol).with_extension("parquet"))?, batch.schema(), None)?;
-            writer.write(&batch)?;
-            writer.close()?;
+            let candles = (0..rows as i64).map(|row| {
+                let price = |step: i64| (price + step + row % cycle) * SCALE;
+                Candle { open_ms: row * INTERVAL_MS, prices: [price(0), price(3), price(-1), price(2)], volume: 100_000_000_000 }
+            }).collect::<Vec<_>>();
+            market_data::candles::write(&folder, symbol, "test", &candles)?;
         }
         Ok(Self { folder })
     }
@@ -51,8 +45,8 @@ impl Fixture {
 
     fn data(&self) -> Result<MarketData> {
         let symbols = vec!["A".to_string(), "B".to_string()];
-        let open = |name: &String| Source::open(&self.folder.join(name).with_extension("parquet"), (0, i64::MAX));
-        let candles = symbols.iter().map(open).collect::<Result<Vec<_>>>()?;
+        let files = Kind::Candles.instruments(&self.folder)?;
+        let candles = symbols.iter().map(|name| Source::open(&files[name], (0, i64::MAX))).collect::<Result<Vec<_>>>()?;
         MarketData::new("Test".into(), symbols, candles)
     }
 }
@@ -95,11 +89,9 @@ fn order_storage_and_queue_settings_never_change_a_result() -> Result<()> {
         assert!(original.summary.fills > 1024);
         let chart = original.recorder.chart.as_ref().unwrap();
         let mut variants = Vec::new();
-        for storage in [OrderStorage::Compact, OrderStorage::Background, OrderStorage::Slots] {
-            let mut settings = base.clone();
-            settings.engine.order_storage = storage;
-            variants.push(settings);
-        }
+        let mut slots = base.clone();
+        slots.engine.order_storage = OrderStorage::Slots;
+        variants.push(slots);
         for (wait, block, queue) in [(QueueWait::Yield, 1, 2), (QueueWait::Adaptive, 7, 4)] {
             let mut settings = base.clone();
             (settings.engine.queue_wait, settings.engine.timestamps_per_block, settings.engine.queue_blocks) = (wait, block, queue);
@@ -150,7 +142,7 @@ fn every_fill_has_the_candle_and_price_its_setting_names() -> Result<()> {
         assert_eq!(fills.len(), signals.len() - wait, "{fill_at:?}");
         for (fill, &(row, &signal)) in fills.iter().zip(&signals) {
             let candle = &bars[row + wait];
-            let (time, price) = if at_close { (candle.timestamp_ns, candle.close) } else { (candle.timestamp_ns - crate::candles::INTERVAL_NS, candle.open) };
+            let (time, price) = if at_close { (candle.timestamp_ns, candle.close) } else { (candle.timestamp_ns - market_data::candles::INTERVAL_NS, candle.open) };
             assert_eq!((fill.time, fill.buy, fill.candle as usize), (time / 1_000_000, signal > 0, row + wait));
             // Half the 0.1% spread, then 0.05% slippage.
             let worse = if signal > 0 { 1.0005 * 1.0005 } else { 0.9995 * 0.9995 };
@@ -327,7 +319,7 @@ fn saved_runs_are_listed_reopened_and_never_doubled() -> Result<()> {
     let mut other = settings.clone();
     other.sandbox.account.fee_percent = 0.2;
     assert_ne!(start(&manager(other)?)?["run_id"], first["run_id"]);
-    let candles = fixture.folder.join("A.parquet");
+    let candles = Kind::Candles.file(&fixture.folder, "A", 0)?;
     let written = std::fs::metadata(&candles)?.modified()?;
     File::options().write(true).open(&candles)?.set_modified(written + Duration::from_secs(1))?;
     assert_ne!(start(&manager(settings.clone())?)?["run_id"], first["run_id"]);
@@ -418,10 +410,10 @@ fn an_incomplete_or_impossible_save_never_costs_a_run() -> Result<()> {
 
     // The folder cannot be made, because a file has its name.
     let mut blocked = settings.clone();
-    blocked.data.runs_folder = fixture.folder.join("A.parquet");
+    blocked.data.runs_folder = Kind::Candles.file(&fixture.folder, "A", 0)?;
     let blocked = manager(blocked)?;
     let response = start(&blocked)?;
-    assert!(response["save_error"].as_str().unwrap().contains("A.parquet"), "{response}");
+    assert!(response["save_error"].as_str().unwrap().contains("1970-01.parquet"), "{response}");
     assert_eq!((&response["run_id"], &response["summary"]), (&first["run_id"], &first["summary"]));
     assert!(blocked.account_at(id, 5).is_ok());
 
@@ -501,10 +493,8 @@ fn risk_limits_block_orders_and_are_counted() -> Result<()> {
         let limited = run(&settings)?;
         assert!((1..=limited.rejected_orders).contains(&limited.risk_rejections), "limit {index}: {limited:?}");
         assert_eq!((limited.fills > 0, limited.fills < unlimited.fills), (some_pass, true), "limit {index}: {limited:?}");
-        for storage in [OrderStorage::Compact, OrderStorage::Background, OrderStorage::Slots] {
-            settings.engine.order_storage = storage;
-            assert_eq!(serde_json::to_vec(&run(&settings)?)?, serde_json::to_vec(&limited)?);
-        }
+        settings.engine.order_storage = OrderStorage::Slots;
+        assert_eq!(serde_json::to_vec(&run(&settings)?)?, serde_json::to_vec(&limited)?);
     }
     Ok(())
 }
@@ -524,7 +514,7 @@ fn candles_recorded_live_give_the_same_backtest() -> Result<()> {
     for row in 0..data.rows() {
         let minute = instruments.iter().zip(&pages).map(|(&instrument, bars)| {
             let bar = bars[row];
-            LiveEvent::candle(instrument, bar.timestamp_ns - crate::candles::INTERVAL_NS, bar.timestamp_ns,
+            LiveEvent::candle(instrument, bar.timestamp_ns - market_data::candles::INTERVAL_NS, bar.timestamp_ns,
                 [bar.open, bar.high, bar.low, bar.close].map(whole), whole(bar.volume) as u64)
         }).collect::<Vec<_>>();
         hub.publish(&minute)?;
@@ -537,7 +527,7 @@ fn candles_recorded_live_give_the_same_backtest() -> Result<()> {
     let mut settings = fixture.settings();
     let run = |settings: &Settings, data| replay(settings, data, None, Path::new("")).map_err(|failure| failure.error);
     let original = run(&settings, data)?;
-    settings.data.folder = fixture.folder.join("joined/Test/candles");
+    settings.data.folder = fixture.folder.join("joined/Test");
     let panel = ControlPanel { settings: settings.clone(), exit_with_parent: false };
     let recorded = DataManager::open(&settings.data)?.load(&panel.plan(RunRequest::default())?)?;
     assert_eq!((recorded.symbols.len(), recorded.rows()), (2, 12_000));
@@ -559,15 +549,15 @@ fn eight_hundred_recorded_instruments_run_together() -> Result<()> {
     let recorder = live_data::Recorder::start(&fixture.folder.join("live"), &registry, inbox, RecorderSettings::default())?;
     for minute in 0..600 {
         let price = (100 + minute % 120) * SCALE;
-        let start = minute * crate::candles::INTERVAL_NS;
-        let candles = (0..800).map(|slot| LiveEvent::candle(backtest_engine::market::InstrumentId::new(0, slot), start, start + crate::candles::INTERVAL_NS,
+        let start = minute * market_data::candles::INTERVAL_NS;
+        let candles = (0..800).map(|slot| LiveEvent::candle(backtest_engine::market::InstrumentId::new(0, slot), start, start + market_data::candles::INTERVAL_NS,
             [price, price + 3 * SCALE, price - SCALE, price + 2 * SCALE], 1000 * SCALE as u64)).collect::<Vec<_>>();
         hub.publish(&candles)?;
     }
     drop(hub);
     let recording = recorder.finish()?;
     let mut settings = fixture.settings();
-    settings.data.folder = recording.parquet[0].0.join("Test/candles");
+    settings.data.folder = recording.parquet[0].0.join("Test");
     let panel = ControlPanel { settings: settings.clone(), exit_with_parent: false };
     let data = DataManager::open(&settings.data)?.load(&panel.plan(RunRequest::default())?)?;
     assert_eq!((data.symbols.len(), data.rows()), (800, 600));

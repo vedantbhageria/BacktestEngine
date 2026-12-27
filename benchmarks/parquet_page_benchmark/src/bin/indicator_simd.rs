@@ -1,14 +1,12 @@
-use anyhow::{Context, Result, ensure};
-use arrow_array::Int64Array;
-use parquet::arrow::{ProjectionMask, arrow_reader::ParquetRecordBatchReaderBuilder};
+use anyhow::{Result, ensure};
+use market_data::{Kind, candles::{Source, bounds}};
 use serde::Serialize;
-use std::fs::{self, File};
+use std::fs;
 use std::hint::black_box;
 use std::path::Path;
 use std::time::Instant;
 
 const INSTRUMENTS: usize = 100;
-const SCALE: f64 = 100_000_000.0;
 const FAST_ALPHA: f64 = 2.0 / 21.0;
 const SLOW_ALPHA: f64 = 2.0 / 51.0;
 const RSI_ALPHA: f64 = 1.0 / 14.0;
@@ -162,40 +160,15 @@ impl IndicatorEngine {
     }
 }
 
-fn read_closes(directory: &Path) -> Result<Vec<Vec<f64>>> {
-    let mut paths = Vec::new();
-    for entry in fs::read_dir(directory)? {
-        let path = entry?.path();
-        if path.extension().and_then(|ext| ext.to_str()) == Some("parquet") { paths.push(path); }
-    }
-    paths.sort();
-    ensure!(paths.len() == INSTRUMENTS, "Expected 100 instruments");
+fn read_closes(market: &Path) -> Result<Vec<Vec<f64>>> {
+    let instruments = Kind::Candles.instruments(market)?;
+    ensure!(instruments.len() == INSTRUMENTS, "Expected {INSTRUMENTS} instruments");
     let mut closes = Vec::new();
     let mut common_grid = None;
-    for path in paths {
-        let builder = ParquetRecordBatchReaderBuilder::try_new(File::open(&path)?)?;
-        let metadata = builder.schema().metadata();
-        let bases: Vec<i64> = serde_json::from_str(metadata.get("row_group_bases_ms").context("Missing row-group bases")?)?;
-        ensure!(metadata.get("bar_interval_ms").context("Missing interval")? == "60000", "Expected minute bars");
-        let counts: Vec<i64> = builder.metadata().row_groups().iter().map(|group| group.num_rows()).collect();
-        let grid = (bases, counts);
-        if let Some(reference) = &common_grid {
-            ensure!(reference == &grid, "Calendar grid differs for {}", path.display());
-        } else {
-            common_grid = Some(grid);
-        }
-        let price_index = builder.schema().index_of("close")?;
-        let projected = ProjectionMask::leaves(builder.parquet_schema(), [price_index]);
-        let count = builder.metadata().file_metadata().num_rows() as usize;
-        let mut prices = Vec::with_capacity(count);
-        let reader = builder.with_projection(projected).with_batch_size(32768).build()?;
-        for batch in reader {
-            let batch = batch?;
-            let close = batch.column(0).as_any().downcast_ref::<Int64Array>().context("Expected int64 close prices")?;
-            prices.extend(close.values().iter().map(|&value| value as f64 / SCALE));
-        }
-        ensure!(prices.len() == count, "Missing close prices");
-        closes.push(prices);
+    for (symbol, files) in &instruments {
+        let source = Source::open(files, bounds("", "")?)?;
+        ensure!(*common_grid.get_or_insert((source.first_ms, source.rows)) == (source.first_ms, source.rows), "Calendar grid differs for {symbol}");
+        closes.push(source.page(0, source.rows)?.iter().map(|bar| bar.close).collect());
     }
     Ok(closes)
 }
@@ -284,7 +257,7 @@ struct Report {
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
-    ensure!(args.len() == 3, "Usage: indicator_simd DATASET_DIR REPORT_PATH");
+    ensure!(args.len() == 3, "Usage: indicator_simd MARKET_DIR REPORT_PATH");
     let report_path = Path::new(&args[2]);
     ensure!(!report_path.exists(), "Report already exists");
     #[cfg(target_arch = "x86_64")]

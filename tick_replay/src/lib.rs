@@ -1,17 +1,16 @@
-//! Replay the stored32 trade files from benchmarks/timestamp_row_groups.py.
+//! Replay stored trades, from `market_data` or benchmarks/timestamp_row_groups.py.
 //! Pass Ticks::open directly to publish on the indicator thread. Market zero
-//! must register the instruments in the same order as the input files.
+//! must register the instruments in the same order as the input.
 //! Without explicit price_scale and qty_scale, the BTC defaults are 100 and 10^8.
-mod reader;
 
 use anyhow::{Context, Result, ensure};
 use backtest_engine::event_engine::{IndicatorProducer, SnapshotBlockProducer};
 use backtest_engine::market::{InstrumentId, Trade};
-use reader::Reader;
+use market_data::ticks::Reader;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::ops::Range;
-use std::path::Path;
+use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, SyncSender};
 use std::vec::IntoIter;
 
@@ -38,7 +37,7 @@ impl Cursor {
     }
 }
 
-/// File order defines slots in market zero. Ties use slot order, then file order.
+/// Input order defines slots in market zero. Ties use slot order, then file order.
 /// One shared decoder reads at most one batch ahead per instrument.
 pub struct Ticks {
     requests: SyncSender<usize>,
@@ -47,17 +46,16 @@ pub struct Ticks {
 }
 
 impl Ticks {
-    /// Select [start, end) in Unix microseconds. Files must be sorted by time.
-    pub fn open(paths: &[impl AsRef<Path>], range: Range<i64>, batch_rows: usize) -> Result<Self> {
-        ensure!(!paths.is_empty() && paths.len() <= u32::MAX as usize, "Invalid instrument count");
+    /// Select [start, end) in Unix microseconds. Each instrument has one or more
+    /// files, in order of time. The trades in them are sorted by time too.
+    pub fn open(instruments: &[Vec<PathBuf>], range: Range<i64>, batch_rows: usize) -> Result<Self> {
+        ensure!(!instruments.is_empty() && instruments.len() <= u32::MAX as usize, "Invalid instrument count");
         ensure!(range.start <= range.end && batch_rows > 0, "Invalid range or batch size");
-        let (requests, work) = mpsc::sync_channel::<usize>(paths.len());
+        let (requests, work) = mpsc::sync_channel::<usize>(instruments.len());
         let mut sources = Vec::new();
         let mut cursors = Vec::new();
-        for (slot, path) in paths.iter().enumerate() {
-            let path = path.as_ref();
-            let reader = Reader::open(path, range.clone(), batch_rows)
-                .with_context(|| format!("Opening {}", path.display()))?;
+        for (slot, files) in instruments.iter().enumerate() {
+            let reader = Reader::open(files, range.clone(), batch_rows)?;
             let (reply, pending) = mpsc::sync_channel(1);
             sources.push((reader, reply));
             cursors.push(Cursor { pending, batch: Vec::new().into_iter() });

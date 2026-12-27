@@ -10,7 +10,7 @@ listen = "127.0.0.1:18765"      # this machine only; the desktop app picks its o
 web_folder = ""                 # empty uses the built-in dashboard; set a folder while editing it
 
 [data]
-folder = "charting/desktop/data/crypto_1m_2026-09-21_to_2026-12-21"   # relative to this file
+folder = "data/crypto"          # one market, relative to this file; see market_data/README.md
 runs_folder = "data/runs"       # keeps the account history of every run with charts; empty saves nothing
 market = "Synthetic Binance"
 default_symbol = "BTCUSDT"      # an instrument, or "ALL"
@@ -63,8 +63,8 @@ quantity_lot = 0.001
 max_parallel_runs = 0           # 0 picks 2 to 4 from the CPU count
 chart_result_mb = 1024          # memory for stored chart results
 result_wait_seconds = 30        # how long a run waits for that memory
-order_storage = "full"          # full | compact | background | slots
-scratch_folder = ""             # for compact, background and slots; empty uses the system temp folder
+order_storage = "full"          # full | slots (finished orders go to a temporary file)
+scratch_folder = ""             # for slots; empty uses the system temp folder
 timestamps_per_block = 64
 queue_blocks = 8                # a power of two
 queue_wait = "adaptive"         # adaptive | spin | yield

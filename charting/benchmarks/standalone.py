@@ -25,6 +25,7 @@ import urllib.parse
 import pyarrow as pa
 
 ROOT = Path(__file__).resolve().parents[1]
+# Only the old engine is told the folder. It needs the former layout, one file per instrument.
 DATA = ROOT / "desktop/data/crypto_1m_2026-09-21_to_2026-12-21"
 RUNS = [
     {"symbol": "BTCUSDT", "fast": 20, "slow": 50, "lots": 50},

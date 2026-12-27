@@ -10,6 +10,7 @@ arrow-array = "=60.2.0"
 arrow-ipc = "=60.2.0"
 arrow-schema = "=60.2.0"
 backtest_engine = { path = ".." }
+market_data = { path = "../market_data" }
 parquet = { version = "=60.2.0", default-features = false, features = ["arrow", "zstd"] }
 serde = { version = "1", features = ["derive"] }
 # Saved runs must come back with exactly the same numbers.

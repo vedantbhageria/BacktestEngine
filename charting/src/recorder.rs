@@ -6,7 +6,7 @@ use anyhow::{Context, Result};
 use backtest_engine::margin::Money;
 use backtest_engine::order::{Fill, OrderActions, OrderUpdate, Side};
 use crate::account_history::{AccountHistory, RecordedFill};
-use crate::candles::INTERVAL_MS;
+use market_data::candles::INTERVAL_MS;
 use crate::control_panel::{FillAt, SandboxDials};
 use crate::data_manager::MarketData;
 use crate::results::Charge;

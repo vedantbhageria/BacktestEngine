@@ -101,7 +101,12 @@ pub struct InstrumentDials { pub price_tick: f64, pub quantity_lot: f64 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum OrderStorage { Full, Compact, Background, Slots }
+pub enum OrderStorage {
+    Full,
+    /// The former `compact` and `background` did the same work more slowly.
+    #[serde(alias = "compact", alias = "background")]
+    Slots,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -128,7 +133,7 @@ impl Default for AppSettings {
 
 impl Default for DataSettings {
     fn default() -> Self {
-        Self { folder: "charting/desktop/data/crypto_1m_2026-09-21_to_2026-12-21".into(), runs_folder: "data/runs".into(),
+        Self { folder: "data/crypto".into(), runs_folder: "data/runs".into(),
             market: "Synthetic Binance".into(), default_symbol: "BTCUSDT".into() }
     }
 }
@@ -333,6 +338,9 @@ mod tests {
         assert_eq!(parse("[data]\nfolder = 'x'", &[])?.data.folder, Path::new("base").join("x"));
         assert_eq!(parse("", &[])?.data.runs_folder, Path::new("base").join("data/runs"));
         assert_eq!(parse("", &["data.runs_folder="])?.data.runs_folder, Path::new(""));
+        for former in ["compact", "background"] {
+            assert_eq!(parse("", &[&format!("engine.order_storage={former}")])?.engine.order_storage, OrderStorage::Slots);
+        }
         Ok(())
     }
 

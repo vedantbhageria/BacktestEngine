@@ -14,14 +14,18 @@ CHECKPOINTS = (10_000, 100_000, 1_000_000, 10_000_000)
 MODES = ("original", "compact", "async", "slots")
 
 
-def run(original, synchronous, output, overflow=False):
+def run(original, removed, output, overflow=False):
+    sources = {"original": original, "slots": ROOT}
+    if removed:
+        sources |= {"compact": removed, "async": removed}
+    modes = tuple(mode for mode in MODES if mode in sources)
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         folder = Path(tmp)
-        for mode, source in zip(MODES, (original, synchronous, ROOT, ROOT)):
+        for mode in modes:
             lib = folder / f"lib{mode}.rlib"
             compiler = ["rustc", "-O", "--edition=2024"]
             subprocess.run(compiler + ["--crate-type=rlib", "--crate-name=backtest_engine",
-                                       source / "src/lib.rs", "-o", lib], check=True)
+                                       sources[mode] / "src/lib.rs", "-o", lib], check=True)
             flags = {"original": ["--cfg", "baseline"], "compact": [],
                      "async": ["--cfg", "background"], "slots": ["--cfg", "slots"]}[mode]
             subprocess.run(compiler + flags + [ROOT / "benchmarks/order_retention.rs",
@@ -30,8 +34,8 @@ def run(original, synchronous, output, overflow=False):
             print(COLUMNS, file=f)
             for trial in range(1, 6):
                 for width in ((1024,) if overflow else (1, 100)):
-                    shift = (trial - 1) % len(MODES)
-                    for mode in MODES[shift:] + MODES[:shift]:
+                    shift = (trial - 1) % len(modes)
+                    for mode in modes[shift:] + modes[:shift]:
                         print(trial, width, mode, flush=True)
                         lines = subprocess.check_output([folder / f"{mode}.exe", str(width),
                             "1024000" if overflow else "10000000", folder / "orders.bin"], text=True)
@@ -43,7 +47,7 @@ def verify(path):
     with path.open(encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
     modes = tuple(mode for mode in MODES if any(r["mode"] == mode for r in rows))
-    assert modes in (MODES[:2], MODES[:3], MODES)
+    assert modes in (MODES[:2], MODES[:3], MODES, ("original", "slots"))
     overflow = any(r["width"] == "1024" for r in rows)
     widths = (1024,) if overflow else (1, 100)
     checkpoints = (1_024_000,) if overflow else CHECKPOINTS
@@ -137,13 +141,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path)
     parser.add_argument("--original", type=Path, help="Pre-change source root. Omit to verify existing data.")
-    parser.add_argument("--synchronous", type=Path, default=ROOT,
-                        help="Optional pre-async source root for the synchronous mode.")
-    parser.add_argument("--run", action="store_true", help="Benchmark all modes using the current source.")
+    parser.add_argument("--removed", type=Path,
+                        help="Source root of commit 755de2a, to include the compact and async modes that the engine no longer has.")
+    parser.add_argument("--run", action="store_true", help="Benchmark the modes of the current source.")
     parser.add_argument("--overflow", action="store_true", help="Use 1024 simultaneous orders for stress runs.")
     args = parser.parse_args()
     if args.run or args.original:
-        run(args.original or ROOT, args.synchronous, args.csv, args.overflow)
+        run(args.original or ROOT, args.removed, args.csv, args.overflow)
     groups = verify(args.csv)
     if (1, "original", CHECKPOINTS[0]) in groups:
         plot(groups, args.csv.with_suffix(".svg"))

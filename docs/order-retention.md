@@ -1,20 +1,22 @@
 # BTE-4 · Order retention during replay
 
-The default engine keeps all order records in submission order. Choose compact
-storage for long backtests when order history would crowd out other work.
-Compact storage trades disk space and CPU time for a smaller process heap.
+The default engine keeps all order records in submission order. Choose `slots`
+for long backtests when order history would crowd out other work. It trades disk
+space for a smaller process heap.
 
-## Enable compact replay
+The engine had two more modes, `compact` (synchronous archive) and `async` (called
+`background` in the app), both with hash maps. They were removed because `slots` does the same work.
+Their measurements below are history. To repeat them, use commit 755de2a.
 
-Set `engine.order_storage` in `backtest.toml` to `compact` for synchronous
-archival or `background` for background archival. Set it to `slots` to pair the
-same background writer with [generational slots](active-slots.md) for orders
-and reservations. Restart the app to apply it. It covers both full chart
+## Keep only active orders in memory
+
+Set `engine.order_storage` in `backtest.toml` to `slots`: finished orders go to a
+file through a background writer, and [generational slots](active-slots.md) hold
+active orders and reservations. Restart the app to apply it. It covers both full chart
 capture and summary-only runs. Each replay creates a private temporary file in
 `engine.scratch_folder`. Set `full` to use full history again. Chart series have a separate memory cost.
 
-For library use, call `engine.enable_compact_orders(path)?`,
-`engine.enable_async_compact_orders(path)?` or `engine.enable_slot_orders(path)?` before the first
+For library use, call `engine.enable_slot_orders(path)?` before the first
 submission. Supply a fresh path in an exclusively controlled directory.
 After processing all reports, call `engine.flush_order_archive()?` before
 returning a successful result. Abort the run on archive errors. Flushing
@@ -22,7 +24,7 @@ delivers buffered data to the OS without requiring durable storage. Normal
 destruction attempts to delete the file. A crash can leave scratch files.
 There is no restart or recovery protocol.
 
-| API | Full history | Compact |
+| API | Full history | Slots |
 |---|---|---|
 | `orders()` | All orders in submission order | Active orders in unspecified order |
 | `OrderActions::order(id)` | Borrow any record | Borrow active records and the most recent terminal update |
@@ -35,10 +37,10 @@ active. An order missing from the resident set cannot be working.
 
 ## Storage and ordering
 
-Monotonic IDs start at one. Compact mode keeps a dense vector of working orders,
-an ID-to-index map and an active reservation map. Swap removal changes the
+Monotonic IDs start at one. Slot mode keeps a dense vector of working orders,
+an ID-to-index table and a table of active reservations. Swap removal changes the
 resident slice order, while the simulator retains its independent submission
-queue. The maps and vector retain capacity near their active high-water mark.
+queue. The tables and vector retain capacity near their active high-water mark.
 The scratch file uses 104 bytes per ID up to the greatest staged ID, with a
 128 KiB writer. Scattered completions and historical lookups may force seeks
 and buffered writes. The file stores final state and the last report for
@@ -47,7 +49,7 @@ duplicate validation. It does not store a complete execution journal.
 ```mermaid
 flowchart LR
     Report --> Validate --> Terminal{Terminal}
-    Terminal -->|yes, compact| Stage[Stage record at ID offset] --> Ledger
+    Terminal -->|yes, slots| Stage[Stage record at ID offset] --> Ledger
     Terminal -->|otherwise| Ledger
     Ledger -->|success| Commit --> Callback
     Ledger -->|failure| Active[Keep prior active state]
@@ -61,9 +63,9 @@ slot before the active record is retired.
 
 ## Bounded background writes
 
-Each async replay has one writer thread. The central engine hands off copies
-of terminal records. The writer encodes them and updates the same fixed-offset
-file used by synchronous mode. The queue, writer and producer share three
+Each replay with slots has one writer thread. The central engine hands off copies
+of terminal records. The writer encodes them and updates the
+fixed-offset file. The queue, writer and producer share three
 buffers of 1,024 records. At 144 bytes per record this reserves 432 KiB, plus
 the 128 KiB file buffer, thread, channels and active order storage. This bound
 applies to queued history. The working set also depends on peak active orders,
@@ -84,7 +86,7 @@ ordered read on the same thread. The final flush also waits for an ordered
 reply. Background errors are sticky. A replay can already have issued callbacks
 when a write fails, so discard a failed run. Dropping the archive drains queued
 work and joins the thread before cleanup. Only an explicit flush can report
-deferred errors to the caller. Neither mode guarantees durable storage.
+deferred errors to the caller. Durable storage is not guaranteed.
 
 ## Reproduce the measurement on Windows
 
@@ -101,10 +103,9 @@ cargo test --manifest-path charting/Cargo.toml --locked
 
 The first command creates a new CSV, validates it and plots the results.
 The second rechecks the saved data and regenerates its SVG.
-The current driver builds four modes with rustc -O, runs separate processes and
+The current driver builds full history and slots with rustc -O, runs separate processes and
 rotates which mode runs first over five trials at each concurrency. Supply
-`--synchronous PATH` to build the synchronous control from a pre-async checkout.
-Otherwise the current synchronous path is used. The earlier three-way comparison reused
+`--removed PATH` with a checkout of commit 755de2a to include the two removed modes. The earlier three-way comparison reused
 the two optimized pre-async controls and compiled the async candidate with
 the same compiler settings. Other build activity overlapped some trials. The one-symbol fixture marks a cash portfolio on each EMA
 snapshot, submits one or 100 two-lot buys, drains the risk gate, and injects

@@ -75,7 +75,7 @@ flowchart LR
 
 | Stage | Data representation and transfer |
 |---|---|
-| Historical storage | The synthetic minute dataset has one Parquet file per instrument, compressed with ZSTD. UTC row-group base timestamps are in file metadata, while individual rows use 32-bit millisecond offsets. Prices and quantities are scaled integers on disk. |
+| Historical storage | The synthetic minute dataset has one Parquet file per instrument and month, compressed with ZSTD. The [`market_data`](../market_data/README.md) crate defines the folders and formats for candles and ticks. UTC row-group base timestamps are in file metadata, while individual rows use 32-bit millisecond offsets. Prices and quantities are scaled integers on disk. |
 | Data loading | The Rust benchmark reads Parquet through Arrow record batches, verifies offsets, and converts selected numerical columns to native `Vec<f64>` arrays. Dense minute replay packs known chronological bars in RAM. Parallel production loading remains future integration work. |
 | Event scheduling | The sparse scheduler prototype merges per-instrument timestamp streams using a min-heap. The cached schedule records the instrument and timestamp-bucket boundary in one byte per event for the 100-instrument benchmark. The tick execution benchmark reads that same index and follows per-instrument cursors. |
 | Instrument identity | `InstrumentId` contains an unsigned 32-bit market ID and local instrument slot. Market and symbol names resolve to these IDs during setup. |
@@ -95,10 +95,10 @@ flowchart LR
 ### Order retention
 
 Full history keeps all order records in submission order. For long replays,
-[compact order storage](order-retention.md) keeps working orders and reservations
+[slot order storage](order-retention.md) keeps working orders and reservations
 in memory and stages terminal records in a temporary file keyed by stable ID.
 The simulator retains FIFO priority independently of the active record layout.
-The optional [generational slot index](active-slots.md) uses the same order
+Its [generational slot index](active-slots.md) uses the same order
 IDs, with a separate generation check for active orders and reservations.
 The optional background writer processes batches in FIFO order and returns
 buffers for reuse. Historical reads and final flush wait for all earlier writes.

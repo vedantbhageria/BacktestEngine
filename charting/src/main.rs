@@ -11,7 +11,6 @@ use anyhow::Result;
 use std::io::{Read, Write};
 
 mod account_history;
-mod candles;
 mod chart_pages;
 mod control_panel;
 mod data_manager;

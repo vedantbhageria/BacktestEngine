@@ -6,7 +6,7 @@ use backtest_engine::order::Side;
 
 /// Prices and quantities are whole numbers of 1/100,000,000, as in the candle
 /// files. A recording therefore keeps exactly what the exchange sent.
-pub const SCALE: i64 = 100_000_000;
+pub use market_data::SCALE;
 
 /// Size of one event in a log file. A socket could carry the same bytes.
 pub(crate) const BYTES: usize = 80;

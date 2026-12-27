@@ -113,8 +113,8 @@ everything is running.
 
 ```text
 recordings/2026-12-25_001.log.zst                                 every event, compressed
-recordings/parquet/2026-12-25_001/Binance/candles/BTCUSDT.parquet
-recordings/parquet/2026-12-25_001/Binance/ticks/BTCUSDT.parquet
+recordings/parquet/2026-12-25_001/Binance/candles_1m/BTCUSDT/2026-12.parquet
+recordings/parquet/2026-12-25_001/Binance/ticks/BTCUSDT/2026-12-25.parquet
 ```
 
 The recorder writes a log first because a Parquet file cannot be read until it
@@ -123,7 +123,8 @@ does, the log is converted to Parquet. It is then replaced by a compressed copy,
 once the two have been compared. Compressed logs are never deleted, so remove
 old ones yourself.
 
-A `candles` folder works as `data.folder` in `backtest.toml`. The app needs every
+A market's folder, here `Binance`, works as `data.folder` in `backtest.toml`. It
+has the same [structure](../market_data/README.md) as all other data. The app needs every
 instrument to have every minute. The converter picks the period and instruments
 that keep the most candles, and the report lists the instruments it left out and
 which minutes they miss. To add missing candles, put them in another log and

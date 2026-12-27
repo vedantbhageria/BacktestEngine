@@ -23,7 +23,8 @@ closes it again with the window. The folder is self-contained and works offline.
 ## Build on Windows
 
 Install Rust's MSVC toolchain and the Visual Studio C++ Build Tools. Place the
-Parquet files in `desktop/data/crypto_1m_2026-09-21_to_2026-12-21`, then run:
+candles in `data/crypto` at the root of the repository, in the structure of
+[market_data](../../market_data/README.md), then run:
 
 ```powershell
 & .\charting\desktop\build-native.ps1

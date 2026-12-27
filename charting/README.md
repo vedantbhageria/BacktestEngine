@@ -51,7 +51,8 @@ used.
 |---|---|
 | Any setting, its default or its allowed values | `backtest.toml`, `src/control_panel.rs` |
 | How settings become the engine's sandbox | `src/sandbox_builder.rs` |
-| Which instruments exist, and reading Parquet files | `src/data_manager.rs`, `src/candles.rs` |
+| Which instruments exist | `src/data_manager.rs` |
+| Data files: folders, formats, reading and writing | [`../market_data`](../market_data/README.md) |
 | Trading rules | `src/ema_crossover.rs` |
 | The list of strategies | `src/strategy_manager.rs` |
 | Threads and the event queue of a run | `src/replay.rs` |
@@ -162,11 +163,10 @@ the log count the blocked orders.
 | Setting | Active orders | Finished orders |
 |---|---|---|
 | `full` | In memory | In memory |
-| `compact` | Hash map | Written to a temporary file |
-| `background` | Hash map | Written by a background thread |
 | `slots` | Generational slots with overflow | Written by a background thread |
 
-The last three need about 104 bytes per order in `engine.scratch_folder`. See
+`slots` needs about 104 bytes per order in `engine.scratch_folder`. The former
+names `compact` and `background` now mean `slots`. See
 [storage behavior and benchmarks](../docs/order-retention.md).
 
 ### The account at an earlier time
