@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 pub const INTERVAL_NS: i64 = 60_000_000_000;
+pub const INTERVAL_MS: i64 = INTERVAL_NS / 1_000_000;
 const PRICE_SCALE: f64 = 100_000_000.0;
-const MINUTE: i64 = INTERVAL_NS / 1_000_000;
 pub const CHUNK: usize = 2048;
 
 pub fn bounds(start: &str, end: &str) -> Result<(i64, i64)> {
@@ -29,7 +29,7 @@ pub fn bounds(start: &str, end: &str) -> Result<(i64, i64)> {
 
 pub struct Source {
     path: PathBuf,
-    modified: SystemTime,
+    pub modified: SystemTime,
     metadata: ArrowReaderMetadata,
     // Absolute first row and opening time of each group.
     groups: Vec<(usize, i64)>,
@@ -48,23 +48,23 @@ impl Source {
         let bases: Vec<i64> = serde_json::from_str(footer.get("row_group_bases_ms").context("Missing row-group bases")?)?;
         ensure!(bases.len() == metadata.metadata().num_row_groups(), "Invalid row-group metadata");
         let first = *bases.first().context("Empty instrument")?;
-        ensure!(first.rem_euclid(MINUTE) == 0, "Expected UTC minute boundaries");
+        ensure!(first.rem_euclid(INTERVAL_MS) == 0, "Expected UTC minute boundaries");
         let mut groups = Vec::new();
         let mut total = 0;
         for (index, base) in bases.into_iter().enumerate() {
             let rows = metadata.metadata().row_group(index).num_rows();
-            ensure!(rows > 0 && first.checked_add(total * MINUTE) == Some(base), "Invalid minute grid");
+            ensure!(rows > 0 && first.checked_add(total * INTERVAL_MS) == Some(base), "Invalid minute grid");
             groups.push((usize::try_from(total)?, base));
             total = total.checked_add(rows).context("Invalid candle count")?;
-            ensure!(total <= i64::MAX / MINUTE, "Candle history too large");
+            ensure!(total <= i64::MAX / INTERVAL_MS, "Candle history too large");
         }
         // Clamp both bounds to the file's coverage before doing any allocations.
-        let row = |time: i64| time.saturating_sub(first).div_euclid(MINUTE).clamp(0, total) as usize;
+        let row = |time: i64| time.saturating_sub(first).div_euclid(INTERVAL_MS).clamp(0, total) as usize;
         let offset = row(start);
         let rows = row(end) - offset;
         ensure!(rows > 0, "No candles in requested UTC date range");
-        let first_ms = first.checked_add(offset as i64 * MINUTE).context("Invalid start timestamp")?;
-        first_ms.checked_add(rows as i64 * MINUTE).and_then(|ms| ms.checked_mul(1_000_000))
+        let first_ms = first.checked_add(offset as i64 * INTERVAL_MS).context("Invalid start timestamp")?;
+        first_ms.checked_add(rows as i64 * INTERVAL_MS).and_then(|ms| ms.checked_mul(1_000_000))
             .context("Invalid final timestamp")?;
         first_ms.checked_mul(1_000_000).context("Invalid first timestamp")?;
         Ok(Self { path: path.to_owned(), modified, metadata, groups, offset, first_ms, rows })
@@ -78,7 +78,7 @@ impl Source {
             + self.groups.capacity() * size_of::<(usize, i64)>() + self.path.capacity()
     }
 
-    pub fn time_ms(&self, row: usize) -> i64 { self.first_ms + row as i64 * MINUTE }
+    pub fn time_ms(&self, row: usize) -> i64 { self.first_ms + row as i64 * INTERVAL_MS }
 
     // Use independent file positions for concurrent chart requests and replay workers.
     pub fn stream(&self, start: usize, end: usize) -> Result<Stream<'_>> {
@@ -103,6 +103,8 @@ impl Source {
         while bars.len() < end - start { stream.read_batch(&mut bars)?; }
         Ok(bars)
     }
+
+    pub fn close(&self, row: usize) -> Result<f64> { Ok(self.page(row, row + 1)?[0].close) }
 }
 
 pub struct Stream<'a> {
@@ -131,7 +133,7 @@ impl Stream<'_> {
             ensure!(self.source.groups[self.group].1.checked_add(i64::from(offsets.value(i))) == Some(opening),
                 "Expected contiguous minute candles at {opening} ms");
             bars.push(Bar {
-                timestamp_ns: (opening + MINUTE) * 1_000_000,
+                timestamp_ns: (opening + INTERVAL_MS) * 1_000_000,
                 open: prices[0].value(i) as f64 / PRICE_SCALE,
                 high: prices[1].value(i) as f64 / PRICE_SCALE,
                 low: prices[2].value(i) as f64 / PRICE_SCALE,

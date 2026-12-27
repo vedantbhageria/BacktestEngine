@@ -5,21 +5,19 @@
 use anyhow::{Context, Result};
 use backtest_engine::margin::Money;
 use backtest_engine::order::{Fill, OrderActions, OrderUpdate, Side};
-use serde::Serialize;
-use crate::control_panel::InstrumentDials;
+use crate::account_history::{AccountHistory, RecordedFill};
+use crate::candles::INTERVAL_MS;
+use crate::control_panel::{FillAt, SandboxDials};
 use crate::data_manager::MarketData;
 use crate::results::Charge;
 
-#[derive(Serialize)]
-pub struct ChartFill { pub time: i64, pub side: &'static str, pub price: f64, pub quantity: f64, pub order_id: u64 }
-
-pub struct InstrumentSeries { pub fast: Vec<f64>, pub slow: Vec<f64>, pub signals: Vec<i8>, pub fills: Vec<ChartFill> }
+pub struct InstrumentSeries { pub fast: Vec<f64>, pub slow: Vec<f64>, pub signals: Vec<i8> }
 
 /// A finished run kept for its charts.
 pub struct StoredRun {
     pub data: MarketData,
     pub series: Vec<InstrumentSeries>,
-    pub equity: Vec<f64>,
+    pub account: AccountHistory,
     pub positions: Vec<f64>,
     // Dropped last so the budget is credited after the buffers are freed.
     pub charge: Charge<StoredRun>,
@@ -29,8 +27,8 @@ impl StoredRun {
     pub fn allocated_bytes(&self) -> usize {
         self.data.allocated_bytes() + self.series.capacity() * size_of::<InstrumentSeries>()
             + self.series.iter().map(|item| (item.fast.capacity() + item.slow.capacity()) * size_of::<f64>()
-                + item.signals.capacity() + item.fills.capacity() * size_of::<ChartFill>()).sum::<usize>()
-            + (self.equity.capacity() + self.positions.capacity()) * size_of::<f64>()
+                + item.signals.capacity()).sum::<usize>()
+            + self.account.allocated_bytes() + self.positions.capacity() * size_of::<f64>()
     }
 }
 
@@ -41,14 +39,17 @@ pub fn capture_bytes(data: &MarketData) -> (usize, usize) {
     // extend their reservation while running.
     let spare = bars;
     let fixed = data.allocated_bytes() + count * (size_of::<InstrumentSeries>() + size_of::<f64>());
-    (fixed + bars * (2 * size_of::<f64>() + size_of::<i8>()) + rows * size_of::<f64>() + spare, spare)
+    (fixed + bars * (2 * size_of::<f64>() + size_of::<i8>()) + AccountHistory::starting_bytes(rows, count) + spare, spare)
 }
 
-pub struct ChartCapture { pub series: Vec<InstrumentSeries>, pub equity: Vec<f64>, pub charge: Charge<StoredRun> }
+pub struct ChartCapture { pub series: Vec<InstrumentSeries>, pub account: AccountHistory, pub charge: Charge<StoredRun> }
 
 pub struct Recorder {
-    units: InstrumentDials,
+    price_tick: f64,
+    quantity_lot: f64,
     money_scale: Money,
+    fill_at: FillAt,
+    first_ms: i64,
     pub bars_seen: usize,
     pub signals: usize,
     pub fills: usize,
@@ -59,21 +60,25 @@ pub struct Recorder {
 
 impl Recorder {
     /// A charge asks for chart history and pays for its memory.
-    pub fn new(data: &MarketData, units: &InstrumentDials, money_scale: Money, charge: Option<Charge<StoredRun>>) -> Self {
-        let rows = data.rows();
+    pub fn new(data: &MarketData, sandbox: &SandboxDials, money_scale: Money, charge: Option<Charge<StoredRun>>) -> Self {
+        let (rows, units) = (data.rows(), &sandbox.instrument);
         let chart = charge.map(|charge| ChartCapture {
             series: data.candles.iter().map(|_| InstrumentSeries { fast: Vec::with_capacity(rows), slow: Vec::with_capacity(rows),
-                signals: Vec::with_capacity(rows), fills: Vec::new() }).collect(),
-            equity: Vec::with_capacity(rows), charge,
+                signals: Vec::with_capacity(rows) }).collect(),
+            account: AccountHistory::new(rows, data.candles.len(), units.quantity_lot), charge,
         });
-        Self { units: units.clone(), money_scale, bars_seen: 0, signals: 0, fills: 0, chart, error: None }
+        Self { price_tick: units.price_tick, quantity_lot: units.quantity_lot, money_scale, fill_at: sandbox.execution.fill_at,
+            first_ms: data.first_ms(), bars_seen: 0, signals: 0, fills: 0, chart, error: None }
     }
 
-    /// Once per timestamp, before the strategy acts.
+    /// Once per timestamp, before the strategy acts. Orders that were waiting
+    /// have already filled in this candle.
     pub fn begin_bar(&mut self, orders: &OrderActions<'_>) {
         self.bars_seen += 1;
-        if let Some(chart) = &mut self.chart {
-            chart.equity.push(orders.portfolio().unwrap().account(0).unwrap().equity().unwrap() as f64 / self.money_scale as f64);
+        if let Some(ChartCapture { account, .. }) = &mut self.chart {
+            let (equity, cash) = balance(orders, self.money_scale);
+            account.equity.push(equity);
+            account.cash.push(cash);
         }
     }
 
@@ -88,36 +93,52 @@ impl Recorder {
         self.signals += usize::from(signal != 0);
     }
 
-    pub fn fill(&mut self, update: &OrderUpdate, fill: Fill) {
+    pub fn fill(&mut self, update: &OrderUpdate, fill: Fill, orders: &OrderActions<'_>) {
         self.fills += 1;
         if self.error.is_some() { return; }
         let Some(chart) = &mut self.chart else { return };
-        self.error = chart.push_fill(update.order.request.instrument.slot as usize, ChartFill {
-            time: update.report.timestamp_ns / 1_000_000,
-            side: if update.order.request.side == Side::Buy { "buy" } else { "sell" },
-            price: fill.price_ticks as f64 * self.units.price_tick,
-            quantity: fill.quantity_lots as f64 * self.units.quantity_lot,
-            order_id: update.order.id.value(),
+        let account = &mut chart.account;
+        let time = update.report.timestamp_ns / 1_000_000;
+        // A fill normally belongs to the candle that is noted next. Only
+        // same_close fills at the end of a candle that was already noted, so
+        // that note is corrected.
+        let mut candle = account.equity.len();
+        if self.fill_at == FillAt::SameClose && candle > 0 && time == self.first_ms + candle as i64 * INTERVAL_MS {
+            candle -= 1;
+            (account.equity[candle], account.cash[candle]) = balance(orders, self.money_scale);
+        }
+        self.error = chart.push_fill(update.order.request.instrument.slot as usize, RecordedFill {
+            time, buy: update.order.request.side == Side::Buy,
+            price: fill.price_ticks as f64 * self.price_tick,
+            quantity: fill.quantity_lots as f64 * self.quantity_lot,
+            order_id: update.order.id.value(), candle: candle as u32,
         }).context("Recording fills").err();
     }
 
     /// Every bar must have been recorded exactly once.
     pub fn is_complete(&self, rows: usize) -> bool {
-        self.bars_seen == rows && self.chart.as_ref().is_none_or(|chart| chart.equity.len() == rows
+        self.bars_seen == rows && self.chart.as_ref().is_none_or(|chart| chart.account.equity.len() == rows && chart.account.cash.len() == rows
             && chart.series.iter().all(|item| item.fast.len() == rows && item.slow.len() == rows && item.signals.len() == rows))
     }
 }
 
+/// The account's equity and cash right now.
+fn balance(orders: &OrderActions<'_>, money_scale: Money) -> (f64, f64) {
+    let balance = orders.portfolio().unwrap().account(0).unwrap();
+    let money = |value: Money| value as f64 / money_scale as f64;
+    (money(balance.equity().unwrap()), money(balance.cash))
+}
+
 impl ChartCapture {
-    fn push_fill(&mut self, slot: usize, fill: ChartFill) -> Result<()> {
-        let fills = &mut self.series[slot].fills;
+    fn push_fill(&mut self, slot: usize, fill: RecordedFill) -> Result<()> {
+        let fills = &mut self.account.fills[slot];
         if fills.len() == fills.capacity() {
             // Both lists exist while the old one is copied, so charge the new one first.
             let old = fills.capacity();
             let new = (old * 2).max(4);
-            self.charge.take(new * size_of::<ChartFill>())?;
+            self.charge.take(new * size_of::<RecordedFill>())?;
             fills.reserve_exact(new - old);
-            self.charge.give_back(old * size_of::<ChartFill>());
+            self.charge.give_back(old * size_of::<RecordedFill>());
         }
         fills.push(fill);
         Ok(())

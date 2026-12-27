@@ -50,8 +50,12 @@ impl OrderStatus {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RejectionReason { Invalid, Risk, InsufficientMargin, InsufficientCash, Venue, Other }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RejectionReason {
+    Invalid, Risk, InsufficientMargin, InsufficientCash, Venue, Other,
+    /// Set by the risk engine. See `risk::RiskLimits`.
+    OrderValueLimit, PositionValueLimit, DailyLossLimit,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Fill {
@@ -177,6 +181,10 @@ impl OrderEngine {
         Ok(())
     }
     pub fn counts(&self) -> (usize, usize) { (self.submitted, self.rejected) }
+    /// Every order sent so far except the first `count`, oldest first.
+    pub(crate) fn sent_after(&self, count: usize) -> impl Iterator<Item = OrderId> + use<> {
+        (count as u64 + 1..=self.submitted as u64).map(OrderId)
+    }
     pub fn flush_archive(&self) -> Result<(), OrderError> {
         if let Some(a) = &self.archive { a.flush()?; }
         Ok(())
@@ -493,6 +501,8 @@ mod tests {
             ReportKind::Rejected(RejectionReason::Risk), ReportKind::Rejected(RejectionReason::Invalid),
             ReportKind::Rejected(RejectionReason::Venue), ReportKind::Rejected(RejectionReason::InsufficientCash),
             ReportKind::Rejected(RejectionReason::InsufficientMargin), ReportKind::Rejected(RejectionReason::Other),
+            ReportKind::Rejected(RejectionReason::OrderValueLimit), ReportKind::Rejected(RejectionReason::PositionValueLimit),
+            ReportKind::Rejected(RejectionReason::DailyLossLimit),
         ];
         let mut ids = Vec::new();
         for i in 0..kinds.len() {
@@ -503,7 +513,7 @@ mod tests {
             ids.push(id);
         }
         assert!(full.enable_compact(&path).is_err());
-        for i in [4, 9, 0, 8, 1, 7, 2, 6, 3, 5] {
+        for i in [4, 9, 0, 12, 8, 1, 10, 7, 2, 6, 11, 3, 5] {
             let id = ids[i];
             if i == 0 {
                 assert_eq!(full.request_cancel(1, id), compact.request_cancel(1, id));
@@ -515,7 +525,7 @@ mod tests {
             assert_eq!(full.apply_report(report), compact.apply_report(report));
             assert_eq!(full.order(id), compact.order(id));
         }
-        assert_eq!(compact.counts(), (10, 6));
+        assert_eq!(compact.counts(), (13, 9));
         assert!(compact.orders().is_empty());
         // Read an older ID while a partial batch is still pending.
         assert_eq!(compact.lookup(ids[0]), full.lookup(ids[0]));

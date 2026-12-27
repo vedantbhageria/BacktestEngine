@@ -215,6 +215,7 @@ fn replay_settings(feed: &impl Feed, mode: &'static str, portfolio: Option<Portf
             ..ExecutionConditions::default()
         },
         portfolio_and_margin: portfolio,
+        risk_limits: Vec::new(),
         communication: CommunicationSettings { timestamps_per_block: shape.timestamps, queue_blocks: shape.blocks, waiting: shape.wait },
     }
 }

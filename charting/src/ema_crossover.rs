@@ -71,7 +71,7 @@ impl Strategy for EmaCrossover {
         }
     }
 
-    fn on_order_update(&mut self, update: &OrderUpdate, _orders: &mut OrderActions<'_>) {
-        if let ReportKind::Fill(fill) = update.report.kind { self.recorder.fill(update, fill); }
+    fn on_order_update(&mut self, update: &OrderUpdate, orders: &mut OrderActions<'_>) {
+        if let ReportKind::Fill(fill) = update.report.kind { self.recorder.fill(update, fill, orders); }
     }
 }

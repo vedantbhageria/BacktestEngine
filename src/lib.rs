@@ -11,6 +11,7 @@ pub mod order;
 pub mod execution;
 pub mod margin;
 pub mod portfolio;
+pub mod risk;
 pub mod sandbox;
 
 mod active_slots;

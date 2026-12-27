@@ -1,7 +1,7 @@
 // The candle chart and its equity curve. State changes only mark a layer as
 // stale, and one animation frame redraws whatever is stale:
 //   candles   grid, candles, averages and markers, when the view or data changes
-//   pointer   crosshair and readout, also when the pointer moves
+//   pointer   crosshair, picked candle and readout, also when the pointer moves
 //   equity    curve, only when the range, data or size changes
 import {PAGE_SIZE,MAX_LEVEL,BUY,SELL} from "./candles.js";
 import {CandleRenderer,FIELDS} from "./renderer.js";
@@ -14,12 +14,12 @@ const MARKER_LEVEL=2; // signals and fills would overlap when zoomed out further
 const TIME_STEPS=[1,2,5,10,15,30,60,120,240,480,720,DAY,2*DAY,5*DAY,10*DAY,30*DAY];
 
 export class Chart{
-  /** `parts` are the page elements. `events` has onLoading, onError and onView. */
+  /** `parts` are the page elements. `events` has onLoading, onError, onView and onPick. */
   constructor(parts,events){
     this.parts=parts;this.events=events;
     this.metrics={gpuDraws:0,uploadedBytes:0,hoverDraws:0,equityDraws:0};
     this.history=null;this.days=7;this.start=0;this.visible=START_BARS;
-    this.hover=null;this.drag=null;this.view=null;this.stale={};this.frame=0;this.trace=null;
+    this.hover=null;this.equityHover=null;this.picked=null;this.drag=null;this.view=null;this.stale={};this.frame=0;this.trace=null;
     this.scratch=new Float32Array(0);
     this.layers=Object.fromEntries(["grid","marks","pointer","equity"].map(name=>[name,{canvas:parts[name],context:parts[name].getContext("2d")}]));
     this.box={w:0,h:0};this.equityBox={w:0,h:0};
@@ -31,7 +31,7 @@ export class Chart{
       this.invalidate("candles","equity");
     });
     this.observer.observe(parts.pointer);this.observer.observe(parts.equity);
-    this.listen(parts.pointer);
+    this.listen(parts.pointer);this.listenEquity(parts.equity);
   }
 
   get rangeStart(){return Math.max(0,this.history.rows-this.days*DAY);}
@@ -55,6 +55,12 @@ export class Chart{
     this.start=Math.min(this.history.rows-this.visible,Math.max(this.rangeStart,start));
     this.invalidate();
   }
+  /** Marks a candle on both charts and moves to it. `null` removes the mark. */
+  mark(row){
+    this.picked=row;
+    if(row!==null&&row>=this.rangeStart&&(row<this.start||row>=this.start+this.visible))this.setView(row-this.visible/2,this.visible);
+    this.invalidate("pointer");
+  }
   /** Moves by a share of the visible width. */
   pan(share){this.setView(this.start+share*this.visible,this.visible);}
   zoom(factor,anchor=.5){
@@ -74,7 +80,7 @@ export class Chart{
       }
       if(stale.equity)this.drawEquity();
       this.drawPointer();
-      this.placeWindow();
+      this.placeMarks();
     });
   }
   prepare(layer,{w,h}){
@@ -96,7 +102,8 @@ export class Chart{
     const grid=this.prepare("grid",this.box), marks=this.prepare("marks",this.box);
     const dpr=this.sizeCanvas(this.parts.gpu,w,h);
     const plot={left:8,right:w-AXIS,top:26,bottom:h-Math.max(56,h*.18),floor:h-20};
-    if(!history){this.view=null;this.renderer.draw(marks,{w,h,dpr},plot,0,this.scratch,0);return;}
+    // A saved run without its charts has no instrument.
+    if(!history?.symbol){this.view=null;this.renderer.draw(marks,{w,h,dpr},plot,0,this.scratch,0);return;}
 
     // Merge candles until each is at least a pixel wide, so the work per frame
     // depends on the screen and not on the length of the history.
@@ -235,27 +242,39 @@ export class Chart{
     const context=this.prepare("pointer",this.box);
     if(!view){readout.textContent="";return;}
     this.metrics.hoverDraws++;
-    const {plot,history,span,level}=view, hover=this.hover;
+    const {plot,history,span,level}=view, hover=this.hover, x=bar=>plot.left+((bar+.5)*span-view.start)*view.step;
+    const label=(text,left,top,width)=>{
+      context.fillStyle=colors.label;context.fillRect(left,top,width,18);
+      context.fillStyle=colors.strong;context.fillText(text,left+6,top+13);
+    };
+    const timeLabel=(row,at)=>label(stamp(history.time(row)),Math.min(plot.right-78,Math.max(plot.left,at-39)),plot.floor+2,78);
+    const picked=this.picked===null?NaN:x(Math.floor(this.picked/span));
+    if(picked>=plot.left&&picked<=plot.right){
+      context.strokeStyle=colors.strong;context.beginPath();context.moveTo(picked,plot.top);context.lineTo(picked,plot.floor);context.stroke();
+      timeLabel(this.picked,picked);
+    }
     let bar=view.lastBar;
-    if(hover&&hover.x>=plot.left&&hover.x<=plot.right&&hover.y>=plot.top&&hover.y<=plot.floor){
-      bar=Math.min(bar,Math.max(view.firstBar,Math.floor((view.start+(hover.x-plot.left)/view.step)/span)));
-      const at=plot.left+((bar+.5)*span-view.start)*view.step;
+    if(hover&&this.inPlot(hover)){
+      bar=this.barAt(hover.x);
+      const at=x(bar);
       context.strokeStyle=colors.text;context.setLineDash([3,4]);context.beginPath();
       context.moveTo(at,plot.top);context.lineTo(at,plot.floor);
       if(hover.y<plot.bottom){context.moveTo(plot.left,hover.y);context.lineTo(plot.right,hover.y);}
       context.stroke();context.setLineDash([]);
-      const label=(text,left,top,width)=>{
-        context.fillStyle=colors.label;context.fillRect(left,top,width,18);
-        context.fillStyle=colors.strong;context.fillText(text,left+6,top+13);
-      };
       if(hover.y<plot.bottom)label(price(view.hi-(hover.y-plot.top)/(plot.bottom-plot.top)*(view.hi-view.lo)),plot.right+1,hover.y-9,AXIS-1);
-      label(stamp(history.time(bar*span)),Math.min(plot.right-78,Math.max(plot.left,at-39)),plot.floor+2,78);
+      timeLabel(bar*span,at);
     }
     const perPage=PAGE_SIZE/span, page=history.pages[Math.floor(bar/perPage)];
     if(!page){readout.textContent="";return;}
     const bars=page.level(level), i=bar%perPage, average=value=>value===value?price(value):"not ready";
     readout.textContent=stamp(history.time(bar*span))+"   O "+price(bars.open[i])+"   H "+price(bars.high[i])+"   L "+price(bars.low[i])+
-      "   C "+price(bars.close[i])+"   EMA "+average(bars.ema_fast[i])+" / "+average(bars.ema_slow[i])+"   Vol "+number(bars.volume[i]);
+      "   C "+price(bars.close[i])+"   EMA "+average(bars.ema_fast[i])+" / "+average(bars.ema_slow[i])+"   Equity "+number(bars.equity[i])+"   Vol "+number(bars.volume[i]);
+  }
+  inPlot({x,y}){const {plot}=this.view;return x>=plot.left&&x<=plot.right&&y>=plot.top&&y<=plot.floor;}
+  /** The drawn candle under a position. Zoomed out, it covers several minutes. */
+  barAt(x){
+    const {plot,start,step,span,firstBar,lastBar}=this.view;
+    return Math.min(lastBar,Math.max(firstBar,Math.floor((start+(x-plot.left)/step)/span)));
   }
 
   drawEquity(){
@@ -278,13 +297,29 @@ export class Chart{
     for(const [row,value] of points)context.lineTo(left+row/Math.max(1,overview.rows-1)*(right-left),y(value));
     context.strokeStyle=colors.equity;context.lineWidth=1.3;context.stroke();
   }
-  /** Marks the visible candles on the equity curve without redrawing it. */
-  placeWindow(){
-    const mark=this.parts.window, width=this.equityBox.w-AXIS-8;
-    mark.hidden=!this.history||width<20;
-    if(mark.hidden)return;
-    const share=width/this.rangeRows;
-    mark.style.transform="translateX("+(8+(this.start-this.rangeStart)*share)+"px) scaleX("+Math.max(2,this.visible*share)+")";
+  /** Marks the visible candles, the picked one and the pointer on the equity curve without redrawing it. */
+  placeMarks(){
+    const {window:visible,pick,cursor,note}=this.parts, {history}=this, width=this.equityBox.w-AXIS-8;
+    const point=this.equityHover===null?null:this.equityPoint(this.equityHover);
+    const rows=history?.overviews.get(this.days)?.rows;
+    const text=point?number(point[1])+" at "+stamp(history.time(this.rangeStart+point[0])):rows?whole(rows)+" candles":"";
+    if(note.textContent!==text)note.textContent=text;
+    visible.hidden=!history?.symbol||width<20;
+    if(!visible.hidden){
+      const share=width/this.rangeRows;
+      visible.style.transform="translateX("+(8+(this.start-this.rangeStart)*share)+"px) scaleX("+Math.max(2,this.visible*share)+")";
+    }
+    for(const [line,row] of [[pick,history&&this.picked!==null?this.picked-this.rangeStart:-1],[cursor,point?point[0]:-1]]){
+      line.hidden=row<0||width<20;
+      if(!line.hidden)line.style.transform="translateX("+(8+row/Math.max(1,this.rangeRows-1)*width)+"px)";
+    }
+  }
+  /** The drawn point of the equity curve nearest to a position, as row in range and value. */
+  equityPoint(x){
+    const points=this.history?.overviews.get(this.days)?.equity, width=this.equityBox.w-AXIS-8;
+    if(!points?.length||width<20)return null;
+    const row=(x-8)/width*(this.rangeRows-1);
+    return points.reduce((best,point)=>Math.abs(point[0]-row)<Math.abs(best[0]-row)?point:best);
   }
 
   listen(area){
@@ -300,17 +335,35 @@ export class Chart{
     area.addEventListener("pointerdown",event=>{
       if(!this.history||event.button!==0)return;
       area.setPointerCapture(event.pointerId);
-      this.drag={x:event.clientX,start:this.start};area.classList.add("dragging");
+      this.drag={x:event.clientX,start:this.start,moved:false};
     });
     area.addEventListener("pointermove",event=>{
+      const {drag}=this;
       this.hover={x:event.offsetX,y:event.offsetY};
-      if(this.drag)this.setView(this.drag.start+(this.drag.x-event.clientX)*this.visible/(this.box.w-AXIS-8),this.visible);
+      if(drag&&Math.abs(event.clientX-drag.x)>3){drag.moved=true;area.classList.add("dragging");}
+      if(drag?.moved)this.setView(drag.start+(drag.x-event.clientX)*this.visible/(this.box.w-AXIS-8),this.visible);
       else this.invalidate("pointer");
     });
     const release=()=>{this.drag=null;area.classList.remove("dragging");};
-    area.addEventListener("pointerup",release);area.addEventListener("pointercancel",release);area.addEventListener("lostpointercapture",release);
+    area.addEventListener("pointerup",event=>{
+      const at={x:event.offsetX,y:event.offsetY}, clicked=this.drag&&!this.drag.moved;
+      release();
+      // A merged candle ends with its last minute.
+      if(clicked&&this.view&&this.inPlot(at))this.events.onPick(Math.min(this.history.rows,(this.barAt(at.x)+1)*this.view.span)-1);
+    });
+    area.addEventListener("pointercancel",release);area.addEventListener("lostpointercapture",release);
     area.addEventListener("pointerleave",()=>{this.hover=null;this.invalidate("pointer");});
     area.addEventListener("dblclick",()=>this.latest());
+  }
+  /** Pointing at the curve reads its nearest point. Clicking picks that candle. */
+  listenEquity(area){
+    const hover=x=>{this.equityHover=x;this.invalidate("pointer");};
+    area.addEventListener("pointermove",event=>hover(event.offsetX));
+    area.addEventListener("pointerleave",()=>hover(null));
+    area.addEventListener("click",event=>{
+      const point=this.equityPoint(event.offsetX);
+      if(point)this.events.onPick(this.rangeStart+point[0]);
+    });
   }
   destroy(){
     this.observer.disconnect();

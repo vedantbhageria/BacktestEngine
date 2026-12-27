@@ -1,23 +1,18 @@
 // One strategy or chart window: its controls, its latest run and its chart.
 import {engine,runBacktest} from "./engine.js";
-import {historyOf} from "./candles.js";
+import {AccountPanel} from "./account.js";
+import {History,historyOf} from "./candles.js";
 import {Chart} from "./chart.js";
-import {date,number,percent,price,signed,stamp,whole} from "./format.js";
+import {FILL_AT,date,number,percent,price,signed,stamp,tableRow,whole} from "./format.js";
 
 const RUN_FIELDS=["run","symbol","fast","slow","quantity","start-date","end-date","capture"];
-const FILL_AT={next_open:"Next candle open",next_close:"Next candle close"};
 let serial=0;
 
 const options=names=>names.map(name=>new Option(name,name));
-function row(cells){
-  const tr=document.createElement("tr");
-  for(const cell of cells)tr.insertCell().textContent=cell;
-  return tr;
-}
 
 export class Workspace{
-  /** `source` opens another chart of a finished run. Call `begin` once the page holds it. */
-  constructor({source=null,symbol=null}={},onChange){
+  /** `source` opens another chart of a finished run, and `saved` a run from disk. Call `begin` once the page holds it. */
+  constructor({source=null,saved=null,symbol=null}={},onChange){
     this.id=++serial;this.onChange=onChange;
     this.chartOnly=!!source;this.name=(source?"Chart ":"Strategy ")+this.id;
     this.root=document.getElementById("workspace-template").content.firstElementChild.cloneNode(true);
@@ -27,13 +22,16 @@ export class Workspace{
     const {parts}=this;
     parts["instance-name"].textContent=source?this.name+" of "+source.name:this.name;
     this.chart=new Chart({grid:parts["chart-grid"],gpu:parts["chart-gpu"],marks:parts["chart-annotations"],pointer:parts.chart,
-      equity:parts.equity,window:parts["equity-window"],readout:parts.readout},{
-      onLoading:value=>this.setLoading(value),onError:error=>this.fail(error),onView:text=>{parts.window.textContent=text;}});
+      equity:parts.equity,window:parts["equity-window"],pick:parts["equity-pick"],cursor:parts["equity-cursor"],note:parts["equity-range"],readout:parts.readout},{
+      onLoading:value=>this.setLoading(value),onError:error=>this.fail(error),onView:text=>{parts.window.textContent=text;},onPick:row=>this.lookBack(row)});
+    this.account=new AccountPanel(parts,row=>this.lookBack(row));
     this.root.classList.toggle("chart-only",this.chartOnly);
     this.applyDefaults(symbol);
+    if(saved)this.applyRun(saved);
     this.listen();
     this.begin=()=>{
       if(source)this.accept(source.result,source.shown);
+      else if(saved)this.accept(saved,saved.symbols[0]);
       else if(symbol)this.start();
       else this.say("Set up the strategy, then press Run.");
     };
@@ -47,6 +45,13 @@ export class Workspace{
     parts["chart-symbol"].value=engine.symbols.includes(symbol)?symbol:engine.symbols[0];
     parts.fast.value=strategy.fast;parts.slow.value=strategy.slow;
     parts.quantity.step=parts.quantity.min=instrument.quantity_lot;parts.quantity.value=strategy.quantity;
+  }
+  /** Fills in the settings of a finished run, so that Run repeats it. */
+  applyRun(run){
+    const {parts}=this;
+    parts.symbol.value=run.symbols.length===1?run.symbols[0]:"ALL";
+    parts.fast.value=run.fast;parts.slow.value=run.slow;parts.quantity.value=run.quantity;
+    parts["start-date"].value=date(run.first_open_ms);parts["end-date"].value=date(run.last_open_ms);
   }
   listen(){
     const {parts,chart}=this;
@@ -94,10 +99,12 @@ export class Workspace{
     finally{
       clearInterval(timer);
       this.running=false;this.setBusy(false);
-      parts["compute-time"].textContent=this.result?number(this.result.compute_ms)+" ms":"";
+      this.showTime();
       this.onChange();
     }
   }
+  /** A saved run was not calculated now, so it has no time. */
+  showTime(){this.parts["compute-time"].textContent=this.result?.compute_ms?number(this.result.compute_ms)+" ms":"";}
   setBusy(value){
     for(const name of RUN_FIELDS)this.parts[name].disabled=value;
     this.parts.run.textContent=value?"Running":"Run";
@@ -108,20 +115,37 @@ export class Workspace{
   async accept(result,symbol){
     const {parts}=this;
     this.result=result;this.shown=null;this.request++;
-    parts["compute-time"].textContent=number(result.compute_ms)+" ms";
+    this.showTime();
     this.root.classList.toggle("summary-only",result.summary_only);
+    this.root.classList.toggle("account-only",!!result.curve);
     this.showSummary();
+    this.chart.picked=null;this.account.reset(result.summary_only?null:result);
     if(result.summary_only){
       const holdings=result.symbols.map((name,index)=>[name,result.positions[index]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
       parts["position-count"].textContent=result.summary.open_positions+" open of "+holdings.length;
-      parts.positions.replaceChildren(...holdings.map(([name,quantity])=>row([name,number(quantity,3)])));
+      parts.positions.replaceChildren(...holdings.map(([name,quantity])=>tableRow([name,number(quantity,3)])));
       this.chart.clear();this.succeed("Summary ready");
+      return;
+    }
+    if(result.curve){
+      // Only the account is left, which belongs to no single instrument.
+      const history=new History(result,null);
+      history.overviews.set(Infinity,{rows:history.rows,equity:result.curve});
+      this.chart.show(history,Infinity);this.succeed("Saved run");
+      this.lookBack(history.rows-1);
       return;
     }
     parts["chart-symbol"].replaceChildren(...options(result.symbols));
     if(this.chartOnly){parts["start-date"].value=date(result.first_open_ms);parts["end-date"].value=date(result.last_open_ms);}
     await this.open(result.symbols.includes(symbol)?symbol:result.symbols[0]);
+    if(result.save_error&&this.result===result&&!this.closed){
+      parts.problem.textContent="This run is not saved. "+result.save_error;parts.problem.hidden=false;
+    }
   }
+  /** Shows the account at the end of one candle and marks that candle. */
+  lookBack(row){this.chart.mark(row);this.account.show(row);}
+  /** Charts exist while the engine has the whole run in memory. */
+  get chartable(){return !!this.result?.run_id&&!this.result.curve;}
 
   /** Switches the chart. If several are requested, the last one wins. */
   async open(symbol,days=this.days){
@@ -147,9 +171,8 @@ export class Workspace{
     parts.position.textContent=number(history.position,3);
     const overview=history.overviews.get(days);
     parts["fill-count"].textContent=whole(overview.fill_count)+" in range";
-    parts["equity-range"].textContent=whole(overview.rows)+" candles";
     parts.fills.replaceChildren(...overview.recent_fills.toReversed().map(fill=>{
-      const line=row([stamp(fill.time),fill.side==="buy"?"Buy":"Sell",price(fill.price),number(fill.quantity,3)]);
+      const line=tableRow([stamp(fill.time),fill.side==="buy"?"Buy":"Sell",price(fill.price),number(fill.quantity,3)]);
       line.cells[1].className=fill.side;
       return line;
     }));
@@ -162,18 +185,18 @@ export class Workspace{
   }
   /** Shows an instrument of this run, or runs the strategy on a new one. */
   openSymbol(symbol){
-    if(this.result?.run_id&&this.result.symbols.includes(symbol))this.open(symbol);
+    if(this.chartable&&this.result.symbols.includes(symbol))this.open(symbol);
     else if(this.chartOnly)this.setStatus(symbol+" is not in this run",true);
     else if(!this.running){this.parts.symbol.value=symbol;this.parts["chart-symbol"].value=symbol;this.start();}
   }
   /** The next instrument of this run, for the up and down keys. */
   step(by){
-    const symbols=this.result?.run_id?this.result.symbols:[], at=symbols.indexOf(this.parts["chart-symbol"].value);
+    const symbols=this.chartable?this.result.symbols:[], at=symbols.indexOf(this.parts["chart-symbol"].value);
     if(symbols[at+by])this.open(symbols[at+by]);
   }
 
   showSummary(){
-    const {parts,result}=this, {summary,sandbox:{execution,account}}=result, gain=summary.final_equity-summary.initial_equity;
+    const {parts,result}=this, {summary,sandbox:{execution,account,risk}}=result, gain=summary.final_equity-summary.initial_equity;
     parts.title.textContent=result.summary_only?"":parts.title.textContent;
     parts["fast-label"].textContent=result.fast;parts["slow-label"].textContent=result.slow;
     const from=date(result.first_open_ms), through=date(result.last_open_ms);
@@ -184,13 +207,16 @@ export class Workspace{
     parts.return.className=gain>=0?"positive":"negative";
     const values={"total-bars":whole(result.total_bars),initial:number(summary.initial_equity),cash:number(summary.cash),
       "open-positions":whole(summary.open_positions),signals:whole(summary.signals),orders:whole(summary.orders)+" / "+whole(summary.fills),
-      rejected:whole(summary.rejected_orders),fees:number(summary.fees)};
+      rejected:whole(summary.rejected_orders)+(summary.risk_rejections?" ("+whole(summary.risk_rejections)+" by risk limits)":""),fees:number(summary.fees)};
     for(const [name,value] of Object.entries(values))parts[name].textContent=value;
     const sandbox=[["Orders fill at",FILL_AT[execution.fill_at]??execution.fill_at],["Spread",percent(execution.spread_percent)],
       ["Slippage",percent(execution.slippage_percent)],["Commission",percent(account.fee_percent)],
       ["Share of volume",percent(execution.volume_participation_percent)]];
     if(execution.latency_ms)sandbox.push(["Latency",execution.latency_ms+" ms"]);
     if(account.margin!=="cash")sandbox.push(["Margin",percent(account.initial_margin_percent)+" / "+percent(account.maintenance_margin_percent)]);
+    if(risk.max_order_value)sandbox.push(["Largest order",number(risk.max_order_value)+" "+account.currency]);
+    if(risk.max_position_value)sandbox.push(["Largest position",number(risk.max_position_value)+" "+account.currency]);
+    if(risk.max_daily_loss_percent)sandbox.push(["Largest daily loss",percent(risk.max_daily_loss_percent)]);
     parts.sandbox.replaceChildren(...sandbox.flatMap(([name,value])=>{
       const term=document.createElement("dt"), detail=document.createElement("dd");
       term.textContent=name;detail.textContent=value;
@@ -199,7 +225,10 @@ export class Workspace{
   }
 
   /** The engine is back. Continue with whatever was missing. */
-  resume(){if(this.shown){this.parts.problem.hidden=true;this.setStatus("Ready");}this.chart.invalidate();}
+  resume(){
+    if(this.shown||this.result&&!this.chartable){this.parts.problem.hidden=true;this.setStatus("Ready");}
+    this.chart.invalidate();
+  }
   close(){this.closed=true;this.chart.destroy();this.root.remove();}
 
   // Used by the benchmarks in charting/benchmarks.

@@ -4,7 +4,8 @@ use anyhow::{Context, Result, ensure};
 use backtest_engine::market::{InstrumentId, MarketDefinition, MarketRegistry};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use crate::candles::{self, Source};
+use std::time::SystemTime;
+use crate::candles::{self, INTERVAL_MS, Source};
 use crate::control_panel::{DataSettings, RunPlan};
 
 pub const ALL: &str = "ALL";
@@ -41,6 +42,15 @@ impl DataManager {
         }).collect::<Result<Vec<_>>>()?;
         MarketData::new(self.market.clone(), symbols, candles)
     }
+
+    /// An instrument's closing price in a candle of a saved run. `modified` is
+    /// when the candle file was last changed before that run.
+    pub fn close_at(&self, symbol: &str, opened_ms: i64, modified: SystemTime) -> Result<f64> {
+        let path = self.files.get(symbol).context("No candle file in data.folder")?;
+        let source = Source::open(path, (opened_ms, opened_ms + INTERVAL_MS))?;
+        ensure!(source.modified == modified, "The candle file changed after this run");
+        source.close(0)
+    }
 }
 
 impl MarketData {
@@ -52,6 +62,7 @@ impl MarketData {
     }
 
     pub fn rows(&self) -> usize { self.candles[0].rows }
+    pub fn first_ms(&self) -> i64 { self.candles[0].first_ms }
     pub fn total_bars(&self) -> usize { self.rows() * self.candles.len() }
     pub fn instruments(&self) -> Vec<InstrumentId> { (0..self.candles.len()).map(|slot| InstrumentId::new(0, slot as u32)).collect() }
 

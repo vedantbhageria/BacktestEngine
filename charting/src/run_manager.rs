@@ -1,20 +1,25 @@
-//! Takes a run request through every stage and keeps chartable results.
-//! Each run writes its plan, progress and outcome to the log.
+//! Takes a run request through every stage, keeps chartable results and saves
+//! their account history. Each run writes its plan, progress and outcome to
+//! the log.
 
+use anyhow::Context;
 use serde::Serialize;
+use serde_json::Value;
 use std::fmt::Display;
 use std::io::Write;
 use std::num::NonZeroUsize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use crate::candles::INTERVAL_NS;
-use crate::control_panel::{ControlPanel, RunRequest, SandboxDials};
+use std::time::{Duration, Instant};
+use crate::account_history::Moment;
+use crate::candles::INTERVAL_MS;
+use crate::control_panel::{ControlPanel, RunRequest, SandboxDials, StrategyName};
 use crate::data_manager::DataManager;
 use crate::recorder::{Recorder, StoredRun, capture_bytes};
 use crate::replay::Summary;
 use crate::results::{MIB, ResultStore};
 use crate::sandbox_builder;
+use crate::saved_runs::{self, SavedRuns};
 use crate::stage::{At, Stage, Staged};
 use crate::strategy_manager;
 
@@ -22,14 +27,15 @@ pub struct RunManager {
     pub panel: ControlPanel,
     pub data: DataManager,
     pub results: Arc<ResultStore<StoredRun>>,
+    pub saved: SavedRuns,
     slots: RunSlots,
     sequence: AtomicU64,
 }
 
+/// What a backtest used and what came out. Equal backtests have equal details.
 #[derive(Serialize)]
-struct RunResponse<'a> {
-    run_id: Option<&'a str>,
-    summary_only: bool,
+struct RunDetails<'a> {
+    strategy: StrategyName,
     positions: &'a [f64],
     symbols: &'a [String],
     fast: usize,
@@ -41,7 +47,6 @@ struct RunResponse<'a> {
     total_bars: usize,
     instrument_count: usize,
     slippage_percent: f64,
-    compute_ms: f64,
     summary: &'a Summary,
     sandbox: &'a SandboxDials,
 }
@@ -59,7 +64,8 @@ impl RunManager {
             limit => limit,
         };
         let results = ResultStore::new(engine.chart_result_mb * MIB, Duration::from_secs(engine.result_wait_seconds));
-        Self { slots: RunSlots { active: Mutex::new(0), available: Condvar::new(), limit }, results, panel, data, sequence: AtomicU64::new(1) }
+        let saved = SavedRuns::new(&panel.settings.data.runs_folder);
+        Self { slots: RunSlots { active: Mutex::new(0), available: Condvar::new(), limit }, results, saved, panel, data, sequence: AtomicU64::new(1) }
     }
 
     /// Run a backtest and return its JSON response.
@@ -86,34 +92,70 @@ impl RunManager {
             Some(self.results.reserve(bytes).at(Stage::Results)?.with_spare(spare))
         };
         let money_scale = sandbox_builder::money_scale(&plan.sandbox).at(Stage::Sandbox)?;
-        let recorder = Recorder::new(&data, &plan.sandbox.instrument, money_scale, charge);
+        let recorder = Recorder::new(&data, &plan.sandbox, money_scale, charge);
         let scratch = plan.engine.scratch_folder.join(format!("orders-{}-{number}.bin", std::process::id()));
         let mut run = strategy_manager::run(&plan, data, recorder, &scratch)?;
         let compute_ms = elapsed();
-        log(name, "replay", format_args!("{} signals, {} orders, {} rejected, {} fills, final equity {:.2}, {compute_ms:.1} ms",
-            run.summary.signals, run.summary.orders, run.summary.rejected_orders, run.summary.fills, run.summary.final_equity));
+        log(name, "replay", format_args!("{} signals, {} orders, {} rejected ({} by risk limits), {} fills, final equity {:.2}, {compute_ms:.1} ms",
+            run.summary.signals, run.summary.orders, run.summary.rejected_orders, run.summary.risk_rejections, run.summary.fills, run.summary.final_equity));
 
-        let chart = run.recorder.chart.take();
-        let unique = SystemTime::now().duration_since(UNIX_EPOCH).at(Stage::Results)?.as_nanos();
-        let run_id = format!("{unique}-{number}");
         let source = &run.data.candles[0];
-        let response = serde_json::to_vec(&RunResponse {
-            run_id: chart.is_some().then_some(run_id.as_str()), summary_only: plan.summary_only,
-            positions: &run.positions, symbols: &run.data.symbols,
+        let details = serde_json::to_value(RunDetails {
+            strategy: plan.strategy.name, positions: &run.positions, symbols: &run.data.symbols,
             fast: plan.strategy.fast, slow: plan.strategy.slow, quantity: plan.strategy.quantity,
-            interval_ms: INTERVAL_NS / 1_000_000, first_open_ms: source.first_ms, last_open_ms: source.time_ms(source.rows - 1),
+            interval_ms: INTERVAL_MS, first_open_ms: source.first_ms, last_open_ms: source.time_ms(source.rows - 1),
             total_bars: run.data.total_bars(), instrument_count: run.data.symbols.len(),
-            slippage_percent: plan.sandbox.execution.slippage_percent, compute_ms, summary: &run.summary, sandbox: &plan.sandbox,
+            slippage_percent: plan.sandbox.execution.slippage_percent, summary: &run.summary, sandbox: &plan.sandbox,
         }).at(Stage::Results)?;
-        if let Some(chart) = chart {
-            let mut stored = StoredRun { data: run.data, series: chart.series, equity: chart.equity, positions: run.positions, charge: chart.charge };
+        let (mut run_id, mut save_error) = (None, None);
+        if let Some(chart) = run.recorder.chart.take() {
+            let text = details.to_string();
+            let id = saved_runs::name(details["strategy"].as_str().unwrap(), &text, &run.data).at(Stage::Results)?;
+            let began = Instant::now();
+            // A full disk must not cost the user a finished run.
+            match self.saved.save(&id, &text, &run.data, &chart.account) {
+                Ok(Some(saved)) => log(name, "saved", format_args!("{}{}, {:.1} ms", saved.folder.display(),
+                    if saved.before { " (an equal run was already there)" } else { "" }, began.elapsed().as_secs_f64() * 1000.0)),
+                Ok(None) => {}
+                Err(error) => { log(name, "not saved", format_args!("{error:#}")); save_error = Some(format!("{error:#}")); }
+            }
+            let mut stored = StoredRun { data: run.data, series: chart.series, account: chart.account, positions: run.positions, charge: chart.charge };
             let bytes = stored.allocated_bytes();
             stored.charge.settle(bytes).at(Stage::Results)?;
-            self.results.insert(run_id, stored, bytes);
+            self.results.insert(id.clone(), stored, bytes);
+            run_id = Some(id);
             let usage = self.results.usage();
             log(name, "results", format_args!("{} stored, {:.1} of {} MiB used, {} evicted", usage.runs,
                 usage.used as f64 / MIB as f64, self.results.limit() / MIB, usage.evicted));
         }
+        let mut response = details;
+        response["run_id"] = run_id.into();
+        response["summary_only"] = plan.summary_only.into();
+        response["compute_ms"] = compute_ms.into();
+        response["save_error"] = save_error.into();
+        serde_json::to_vec(&response).at(Stage::Results)
+    }
+
+    /// The account at the end of one candle. A run in memory answers at once.
+    /// For any other run the saved files are read, and nothing of them is kept.
+    pub fn account_at(&self, id: &str, candle: usize) -> anyhow::Result<Moment> {
+        if let Some(run) = self.results.get(id) {
+            return run.account.at(candle, &run.data.symbols, |slot| run.data.candles[slot].close(candle));
+        }
+        let run = self.saved.load(id)?;
+        run.account.at(candle, &run.symbols, |slot|
+            self.data.close_at(&run.symbols[slot], run.first_ms + candle as i64 * INTERVAL_MS, run.candle_files[slot]))
+    }
+
+    /// A saved run, in the form of its first response. When its charts are no
+    /// longer in memory, it brings its whole equity curve instead.
+    pub fn reopen(&self, id: &str) -> anyhow::Result<Value> {
+        let run = self.saved.load(id)?;
+        let curve = self.results.get(id).is_none().then(|| run.account.curve(0..run.account.equity.len()));
+        let mut response = Value::Object(run.details);
+        response["run_id"] = id.into();
+        response["summary_only"] = false.into();
+        response["curve"] = serde_json::to_value(curve).context("Equity curve")?;
         Ok(response)
     }
 }

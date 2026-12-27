@@ -206,9 +206,13 @@ button.box[aria-pressed=true] span,button.box[aria-pressed=true] .tag{color:inhe
                 <div class="wire share"></div>
                 <button class="box" data-id="strategy"><b>Step 3: your strategy</b><span>did the averages cross?</span></button>
                 <div class="wire note">buy or sell</div>
-                <button class="box" data-id="cash"><b>Step 4: cash check</b><span>can the account afford it?</span></button>
+                <button class="box" data-id="risk"><b>Step 4: risk check</b><span>is it within your limits?</span></button>
+                <div class="wire note"></div>
+                <button class="box" data-id="cash"><b>Step 5: cash check</b><span>can the account afford it?</span></button>
+                <div class="wire note">only if you turn step 6 on</div>
+                <button class="box" data-id="again"><b>Step 6: exchange again</b><span>fills the new order at this close</span></button>
               </div>
-              <p class="loop-note">the order waits for the next opening price</p>
+              <p class="loop-note">orders that did not fill wait for the next price</p>
             </div>
           </div>
           <div>
@@ -221,7 +225,7 @@ button.box[aria-pressed=true] span,button.box[aria-pressed=true] .tag{color:inhe
             <div class="worker">
               <h3>The one worker repeats this for every candle</h3>
               <div class="loop">
-                <div class="box theirs" data-twin="exchange"><b>Step 1: pretend exchange</b><span>tries the open, high, low and close</span></div>
+                <div class="box theirs" data-twin="exchange again"><b>Step 1: pretend exchange</b><span>tries the open, high, low and close</span></div>
                 <div class="wire share"></div>
                 <div class="box theirs" data-twin="prices"><b>Step 2: data engine</b><span>receives the candle</span></div>
                 <div class="wire">copies the candle in</div>
@@ -233,7 +237,7 @@ button.box[aria-pressed=true] span,button.box[aria-pressed=true] .tag{color:inhe
                 <div class="wire note">buy or sell</div>
                 <div class="box green theirs" data-twin="queue cash"><b>FIFO queue for orders</b><span>they wait until step 4 ends</span></div>
                 <div class="wire note"></div>
-                <div class="box theirs" data-twin="cash"><b>Step 5: risk check</b><span>is this order allowed?</span></div>
+                <div class="box theirs" data-twin="risk cash"><b>Step 5: risk check</b><span>is this order allowed?</span></div>
               </div>
               <p class="loop-note">the order fills at this candle's close</p>
             </div>
@@ -276,7 +280,7 @@ button.box[aria-pressed=true] span,button.box[aria-pressed=true] .tag{color:inhe
               <div class="wire note"></div>
               <button class="box" data-id="run"><b>One backtest</b><span>the three workers</span></button>
               <div class="wire share">results stay in place</div>
-              <button class="box" data-id="results"><b>Finished results</b><span>kept in memory for the charts</span></button>
+              <button class="box" data-id="results"><b>Finished results</b><span>charts in memory, account on disk</span></button>
             </div>
             <p class="loop-note" style="text-align:left;margin-left:12px">The part you are looking at is copied to the window.</p>
           </div>
@@ -380,9 +384,9 @@ prices:{t:'Step 1: latest prices',v:'better',line:'Lighter, and you choose how m
     ['=','Looking back is not free. Keeping the last 50 candles of 100 instruments made a 3.1 second run take 4.0 seconds. If a strategy does not use it, there is no measurable cost.']],
   proof:'Read from both source codes. The cost was measured in your engine only.'},
 exchange:{t:'Step 2: pretend exchange',v:'worse',line:'Realistic timing, but only two kinds of order',
-  what:'No real exchange is involved, so this step plays its part. It takes orders that were already waiting and tries them against the new price. An order decided when one candle ends fills at the next opening price. Your spread, slippage and share-of-volume settings are applied here. It can also fill orders from ticks, from the best buy and sell quotes, or by working through an order book.',
+  what:'No real exchange is involved, so this step plays its part. It takes orders that were already waiting and tries them against the new price. An order decided when one candle ends normally fills at the next opening price. A limit order is tried again with every later candle, until the price gets there or your strategy cancels it. Your spread, slippage and share-of-volume settings are applied here. It can also fill orders from ticks, from the best buy and sell quotes, or by working through an order book.',
   twin:'Its own pretend exchange. It runs first, before the strategy sees the candle.',
-  points:[['+','Filling at the next opening price is built in, so a strategy cannot trade at a price it has only just seen. Nautilus has no setting for this. In our test it filled at the close of the candle the strategy had just looked at.'],
+  points:[['+','Unless you turn on step 6, a new order waits for the next opening price, so a strategy cannot trade at a price it has only just seen. Nautilus has no setting for this. In our test it filled at the close of the candle the strategy had just looked at.'],
     ['=','Both can fill from candles, ticks, quotes or an order book. Yours has been checked on quotes and order books with small tests only.'],
     ['−','It handles two kinds of order: market and limit. Nautilus has nine, including stop and trailing stop orders.'],
     ['−','Nautilus walks through each candle\'s open, high, low and close as separate steps. That matters for orders that trigger in the middle of a candle.']],
@@ -394,20 +398,33 @@ account:{t:'Account',v:'same',line:'Same result to the cent, for simple buying a
     ['=','Both keep money as whole numbers of tiny units, so small rounding errors do not pile up.'],
     ['−','Yours cannot yet handle funding payments on futures or forced liquidation. Nautilus can.']],
   proof:'The final value was measured in both engines.'},
-strategy:{t:'Step 3: your strategy',v:'mixed',line:'Sees the whole market at once, but is less flexible',
+strategy:{t:'Step 3: your strategy',v:'better',line:'Sees the whole market at once',
   what:'Your strategy gets its turn at every finished candle, or at every tick when you use ticks. It looks at the latest data and the ready-made averages. If the fast average crossed above the slow one it asks to buy, and if it crossed below it asks to sell.',
   twin:'A message bus finds out who wants the candle, then the strategy sees that single candle.',
-  points:[['+','It sees every instrument for the same minute together. That suits strategies that compare or rank instruments. Nautilus shows one candle at a time, so the strategy has to collect them first.'],
-    ['−','Strategies must be written in Rust and built into the app, and there is only one so far. Nautilus strategies can be written in Python.'],
-    ['−','A Nautilus strategy can later trade live through its exchange connections. Yours has no live connection yet.']],
+  points:[['+','It sees every instrument for the same minute together. That suits strategies that compare or rank instruments. Nautilus shows one candle at a time, so the strategy has to collect them first.']],
   proof:'Read from both source codes.'},
-cash:{t:'Step 4: cash check',v:'worse',line:'Covers the money, but checks fewer things',
-  what:'Before an order is accepted, the account sets aside enough cash for it. For a purchase, the cash is checked again when the order fills, in case the price moved. The order then waits for the next opening price.',
-  twin:'The order waits in a FIFO queue, then goes through a risk check.',
+risk:{t:'Step 4: risk check',v:'mixed',line:'Each engine has limits the other one lacks',
+  what:'Every order is compared with limits you choose in backtest.toml: the largest order, the largest position in one instrument, and the largest loss in one day. An order that would break a limit is refused, and your strategy is told why. Orders that only close or shrink a position always pass. All limits are off until you set them.',
+  twin:'One risk check covers both the limits and the money.',
+  points:[['+','Yours can limit a whole position, counting orders that are still open. It can also stop opening trades for the rest of the day after a loss. I found no setting for either in the risk check of Nautilus.'],
+    ['=','Both can limit the value of a single order. Nautilus sets this for each instrument. Yours is one number for the whole account.'],
+    ['=','Neither sells for you when a price moves and a position grows past its limit. Only new orders are checked.'],
+    ['−','Nautilus also limits how many orders may be sent per second, and has a switch that stops all trading or allows only closing.']],
+  proof:'Read from both source codes.'},
+cash:{t:'Step 5: cash check',v:'mixed',line:'Same idea, with a second look when the order fills',
+  what:'Before an order is accepted, the account sets aside enough cash for it. For a purchase, the cash is checked again when the order fills, in case the price moved. The order then waits for the next opening price, or goes to step 6 if you turned that on.',
+  twin:'The order waits in a FIFO queue, then goes through a risk check that also looks at the money.',
   points:[['=','Both refuse an order the account cannot pay for.'],
     ['+','Yours checks a purchase again at the actual fill price, and can cancel the part you cannot afford.'],
-    ['−','Nautilus has more safety limits, such as the largest order value, how many orders may be sent per second, and a switch that halts trading.']],
+    ['−','Nautilus also refuses amounts that are smaller or larger than the exchange accepts.']],
   proof:'Read from both source codes and the Nautilus manual.'},
+again:{t:'Step 6: exchange again',v:'same',line:'Fills the way Nautilus does, if you turn it on',
+  what:'This step is off until you set fill_at to same_close in backtest.toml. The pretend exchange then runs a second time, right after the cash check, and tries only the orders your strategy has just sent. They fill at the close your strategy was looking at, with your spread and slippage added. Both runs share one limit on how much of a candle\'s volume you can take. A limit order fills if that close is good enough. Orders that do not fill wait for step 2 on the next candle.',
+  twin:'There is no separate setting. When the strategy is done, the exchange takes its new orders and fills them at this candle\'s close.',
+  points:[['=','Both fill a new order at a close the strategy has already seen. That is slightly too kind, because a real order arrives after that price.'],
+    ['+','In your engine you can choose. Nautilus has no setting that waits for the next opening price.'],
+    ['−','If your strategy answers one of these fills with another order, that order waits for the next candle. In Nautilus it can still fill at the same close.']],
+  proof:'Read from both source codes. A separate calculation gave the same trades and account value for your engine.'},
 
 'q-calc':{t:'The calculator',v:'better',line:'Never waits for the trader, unless the queue is full',
   what:'Worker 2 takes an empty box, writes 64 moments of prices and averages straight into it, and marks it ready. Then it moves on to the next empty box. If all 8 are full, it waits.',
@@ -425,7 +442,7 @@ cash:{t:'Step 4: cash check',v:'worse',line:'Covers the money, but checks fewer 
   points:[['+','Short delays on one side do not stop the other.'],['−','The boxes take up memory for as long as the run lasts. It is a fixed amount, set by two numbers in backtest.toml.']],
   proof:'Read from both source codes.'},
 'q-read':{t:'The box being read',v:'better',line:'Emptied without copying the averages',
-  what:'This box now belongs to the trader. It goes through the 64 moments one at a time, and each one gets all the steps: prices, exchange, strategy, cash check. The next moment starts only when the last one is done.',
+  what:'This box now belongs to the trader. It goes through the 64 moments one at a time, and each one gets all the steps: prices, exchange, strategy, risk check, cash check, and step 6 if it is on. The next moment starts only when the last one is done.',
   twin:'Its worker also finishes all steps before moving on, but for one candle of one instrument.',
   points:[['+','The trader keeps the new list of averages and leaves its old list in the box. Swapping is much quicker than copying.'],['=','Both engines stay strictly in time order, so a run gives the same result every time.']],
   proof:'Read from both source codes.'},
@@ -463,9 +480,9 @@ run:{t:'One backtest',v:'better',line:'About 17 times faster here, but it does l
     ['−','Some of that speed comes from doing less. Nautilus runs every candle through a general system that also handles live trading and many more kinds of order.']],
   proof:'Measured on one laptop with one simple strategy. Other strategies could give a different gap.'},
 results:{t:'Finished results',v:'mixed',line:'Quick charts, within a memory limit',
-  what:'When a run ends, its averages, signals and trades stay in the engine\'s memory. That is why switching instruments does not run the backtest again. Results share a limit of 1,024 MB, and the oldest one that is not in use goes first.',
+  what:'When a run ends, its averages, signals and trades stay in the engine\'s memory. That is why switching instruments does not run the backtest again. Results share a limit of 1,024 MB, and the oldest one that is not in use goes first. The history of your account is also saved to disk: its value and cash after every candle, and every trade.',
   twin:'Orders and positions stay in the cache until the engine is reset.',
-  points:[['+','You can look back at several recent runs, and memory cannot grow without limit.'],['−','Results are gone when you close the app. They are not saved to disk yet.'],['−','Nautilus also keeps the full story of every order, which helps when you want to know why something happened.']],
+  points:[['+','You can look back at several recent runs, and memory cannot grow without limit.'],['+','You can pick any moment of a run and see the cash and coins you held, even after closing the app.'],['−','The candle charts of old runs are not saved. Press Run to calculate them again.'],['−','Nautilus also keeps the full story of every order, which helps when you want to know why something happened.']],
   proof:'Read from both source codes.'},
 gateway:{t:'Go gateway',v:'removed',line:'Removed when the app became standalone',
   what:'This was a separate program between the window and the engine. It made sense when the engine ran on another computer. With everything on one computer, it only passed messages along.',

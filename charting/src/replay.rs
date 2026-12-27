@@ -27,6 +27,8 @@ pub struct Summary {
     pub signals: usize,
     pub orders: usize,
     pub rejected_orders: usize,
+    /// Those of the rejected orders that broke a risk limit.
+    pub risk_rejections: usize,
     pub fills: usize,
 }
 
@@ -127,7 +129,7 @@ pub fn run<S: Recorded>(plan: &RunPlan, data: MarketData, indicators: &Indicator
             final_equity: money(balance.equity()?), cash: money(balance.cash),
             open_positions: lots.iter().filter(|&&quantity| quantity != 0).count(),
             realized_pnl: money(balance.realized_pnl), fees: money(balance.fees),
-            signals: recorder.signals, orders, rejected_orders, fills: recorder.fills,
+            signals: recorder.signals, orders, rejected_orders, risk_rejections: engine.risk_stops().total(), fills: recorder.fills,
         };
         let positions = lots.iter().map(|&lots| lots as f64 * plan.sandbox.instrument.quantity_lot).collect();
         Ok::<_, anyhow::Error>((summary, positions))

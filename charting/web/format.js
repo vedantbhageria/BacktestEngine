@@ -1,5 +1,5 @@
-// Text for numbers, prices and times. Formatters are reused because creating
-// one costs more than drawing a chart row.
+// Text for numbers, prices and times, and table rows made of it. Formatters are
+// reused because creating one costs more than drawing a chart row.
 const numbers=[];
 export function number(value,digits=2){
   numbers[digits]??=new Intl.NumberFormat("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits});
@@ -16,3 +16,10 @@ export const percent=value=>Number(value.toFixed(6))+"%";
 export const date=ms=>new Date(ms).toISOString().slice(0,10);
 export const stamp=ms=>new Date(ms).toISOString().slice(5,16).replace("T"," ");
 export const clock=ms=>new Date(ms).toISOString().slice(11,16);
+export const FILL_AT={next_open:"Next candle open",next_close:"Next candle close",same_close:"Same candle close"};
+
+export function tableRow(cells){
+  const tr=document.createElement("tr");
+  for(const cell of cells)tr.insertCell().textContent=cell;
+  return tr;
+}

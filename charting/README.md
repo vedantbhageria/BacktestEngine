@@ -14,10 +14,13 @@ flowchart LR
     Runs --> Strategies["Strategy manager<br/>strategy_manager.rs"]
     Strategies --> Replay["Replay<br/>replay.rs"]
     Sandbox["Sandbox builder<br/>sandbox_builder.rs"] --> Replay
-    Replay --> Recorder["Recorder<br/>recorder.rs"]
+    Replay --> Recorder["Recorder<br/>recorder.rs, account_history.rs"]
     Recorder --> Results["Result store<br/>results.rs"]
+    Recorder --> Saved["Saved runs on disk<br/>saved_runs.rs"]
     Results --> Pages["Chart pages<br/>chart_pages.rs"]
     Pages --> Server
+    Results -->|"account at a candle"| Server
+    Saved -->|"the same, when the run has left memory"| Server
 ```
 
 ## Run it
@@ -53,10 +56,13 @@ used.
 | The list of strategies | `src/strategy_manager.rs` |
 | Threads and the event queue of a run | `src/replay.rs` |
 | What a run records for its charts | `src/recorder.rs` |
+| Equity, cash and holdings at any candle | `src/account_history.rs` |
+| Files of saved runs | `src/saved_runs.rs` |
 | The order of steps in a run, and its log lines | `src/run_manager.rs` |
 | Memory limit and expiry of results | `src/results.rs` |
 | Data sent to a chart | `src/chart_pages.rs` |
 | HTTP addresses | `src/server.rs` |
+| Connections from the window, one thread each | `src/http.rs` |
 | Order matching, portfolio and margin | the core library in `../src` |
 
 To add a strategy, write its file next to `ema_crossover.rs`, name it in
@@ -94,7 +100,7 @@ setting the run used, including its defaults.
 ```text
 run 1 | plan | {"symbol":"BTCUSDT", ... "spread_percent":0.1, ...}
 run 1 | data | 1 instruments, 131040 bars, 0.6 ms
-run 1 | replay | 2358 signals, 2348 orders, 0 rejected, 2348 fills, final equity 85074.11, 60.4 ms
+run 1 | replay | 2358 signals, 2348 orders, 0 rejected (0 by risk limits), 2348 fills, final equity 85074.11, 60.4 ms
 run 1 | results | 1 stored, 3.3 of 1024 MiB used, 0 evicted
 run 2 | failed at data | Unknown instrument
 ```
@@ -107,17 +113,47 @@ data, sandbox, strategy, replay, results and charts.
 The default strategy buys 0.05 units after EMA 20 crosses above EMA 50 and
 sells when it crosses below. It starts with 100,000 USDT. Orders fill at the
 next candle's open with a 0.1% spread, 0.05% slippage, 0.1% commission and up
-to 10% of the candle's volume. All instruments in a run share one portfolio.
+to 10% of a candle's volume. All instruments in a run share one portfolio.
 
 From and Through select whole UTC days by candle opening time. A blank field
 uses all available history on that side. Indicators, orders and accounting
 start fresh at the first selected candle.
 
 **Summary only** returns final totals and positions. It runs the same strategy
-but keeps no chart history, so it uses none of the chart memory.
+but keeps no history, so it uses none of the chart memory and is not saved.
 
 Run time covers loading, the strategy and collecting results. It excludes
 drawing and chart requests.
+
+### When orders fill
+
+A strategy decides when a candle has ended. `sandbox.execution.fill_at` chooses
+the price its order fills at:
+
+| Setting | Price | Volume the order can share |
+|---|---|---|
+| `next_open` | Opening price of the next candle | The candle that just ended |
+| `next_close` | Close of the next candle | The next candle |
+| `same_close` | Close of the candle that just ended | The candle that just ended |
+
+`same_close` is optimistic, because a real order arrives after that price. It
+needs `latency_ms = 0`. Whatever does not fill at once waits for the next
+candle. Charts draw each fill on the candle whose price it used.
+
+### Risk limits
+
+`[sandbox.risk]` blocks orders before the cash check. Every limit is off at 0.
+
+| Setting | Blocks an order when |
+|---|---|
+| `max_order_value` | The order is worth more than this |
+| `max_position_value` | The position, with open orders, would be worth more than this |
+| `max_daily_loss_percent` | The account has lost this share since the UTC day began |
+
+Orders that only reduce a position always pass. Limits are checked when an
+order is sent, so a price move can still take a position past its limit. After
+the daily loss, orders that are already waiting can still fill. The results and
+the log count the blocked orders.
 
 ### Order storage
 
@@ -132,6 +168,50 @@ drawing and chart requests.
 
 The last three need about 104 bytes per order in `engine.scratch_folder`. See
 [storage behavior and benchmarks](../docs/order-retention.md).
+
+### The account at an earlier time
+
+Click a candle or the equity curve, or enter a time, to see the equity, the cash
+and every holding with its value at the end of that candle. All fills that used
+a price of that candle are included. Pointing at a candle or at the curve shows
+the equity alone.
+
+During a run, only equity and cash are noted, once per candle. Holdings are
+added up from the fills when somebody asks for them, and valued at the closing
+price of that candle. In a cash account, cash and holdings add up to the equity.
+On margin, the difference between equity and cash is the open profit.
+
+### Saved runs
+
+Every run with full charts is saved in `data.runs_folder`, so its account can
+still be looked up after a restart. **Saved runs** at the top of the window lists
+them. A run that is still in memory opens with its charts. An older one opens
+with its totals, equity curve and account. Its candle charts are not on disk, so
+press Run to calculate them again.
+
+A run is a folder named after its instruments, its strategy and a code for
+everything in it. The same backtest always gets the same name, so it is saved
+once. Running it again only updates its date.
+
+| File | Columns |
+|---|---|
+| `fills.parquet` | `symbol`, `candle_time`, `time`, `side`, `price`, `quantity`, `order_id` |
+| `account.parquet` | `candle_time`, `equity`, `cash`; the settings and totals are in the file's metadata under `run`, as JSON |
+
+Times are UTC. `candle_time` is when a candle opened, and a fill has that of the
+candle whose price it used. Other programs can read these files as they are:
+
+```python
+fills = pandas.read_parquet("data/runs/BTCUSDT_ema_crossover_.../fills.parquet")
+```
+
+Nothing is deleted automatically. The list shows the folder and its size. To
+remove a run, delete its folder. An empty `data.runs_folder` turns saving off.
+If a run cannot be saved, for example because the disk is full, its results are
+still shown, with the reason.
+
+Values of holdings come from the candle files. If such a file changes after the
+run, its instrument keeps its quantity but no longer has a value.
 
 ### Chart memory
 
@@ -151,6 +231,8 @@ and order history.
 |---|---|
 | `web/app.js` | Tabs, watchlist, keys and engine status |
 | `web/workspace.js` | Controls and results of one strategy or chart |
+| `web/account.js` | The account at a picked candle |
+| `web/saved.js` | The list of saved runs |
 | `web/chart.js` | View, layers, crosshair and equity curve |
 | `web/renderer.js` | Candles and volume with WebGL 2, or a 2D canvas without it |
 | `web/candles.js` | Loaded pages, merged candles and the cache of recent charts |
@@ -171,11 +253,13 @@ Signals and fills appear while there is room to tell them apart.
 | / | Search instruments |
 
 Dragging moves the chart, the wheel zooms at the pointer, and Shift with the
-wheel moves sideways. Double-click returns to the latest candles.
+wheel moves sideways. Double-click returns to the latest candles. A click
+without dragging picks a candle and shows the account at its end.
 
 If the engine stops, open charts stay usable and the page reconnects when it
-returns. Results live in the engine's memory, so rerun a strategy to load
-charts that were not open before the restart.
+returns. Chart data lives in the engine's memory, so rerun a strategy to load
+charts that were not open before the restart. The account of a saved run is read
+from disk.
 
 ## HTTP addresses
 
@@ -185,14 +269,18 @@ charts that were not open before the restart.
 | `GET /api/settings` | The loaded control panel |
 | `POST /api/backtest` | Totals, positions, sandbox settings and a run ID |
 | `GET /api/chart` | An Arrow IPC file with candles, averages, signals and equity |
+| `GET /api/account` | Equity, cash and holdings at the end of one candle |
+| `GET /api/runs` | The saved runs, latest first |
+| `GET /api/run` | A saved run's settings and totals, with its equity curve if its charts are no longer in memory |
 
 Backtests accept `symbol` (or `ALL`), `fast`, `slow`, `lots`, `start_date`,
 `end_date` (`YYYY-MM-DD`) and `summary_only`. Missing values come from
 `backtest.toml`. They need the header `X-Backtest-Request: run`, so other
 websites cannot start them. Charts accept `run_id`, `symbol`, and either `days`
 or `offset` and `rows`. Adding `days` to a page request also returns the equity
-curve and recent fills of that range. Errors return
-`{"error": "...", "stage": "..."}`.
+curve and recent fills of that range. `/api/account` takes `run_id` and
+`candle`, counted from the start of the run, and `/api/run` takes `run_id`.
+Errors return `{"error": "...", "stage": "..."}`.
 
 The app listens on this computer only. It has no login, so keep it that way.
 
@@ -201,13 +289,15 @@ The app listens on this computer only. It has no login, so keep it that way.
 ```sh
 cargo test --release --manifest-path charting/Cargo.toml
 node charting/benchmarks/dashboard.mjs current http://127.0.0.1:18765/
-node charting/benchmarks/dashboard-check.mjs http://127.0.0.1:18765/
+node charting/benchmarks/dashboard-check.mjs
 node charting/desktop/check.mjs
 ```
 
 `dashboard.mjs` measures opening, switching, panning and zooming in headless
-Chrome. `dashboard-check.mjs` compares every loaded candle, signal and fill with
-the engine's data, and checks switching, zoom limits and graphics recovery.
+Chrome. `dashboard-check.mjs` starts the release build itself and restarts it
+halfway. It compares every loaded candle, signal and fill with the engine's data,
+and checks switching, zoom limits, graphics recovery, looking back at the account
+and reopening saved runs.
 `check.mjs` opens the packaged desktop app, stops its engine and checks
 that the window recovers.
 

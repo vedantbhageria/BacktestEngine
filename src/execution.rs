@@ -26,7 +26,14 @@ pub enum SpreadModel {
 pub enum SlippageModel { FixedPercent(f64), None }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CandleModel { CompletedVolume, PreviousVolumeAtOpen }
+pub enum CandleModel {
+    CompletedVolume,
+    PreviousVolumeAtOpen,
+    /// A new order is tried at once, at the close its strategy just saw. What
+    /// does not fill then waits, as with `CompletedVolume`. Latency must be 0,
+    /// because an order that takes time to arrive misses that close.
+    SameClose,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RestingLimitModel { Touch, TradeThrough, QueueAhead { lots: u64 } }
@@ -121,7 +128,8 @@ struct InstrumentExecution {
     orders: VecDeque<WorkingOrder>,
     previous_volume: Option<u64>,
     open_start_ns: Option<i64>,
-    open_budget_used: u64,
+    /// Lots already filled out of the newest candle's share of volume.
+    budget_used: u64,
     quote: Option<Quote>,
     bids: BookSide,
     asks: BookSide,
@@ -158,6 +166,7 @@ impl ExecutionSimulator {
         };
         if !valid_units(config.units) || !liquidity || !percentage(spread, 100.0)
             || !percentage(slippage, 100.0) || slippage == 100.0 || config.latency_ns < 0
+            || (config.candle == CandleModel::SameClose && config.latency_ns != 0)
             || !percentage(config.resting_trade_participation_percent, 100.0) {
             return Err(ExecutionError::InvalidConfiguration);
         }
@@ -264,7 +273,7 @@ impl ExecutionSimulator {
         if state.open_start_ns == Some(timestamp_ns) { return Err(ExecutionError::InvalidMarketData); }
         state.started = true;
         state.open_start_ns = Some(timestamp_ns);
-        state.open_budget_used = 0;
+        state.budget_used = 0;
         if config.candle != CandleModel::PreviousVolumeAtOpen || state.orders.is_empty() { return Ok(()); }
         let Some(mut budget) = volume_budget(config.liquidity, state.previous_volume, false) else { return Ok(()); };
         let initial_budget = budget;
@@ -281,7 +290,7 @@ impl ExecutionSimulator {
             }
             Ok(finish_market_order(config, order, timestamp_ns, &mut self.reports))
         })?;
-        state.open_budget_used = initial_budget - budget;
+        state.budget_used = initial_budget - budget;
         Ok(())
     }
 
@@ -293,12 +302,12 @@ impl ExecutionSimulator {
         state.started = true;
         let volume = lots(bar.volume, units).expect("Validated volume");
         state.previous_volume = Some(volume);
-        let opening_used = if state.open_start_ns == Some(start_ns) { state.open_budget_used } else { 0 };
-        state.open_start_ns = None;
-        state.open_budget_used = 0;
+        // What the opening price already filled comes out of the same share.
+        if state.open_start_ns.take() != Some(start_ns) { state.budget_used = 0; }
         if state.orders.is_empty() { return Ok(()); }
-        let Some(mut budget) = volume_budget(config.liquidity, Some(volume), false) else { return Ok(()); };
-        budget = budget.saturating_sub(opening_used);
+        let Some(share) = volume_budget(config.liquidity, Some(volume), false) else { return Ok(()); };
+        let available = share.saturating_sub(state.budget_used);
+        let mut budget = available;
         match_orders(&mut state.orders, |order| {
             if order.eligible_ns > start_ns { return Ok(true); }
             let previous_open = config.candle == CandleModel::PreviousVolumeAtOpen;
@@ -312,7 +321,34 @@ impl ExecutionSimulator {
                 fill_from_budget(order, &mut budget, price, resting, bar.timestamp_ns, execute)?;
             }
             Ok(finish_market_order(config, order, bar.timestamp_ns, &mut self.reports))
-        })
+        })?;
+        state.budget_used += available - budget;
+        Ok(())
+    }
+
+    pub(crate) fn fills_new_orders(&self) -> bool { self.config.candle == CandleModel::SameClose }
+
+    /// Tries one order that was accepted after `bar` had ended, at its close.
+    /// The order did not exist during the candle, so the high and low cannot
+    /// fill it. What is left of the order waits for the next candle.
+    pub(crate) fn new_order(&mut self, id: InstrumentId, order: OrderId, bar: Bar,
+                            execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
+        let config = self.config;
+        let units = self.units[id.market as usize][id.slot as usize];
+        let state = &mut self.markets[id.market as usize][id.slot as usize];
+        // Orders arrive, and therefore wait, in the order of their numbers.
+        let Ok(index) = state.orders.binary_search_by_key(&order.value(), |order| order.id.value()) else { return Ok(()); };
+        let Some(share) = volume_budget(config.liquidity, state.previous_volume, false) else { return Ok(()); };
+        let available = share.saturating_sub(state.budget_used);
+        let mut budget = available;
+        let order = &mut state.orders[index];
+        let price = taking_price(config, units, order.request.side, bar.close, None);
+        if let Some(price) = price.filter(|&price| within_limit(order.request.kind, order.request.side, price)) {
+            fill_from_budget(order, &mut budget, price, false, bar.timestamp_ns, execute)?;
+        }
+        if !finish_market_order(config, order, bar.timestamp_ns, &mut self.reports) { state.orders.remove(index); }
+        state.budget_used += available - budget;
+        Ok(())
     }
 
     pub(crate) fn trade(&mut self, id: InstrumentId, trade: Trade, quantity_known: bool, aggressor: Option<Side>,
@@ -541,7 +577,7 @@ mod tests {
     use crate::event_engine::{CentralEventEngine, IndicatorProducer, SnapshotBatch, SnapshotView, Strategy};
     use crate::indicator_plan::IndicatorPlan;
     use crate::market::MarketDefinition;
-    use crate::order::{OrderActions, OrderStatus};
+    use crate::order::{OrderActions, OrderStatus, OrderUpdate};
 
     const ID: InstrumentId = InstrumentId::new(0, 0);
 
@@ -556,28 +592,51 @@ mod tests {
         fn on_quote(&mut self, _: InstrumentId, _: Quote, orders: &mut OrderActions<'_>) { self.submit(orders); }
     }
 
-    struct Fixture {
-        engine: CentralEventEngine<TestStrategy>,
+    /// Sends the next list of orders at every callback, and `answer` at the first fill.
+    struct Scripted { plan: std::vec::IntoIter<Vec<OrderRequest>>, answer: Option<OrderRequest> }
+    impl Strategy for Scripted {
+        fn on_snapshot(&mut self, _: &SnapshotView<'_>, orders: &mut OrderActions<'_>) {
+            for request in self.plan.next().unwrap_or_default() { orders.submit(request).unwrap(); }
+        }
+        fn on_order_update(&mut self, update: &OrderUpdate, orders: &mut OrderActions<'_>) {
+            if matches!(update.report.kind, ReportKind::Fill(_)) && let Some(request) = self.answer.take() { orders.submit(request).unwrap(); }
+        }
+    }
+
+    struct Fixture<S = TestStrategy> {
+        engine: CentralEventEngine<S>,
         producer: IndicatorProducer,
         simulator: ExecutionSimulator,
         batch: SnapshotBatch,
     }
     impl Fixture {
         fn new(config: ExecutionConfig, quantity_lots: u64, kind: OrderKind) -> Self {
-            let registry = MarketRegistry::new(vec![MarketDefinition::new("test", vec!["BTC".into()]).unwrap()]).unwrap();
-            let plan = IndicatorPlan::new(vec![]).unwrap();
+            Self::with(config, TestStrategy { request: OrderRequest { instrument: ID, side: Side::Buy, quantity_lots, kind }, sent: false })
+        }
+    }
+    impl Fixture<Scripted> {
+        fn scripted(config: ExecutionConfig, plan: Vec<Vec<OrderRequest>>, answer: Option<OrderRequest>) -> Self {
+            Self::with(config, Scripted { plan: plan.into_iter(), answer })
+        }
+        /// Lots filled, time of the last change and status of every order.
+        fn orders(&self) -> Vec<(u64, i64, OrderStatus)> {
+            self.engine.orders().iter().map(|order| (order.filled_lots, order.updated_ns, order.status)).collect()
+        }
+    }
+    impl<S: Strategy> Fixture<S> {
+        fn with(config: ExecutionConfig, strategy: S) -> Self {
+            let registry = MarketRegistry::new(vec![MarketDefinition::new("test", vec!["BTC".into(), "ETH".into()]).unwrap()]).unwrap();
             Self {
-                engine: CentralEventEngine::new(&registry, 0, TestStrategy {
-                    request: OrderRequest { instrument: ID, side: Side::Buy, quantity_lots, kind }, sent: false,
-                }),
-                producer: IndicatorProducer::new(&plan, &registry),
+                engine: CentralEventEngine::new(&registry, 0, strategy),
+                producer: IndicatorProducer::new(&IndicatorPlan::new(vec![]).unwrap(), &registry),
                 simulator: ExecutionSimulator::new(&registry, config).unwrap(),
-                batch: SnapshotBatch::new(1, 0),
+                batch: SnapshotBatch::new(2, 0),
             }
         }
-        fn candle(&mut self, start: i64, close: i64, volume: f64) {
+        fn candle(&mut self, start: i64, close: i64, volume: f64) { self.candles(start, close, volume, &[0]); }
+        fn candles(&mut self, start: i64, close: i64, volume: f64, slots: &[u32]) {
             let bar = Bar { timestamp_ns: close, open: 100.0, high: 101.0, low: 99.0, close: 100.0, volume };
-            self.producer.fill_candles(&mut self.batch, start, close, [(ID, bar)].into_iter()).unwrap();
+            self.producer.fill_candles(&mut self.batch, start, close, slots.iter().map(|&slot| (InstrumentId::new(0, slot), bar))).unwrap();
             self.engine.process_with_simulator(&mut self.batch, &mut self.simulator).unwrap();
         }
         fn open(&mut self, timestamp_ns: i64, price: f64) {
@@ -650,6 +709,87 @@ mod tests {
         f.open(20, 120.0);
         assert_eq!(f.order().updated_ns, 20);
         assert_eq!(f.order().average_fill_ticks(), Some(120.0));
+    }
+
+    /// Closes are 100, so the 2% spread gives 101 to buy and 99 to sell.
+    fn same_close(volume_percent: f64) -> ExecutionConfig {
+        ExecutionConfig { candle: CandleModel::SameClose, spread: SpreadModel::FixedPercent(2.0), slippage: SlippageModel::None,
+                          liquidity: LiquidityModel::VolumeParticipation { percent: volume_percent, missing_trade_lots: None }, ..config() }
+    }
+    fn order(slot: u32, side: Side, quantity_lots: u64, limit: Option<i64>) -> OrderRequest {
+        OrderRequest { instrument: InstrumentId::new(0, slot), side, quantity_lots,
+                       kind: limit.map_or(OrderKind::Market, |price_ticks| OrderKind::Limit { price_ticks }) }
+    }
+
+    #[test]
+    fn same_close_fills_new_orders_at_the_close_they_were_decided_on() {
+        use OrderStatus::{Accepted, Filled};
+        let mut f = Fixture::scripted(same_close(100.0), vec![vec![
+            order(0, Side::Buy, 4, None), order(0, Side::Buy, 2, Some(101)), order(0, Side::Buy, 1, Some(100)),
+            order(0, Side::Sell, 4, None), order(0, Side::Sell, 2, Some(99)), order(0, Side::Sell, 1, Some(100)),
+        ]], None);
+        f.candle(0, 10, 1000.0);
+        // The low of 99 and high of 101 came before the two orders at 100 existed.
+        assert_eq!(f.orders(), [(4, 10, Filled), (2, 10, Filled), (0, 10, Accepted), (4, 10, Filled), (2, 10, Filled), (0, 10, Accepted)]);
+        f.candle(10, 20, 1000.0);
+        assert_eq!((f.orders()[2], f.orders()[5]), ((1, 20, Filled), (1, 20, Filled)));
+        let prices = f.engine.orders().iter().map(|order| order.average_fill_ticks().unwrap()).collect::<Vec<_>>();
+        assert_eq!(prices, [101.0, 101.0, 100.0, 99.0, 99.0, 100.0]);
+    }
+
+    #[test]
+    fn new_and_waiting_orders_share_one_candles_volume() {
+        use OrderStatus::{Accepted, Filled, PartiallyFilled};
+        let mut f = Fixture::scripted(same_close(50.0), vec![
+            vec![order(0, Side::Buy, 5, None), order(0, Side::Buy, 1, None)], vec![order(0, Side::Buy, 5, None)],
+        ], None);
+        f.candle(0, 10, 4.0); // 2 lots
+        assert_eq!(f.orders(), [(2, 10, PartiallyFilled), (0, 10, Accepted)]);
+        f.candle(10, 20, 10.0); // 5 lots, of which the waiting orders take 4
+        assert_eq!(f.orders(), [(5, 20, Filled), (1, 20, Filled), (1, 20, PartiallyFilled)]);
+        f.open(20, 100.0);
+        assert_eq!(f.orders()[2], (1, 20, PartiallyFilled));
+        f.candle(20, 30, 8.0);
+        assert_eq!(f.orders()[2], (5, 30, Filled));
+    }
+
+    #[test]
+    fn an_order_sent_in_answer_to_a_fill_waits_for_the_next_candle() {
+        use OrderStatus::{Accepted, Filled};
+        let mut f = Fixture::scripted(same_close(100.0), vec![vec![order(0, Side::Buy, 1, None)]], Some(order(0, Side::Sell, 1, None)));
+        f.candle(0, 10, 1000.0);
+        assert_eq!(f.orders(), [(1, 10, Filled), (0, 10, Accepted)]);
+        f.candle(10, 20, 1000.0);
+        assert_eq!(f.orders(), [(1, 10, Filled), (1, 20, Filled)]);
+    }
+
+    #[test]
+    fn same_close_needs_a_candle_that_ends_now() {
+        use OrderStatus::{Accepted, Filled};
+        // The second instrument's last close is old, so its order waits.
+        let mut f = Fixture::scripted(same_close(100.0), vec![vec![], vec![order(1, Side::Buy, 1, None)]], None);
+        f.candles(0, 10, 1000.0, &[0, 1]);
+        f.candles(10, 20, 1000.0, &[0]);
+        assert_eq!(f.orders(), [(0, 20, Accepted)]);
+        f.candles(20, 30, 1000.0, &[1]);
+        assert_eq!(f.orders(), [(1, 30, Filled)]);
+        // A trade is not a candle, even in the moment a candle ends.
+        let mut f = Fixture::scripted(same_close(100.0), vec![vec![], vec![order(0, Side::Buy, 1, None)]], None);
+        f.candle(0, 10, 1000.0);
+        f.trade(10, 100.0, Some(5.0), None);
+        assert_eq!(f.orders(), [(0, 10, Accepted)]);
+        f.trade(11, 100.0, Some(5.0), None);
+        assert_eq!(f.orders(), [(1, 11, Filled)]);
+    }
+
+    #[test]
+    fn same_close_cancels_what_it_cannot_fill_at_once_and_refuses_latency() {
+        let mut f = Fixture::scripted(ExecutionConfig { market_time_in_force: MarketTimeInForce::ImmediateOrCancel, ..same_close(50.0) },
+            vec![vec![order(0, Side::Buy, 5, None), order(0, Side::Buy, 5, None), order(0, Side::Buy, 5, Some(101))]], None);
+        f.candle(0, 10, 4.0);
+        assert_eq!(f.orders(), [(2, 10, OrderStatus::Cancelled), (0, 10, OrderStatus::Cancelled), (0, 10, OrderStatus::Accepted)]);
+        let registry = MarketRegistry::new(vec![MarketDefinition::new("test", vec!["BTC".into()]).unwrap()]).unwrap();
+        assert!(ExecutionSimulator::new(&registry, ExecutionConfig { latency_ns: 1, ..same_close(50.0) }).is_err());
     }
 
     #[test]
