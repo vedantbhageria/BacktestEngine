@@ -68,6 +68,7 @@ used.
 
 To add a strategy, write its file next to `ema_crossover.rs`, name it in
 `StrategyName`, and add it to both matches in `strategy_manager.rs`.
+It can use [custom indicators](../docs/custom-indicators.md) built on others.
 
 A strategy can look back at past candles or ticks. It says how far when it
 starts, and the engine keeps that much for each instrument:
