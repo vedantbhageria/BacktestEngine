@@ -83,8 +83,8 @@ def start(kind, binaries, directory):
         gateway = subprocess.Popen([binaries[1], "-listen", address, "-socket", sock, "-transfer-dir", arrow,
                                     "-web", ROOT / "web"], stdout=log, stderr=log)
         return address, [engine, gateway], log
-    engine = subprocess.Popen([binaries[2], ROOT.parent / "backtest.toml", "--set", f'app.listen="{address}"'],
-                              stdout=log, stderr=log)
+    engine = subprocess.Popen([binaries[2], ROOT.parent / "backtest.toml", "--set", f'app.listen="{address}"',
+                               "--set", "data.runs_folder="], stdout=log, stderr=log)
     return address, [engine], log
 
 
@@ -92,6 +92,8 @@ def digest(data):
     table = pa.ipc.open_file(io.BytesIO(data)).read_all()
     meta = json.loads(table.schema.metadata[b"chart"])
     meta.pop("run_id")
+    for fill in meta["fills"] + meta.get("overview", {}).get("recent_fills", []):
+        fill.pop("candle", None)  # the old version does not send it
     hasher = hashlib.sha256(json.dumps(meta, sort_keys=True).encode())
     for column in table.columns:
         # Compare exact bits, including which indicator values are missing.

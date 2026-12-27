@@ -10,6 +10,7 @@
   <script src="/app.js" type="module"></script>
   <link rel="modulepreload" href="/engine.js"><link rel="modulepreload" href="/candles.js"><link rel="modulepreload" href="/workspace.js">
   <link rel="modulepreload" href="/chart.js"><link rel="modulepreload" href="/renderer.js"><link rel="modulepreload" href="/format.js">
+  <link rel="modulepreload" href="/account.js"><link rel="modulepreload" href="/saved.js">
 </head>
 <body>
 <header class="top">
@@ -17,6 +18,7 @@
   <div id="instances" role="tablist" aria-label="Open workspaces"></div>
   <button type="button" id="new-strategy" disabled>New strategy</button>
   <button type="button" id="new-chart" disabled title="Open another chart of this run">New chart</button>
+  <button type="button" id="saved" disabled title="Open an earlier run from disk">Saved runs</button>
   <button type="button" id="tile" aria-pressed="true" title="Show every workspace, or only the selected one">Tile</button>
   <span id="status" class="status" role="status">Starting the engine</span>
 </header>
@@ -28,10 +30,15 @@
   </nav>
   <main id="workspaces"></main>
 </div>
+<dialog id="saved-runs" aria-labelledby="saved-title">
+  <header><h2 id="saved-title">Saved runs</h2><button type="button" class="close" title="Close" aria-label="Close saved runs">×</button></header>
+  <p class="muted" role="status"></p>
+  <div class="saved-list"><table><thead><tr><th>Last run</th><th>Traded</th><th>Strategy</th><th>Quantity</th><th>Period (UTC)</th><th>Orders fill at</th><th>Return</th></tr></thead><tbody></tbody></table></div>
+</dialog>
 <template id="workspace-template"><article class="workspace">
   <form data-role="controls" class="toolbar">
     <div class="identity"><strong data-role="instance-name"></strong><span data-role="instance-status" class="muted" role="status"></span></div>
-    <label>Run on<select data-role="symbol" required></select></label>
+    <label>Run on<select data-role="symbol" required required></select></label>
     <label>From (UTC)<input data-role="start-date" type="date"></label>
     <label>Through (UTC)<input data-role="end-date" type="date"></label>
     <label>Fast EMA<input data-role="fast" type="number" min="1" max="9999" required></label>
@@ -64,12 +71,23 @@
         <div class="progress" aria-hidden="true"></div>
       </div>
       <div class="chart-footer" data-role="window"></div>
+      <p class="notice">This run comes from disk, where only its account is saved. Press Run to calculate its candle charts again, with the sandbox settings that backtest.toml has now.</p>
       <div class="equity-area"><canvas data-role="equity" role="img" aria-label="Portfolio equity curve"></canvas><div data-role="equity-window" class="equity-window" hidden></div>
+        <div data-role="equity-cursor" class="equity-cursor" hidden></div><div data-role="equity-pick" class="equity-pick" hidden></div>
         <div class="equity-label">Portfolio equity <span data-role="equity-range" class="muted"></span></div></div>
     </section>
     <aside>
       <section class="metric-main"><span class="muted" data-role="equity-label">Final equity</span><strong data-role="equity-value"></strong><span data-role="return"></span><span class="muted" data-role="scope-label"></span></section>
       <dl><dt>Candles processed</dt><dd data-role="total-bars"></dd><dt>Initial equity</dt><dd data-role="initial"></dd><dt>Cash</dt><dd data-role="cash"></dd><dt>Open instruments</dt><dd data-role="open-positions"></dd><dt class="chart-value">Position on chart</dt><dd class="chart-value" data-role="position"></dd><dt>Signals</dt><dd data-role="signals"></dd><dt>Orders / fills</dt><dd data-role="orders"></dd><dt>Rejected orders</dt><dd data-role="rejected"></dd><dt>Fees</dt><dd data-role="fees"></dd></dl>
+      <section class="look-back" data-role="look-back">
+        <h2>Account at an earlier time</h2>
+        <label class="muted">Candle (UTC)<input data-role="moment" type="datetime-local" step="60"></label>
+        <p class="muted" data-role="moment-hint"></p>
+        <div data-role="moment-account" hidden>
+          <dl><dt>Equity</dt><dd data-role="moment-equity"></dd><dt>Cash</dt><dd data-role="moment-cash"></dd><dt data-role="moment-rest-label"></dt><dd data-role="moment-rest"></dd></dl>
+          <div class="holdings"><table><thead><tr><th>Instrument</th><th>Quantity</th><th>Value</th></tr></thead><tbody data-role="holdings"></tbody></table></div>
+        </div>
+      </section>
       <h2 title="Change these in backtest.toml, then restart the app">Sandbox</h2>
       <dl data-role="sandbox"></dl>
       <section class="trades"><h2>Recent fills <span data-role="fill-count" class="muted"></span></h2><table><thead><tr><th>Time (UTC)</th><th>Side</th><th>Price</th><th>Quantity</th></tr></thead><tbody data-role="fills"></tbody></table></section>

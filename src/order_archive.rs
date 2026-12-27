@@ -250,6 +250,9 @@ fn decode(id: OrderId, b: [u8; WIDTH]) -> Result<OrderRecord, OrderError> {
                 InsufficientCash,
                 Venue,
                 Other,
+                OrderValueLimit,
+                PositionValueLimit,
+                DailyLossLimit,
             ]
             .get((tag - 4) as usize)
             .ok_or(invalid)?;

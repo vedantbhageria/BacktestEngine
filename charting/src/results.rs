@@ -103,9 +103,15 @@ impl<T> ResultStore<T> {
         self.released.notify_all();
     }
 
-    /// Publish a run. Its charge must already cover `bytes`.
+    /// Publish a run. Its charge must already cover `bytes`. It replaces an
+    /// earlier run with the same id.
     pub fn insert(&self, id: String, run: T, bytes: usize) {
-        self.lock().runs.push_back((id, Arc::new(run), bytes));
+        let mut state = self.lock();
+        let earlier = state.runs.iter().position(|(key, _, _)| *key == id).and_then(|index| state.runs.remove(index));
+        state.runs.push_back((id, Arc::new(run), bytes));
+        // Dropping a run returns its charge, which needs this lock.
+        drop(state);
+        drop(earlier);
         // The run has become evictable for waiting captures.
         self.released.notify_all();
     }
@@ -208,6 +214,19 @@ mod tests {
         assert!(store.get("a").is_none() && store.get("b").is_none());
         assert!(["c", "fits", "d"].iter().all(|id| store.get(id).is_some()));
         assert_eq!(store.usage(), Usage { runs: 3, used: 71, evicted: 2 });
+        Ok(())
+    }
+
+    #[test]
+    fn a_run_replaces_the_one_with_its_id() -> Result<()> {
+        let store = store(100, 0);
+        for (id, bytes) in [("a", 30), ("b", 20), ("a", 40)] { add(&store, id, bytes)?; }
+        assert_eq!(store.usage(), Usage { runs: 2, used: 60, evicted: 0 });
+        let reader = store.get("a").unwrap();
+        add(&store, "a", 40)?;
+        assert_eq!(store.usage(), Usage { runs: 2, used: 100, evicted: 0 });
+        drop(reader);
+        assert_eq!(store.usage(), Usage { runs: 2, used: 60, evicted: 0 });
         Ok(())
     }
 

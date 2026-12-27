@@ -1,5 +1,6 @@
 // The window around the workspaces: tabs, watchlist, keys and engine status.
 import {connect,engine,onEngineState} from "./engine.js";
+import {showSavedRuns} from "./saved.js";
 import {Workspace} from "./workspace.js";
 
 const byId=id=>document.getElementById(id);
@@ -66,9 +67,10 @@ byId("search-symbol").onkeydown=event=>{
 
 byId("new-strategy").onclick=()=>open({});
 byId("new-chart").onclick=()=>{
-  if(active?.result?.run_id)open({source:active});
+  if(active?.chartable)open({source:active});
   else active?.setStatus(active.result?"Run with full charts to open a chart":"Run the strategy to open a chart",true);
 };
+byId("saved").onclick=()=>showSavedRuns(saved=>open({saved}));
 byId("tile").onclick=event=>{
   const single=byId("workspaces").classList.toggle("single");
   event.currentTarget.setAttribute("aria-pressed",!single);
@@ -82,7 +84,7 @@ const keys={
   End:()=>active.chart.latest(),Home:()=>active.chart.fit(),
 };
 addEventListener("keydown",event=>{
-  if(event.ctrlKey||event.altKey||event.metaKey||event.target.closest("input,select"))return;
+  if(event.ctrlKey||event.altKey||event.metaKey||event.target.closest("input,select,dialog"))return;
   if(event.key==="/"){event.preventDefault();byId("search-symbol").select();return;}
   if(!active||!Object.hasOwn(keys,event.key))return;
   event.preventDefault();keys[event.key]();
@@ -92,7 +94,7 @@ const STATUS={connecting:"Starting the engine",online:"Engine connected",offline
 onEngineState(state=>{
   byId("status").textContent=STATUS[state];
   byId("status").className="status "+(state==="online"?"connected":state);
-  for(const id of ["new-strategy","new-chart"])byId(id).disabled=!engine.settings;
+  for(const id of ["new-strategy","new-chart","saved"])byId(id).disabled=!engine.settings;
   if(state!=="online")return;
   fillWatchlist();
   if(!workspaces.size){

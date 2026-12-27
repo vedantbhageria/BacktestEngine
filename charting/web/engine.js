@@ -54,6 +54,13 @@ export async function runBacktest(request){
   return response.json();
 }
 
+const read=async(path,query)=>(await call(path+"?"+new URLSearchParams(query))).json();
+/** The account at the end of a candle, counted from the start of the run. */
+export const accountAt=(run,candle)=>read("/api/account",{run_id:run.run_id,candle});
+export const savedRuns=()=>read("/api/runs");
+/** A saved run in the form of its first answer. `curve` is its whole equity curve when its charts are gone. */
+export const savedRun=run_id=>read("/api/run",{run_id});
+
 /** Candle rows from `offset`. `days` also asks for that range's overview. */
 export async function chartPage(run,symbol,offset,rows,days=0){
   const query=new URLSearchParams({run_id:run.run_id,symbol,offset,rows,days});

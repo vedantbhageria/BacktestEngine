@@ -28,7 +28,13 @@ pub struct AppSettings { pub listen: String, pub web_folder: PathBuf }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub struct DataSettings { pub folder: PathBuf, pub market: String, pub default_symbol: String }
+pub struct DataSettings {
+    pub folder: PathBuf,
+    /// Empty saves nothing.
+    pub runs_folder: PathBuf,
+    pub market: String,
+    pub default_symbol: String,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -40,11 +46,11 @@ pub struct StrategySettings { pub name: StrategyName, pub fast: usize, pub slow:
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub struct SandboxDials { pub execution: ExecutionDials, pub account: AccountDials, pub instrument: InstrumentDials }
+pub struct SandboxDials { pub execution: ExecutionDials, pub account: AccountDials, pub risk: RiskDials, pub instrument: InstrumentDials }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum FillAt { NextOpen, NextClose }
+pub enum FillAt { NextOpen, NextClose, SameClose }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -84,6 +90,11 @@ pub struct AccountDials {
     pub maintenance_margin_percent: f64,
 }
 
+/// 0 turns a limit off.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct RiskDials { pub max_order_value: f64, pub max_position_value: f64, pub max_daily_loss_percent: f64 }
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct InstrumentDials { pub price_tick: f64, pub quantity_lot: f64 }
@@ -117,7 +128,7 @@ impl Default for AppSettings {
 
 impl Default for DataSettings {
     fn default() -> Self {
-        Self { folder: "charting/desktop/data/crypto_1m_2026-09-21_to_2026-12-21".into(),
+        Self { folder: "charting/desktop/data/crypto_1m_2026-09-21_to_2026-12-21".into(), runs_folder: "data/runs".into(),
             market: "Synthetic Binance".into(), default_symbol: "BTCUSDT".into() }
     }
 }
@@ -251,7 +262,10 @@ impl Settings {
         }
         let mut settings: Settings = table.try_into().context("After applying --set")?;
         settings.data.folder = folder.join(&settings.data.folder);
-        if !settings.app.web_folder.as_os_str().is_empty() { settings.app.web_folder = folder.join(&settings.app.web_folder); }
+        // These two have a meaning when they are empty.
+        for path in [&mut settings.data.runs_folder, &mut settings.app.web_folder] {
+            if !path.as_os_str().is_empty() { *path = folder.join(&path); }
+        }
         settings.engine.scratch_folder = if settings.engine.scratch_folder.as_os_str().is_empty() {
             std::env::temp_dir()
         } else { folder.join(&settings.engine.scratch_folder) };
@@ -317,6 +331,8 @@ mod tests {
         #[cfg(windows)]
         assert_eq!(settings.data.folder, Path::new(r"D:\some folder"));
         assert_eq!(parse("[data]\nfolder = 'x'", &[])?.data.folder, Path::new("base").join("x"));
+        assert_eq!(parse("", &[])?.data.runs_folder, Path::new("base").join("data/runs"));
+        assert_eq!(parse("", &["data.runs_folder="])?.data.runs_folder, Path::new(""));
         Ok(())
     }
 
@@ -330,6 +346,11 @@ mod tests {
             ("", "strategy.quantity=0.0505", "strategy.quantity"),
             ("", "sandbox.account.fee_percent=0.005", "fee_percent"),
             ("", "sandbox.execution.spread_percent=-1", "spread"),
+            ("[sandbox.execution]\nlatency_ms = 1.0", "sandbox.execution.fill_at=same_close", "latency_ms"),
+            ("", "sandbox.risk.max_order_value=-1", "risk.max_order_value"),
+            ("", "sandbox.risk.max_position_value=1e-15", "risk.max_position_value"),
+            ("", "sandbox.risk.max_daily_loss_percent=0.005", "risk.max_daily_loss_percent"),
+            ("", "sandbox.risk.max_daily_loss_percent=101", "risk.max_daily_loss_percent"),
             ("", "sandbox.instrument.price_tick=0", "price_tick"),
             ("", "engine.chart_result_mb=0", "chart_result_mb"),
             ("", "engine.queue_blocks=3", "power of two"),

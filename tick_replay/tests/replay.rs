@@ -72,6 +72,30 @@ fn sparse_merge_preserves_ties_across_groups_batches_and_fifo_wraps() {
 }
 
 #[test]
+fn strategies_can_look_back_at_ticks() {
+    #[derive(Default)]
+    struct Previous(Vec<(f64, Option<f64>)>);
+    impl Strategy for Previous {
+        fn look_back(&self) -> usize { 2 }
+        fn on_snapshot(&mut self, view: &SnapshotView<'_>, _: &mut OrderActions<'_>) {
+            let instrument = view.iter().next().unwrap().instrument;
+            let price = |ago| view.past(instrument, ago).map(|past| past.bar.close);
+            self.0.push((price(0).unwrap(), price(2)));
+        }
+    }
+    let f = file(&[0, 50], &[&[1, 1, 4], &[0, 9]]);
+    let registry = MarketRegistry::new(vec![MarketDefinition::new("test", vec!["a".into()]).unwrap()]).unwrap();
+    let mut producer = IndicatorProducer::new(&IndicatorPlan::new(vec![]).unwrap(), &registry);
+    let mut engine = CentralEventEngine::new(&registry, 0, Previous::default());
+    let (mut tx, mut rx) = event_block_channel(8, 2, 2, 0).unwrap();
+    publish(Ticks::open(&[&f.0], 0..100, 64).unwrap(), 2, &mut producer, &mut tx).unwrap();
+    drop(tx);
+    while let Some(result) = rx.receive_mut(|block| engine.process_block(block)) { result.unwrap() }
+    // Two ticks share the first timestamp, so the strategy first sees both.
+    assert_eq!(engine.strategy().0, [(10.02, None), (10.03, Some(10.01)), (10.04, Some(10.02)), (10.05, Some(10.03))]);
+}
+
+#[test]
 fn empty_ranges_and_unsigned_offsets() {
     let f = file(&[100], &[&[0, u32::MAX]]);
     assert!(Ticks::open(&[&f.0], 100..100, 1).unwrap().next().is_none());

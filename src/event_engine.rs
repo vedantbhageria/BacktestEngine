@@ -1,12 +1,14 @@
 //! Shared chronological event-processing interfaces for historical and live bars.
 
-use crate::history::Bar;
+use crate::history::{Bar, BarHistory};
 use crate::indicator_plan::{IndicatorPlan, IndicatorValue, InstrumentIndicators};
+use crate::look_back::{LookBack, PastSnapshot};
 use crate::market::{MarketRegistry, MarketState, Quote, Trade};
-use crate::order::{ExecutionReport, Fill, OrderActions, OrderCommand, OrderEngine, OrderError, OrderId, OrderRecord, OrderUpdate, ReportKind, Side};
+use crate::order::{ExecutionReport, Fill, OrderActions, OrderCommand, OrderEngine, OrderError, OrderId, OrderRecord, OrderRequest, OrderUpdate, RejectionReason, ReportKind, Side};
 use crate::execution::{DepthLevel, ExecutionError, ExecutionSimulator};
 use crate::margin::PortfolioError;
 use crate::portfolio::{CashCheckConfig, CashDecision, PortfolioConfig, PortfolioEngine};
+use crate::risk::{RiskEngine, RiskLimits, RiskStops};
 
 pub use crate::market::{InstrumentId, MarketId};
 pub const DEFAULT_EVENT_QUEUE_CAPACITY: usize = 64;
@@ -182,6 +184,9 @@ impl SnapshotBatch {
     fn is_opening(&self) -> bool {
         self.events.first().is_some_and(|event| event.kind == ObservationKind::CandleOpen)
     }
+    fn is_candles(&self) -> bool {
+        self.events.first().is_some_and(|event| matches!(event.kind, ObservationKind::Candle { .. }))
+    }
 }
 
 /// The default producer/consumer channel holds 64 preallocated timestamp batches.
@@ -293,6 +298,7 @@ pub struct SnapshotView<'a> {
     markets: &'a [MarketState],
     batch: &'a SnapshotBatch,
     portfolio: Option<&'a PortfolioEngine>,
+    look_back: Option<&'a LookBack>,
 }
 
 impl SnapshotView<'_> {
@@ -317,6 +323,20 @@ impl SnapshotView<'_> {
         })
     }
 
+    /// The snapshot `ago` observations before the instrument's newest one.
+    /// 0 is the newest. An instrument absent from this timestamp keeps its
+    /// own count. `None` before that much data has been seen, or beyond the
+    /// strategy's `look_back`.
+    pub fn past(&self, instrument: InstrumentId, ago: usize) -> Option<PastSnapshot<'_>> {
+        self.look_back?.past(instrument, ago)
+    }
+
+    /// Price columns up to and including the newest observation, oldest first.
+    /// `None` unless the strategy asked for a `look_back`.
+    pub fn history(&self, instrument: InstrumentId) -> Option<&BarHistory> {
+        self.look_back?.bars(instrument)
+    }
+
     /// The most recent consumed indicator snapshot, including this batch.
     /// Instruments absent from this timestamp retain their preceding snapshot.
     pub fn latest_indicators(&self, instrument: InstrumentId) -> Option<&[IndicatorValue]> {
@@ -332,6 +352,11 @@ impl SnapshotView<'_> {
 pub trait Strategy {
     fn on_snapshot(&mut self, view: &SnapshotView<'_>, orders: &mut OrderActions<'_>);
 
+    /// How many observations before the newest one `SnapshotView::past` can
+    /// reach, for each instrument. Read once, when the engine is created.
+    /// Memory for all of them is reserved then. 0 keeps no history.
+    fn look_back(&self) -> usize { 0 }
+
     fn on_order_update(&mut self, _update: &OrderUpdate, _orders: &mut OrderActions<'_>) {}
     fn on_quote(&mut self, _instrument: InstrumentId, _quote: Quote, _orders: &mut OrderActions<'_>) {}
 }
@@ -343,6 +368,8 @@ pub struct CentralEventEngine<S> {
     indicator_count: usize,
     orders: OrderEngine,
     portfolio: Option<PortfolioEngine>,
+    risk: Option<RiskEngine>,
+    look_back: Option<LookBack>,
 }
 
 impl<S: Strategy> CentralEventEngine<S> {
@@ -350,10 +377,12 @@ impl<S: Strategy> CentralEventEngine<S> {
         Self {
             markets: registry.markets().iter().map(|definition| MarketState::new(definition.clone(), indicator_count)).collect(),
             stats: EngineStats::default(),
+            look_back: LookBack::new(registry, strategy.look_back(), indicator_count),
             strategy,
             indicator_count,
             orders: OrderEngine::new(registry),
             portfolio: None,
+            risk: None,
         }
     }
 
@@ -402,6 +431,12 @@ impl<S: Strategy> CentralEventEngine<S> {
     /// Compact mode returns active orders only, in unspecified order.
     pub fn orders(&self) -> &[OrderRecord] { self.orders.orders() }
     pub fn portfolio(&self) -> Option<&PortfolioEngine> { self.portfolio.as_ref() }
+    /// One entry for each account, in the same order. An empty list turns all limits off.
+    pub fn set_risk_limits(&mut self, limits: &[RiskLimits]) -> Result<(), PortfolioError> {
+        self.risk = RiskEngine::new(limits, self.portfolio.as_ref())?;
+        Ok(())
+    }
+    pub fn risk_stops(&self) -> RiskStops { self.risk.as_ref().map(|risk| risk.stops).unwrap_or_default() }
     pub fn reserve_orders(&mut self, orders: usize, commands: usize) {
         self.orders.reserve(orders, commands);
         if let Some(portfolio) = &mut self.portfolio { portfolio.reserve_order_capacity(orders); }
@@ -412,28 +447,16 @@ impl<S: Strategy> CentralEventEngine<S> {
         Ok(commands)
     }
 
-    /// This gate is shared by the simulated provider and externally consumed
-    /// commands. Risk decisions precede handing a command to either provider.
+    /// Every order leaves the engine here, for the simulated provider and for
+    /// externally consumed commands alike, and only once it has been approved.
     pub fn next_order_command(&mut self) -> Result<Option<OrderCommand>, OrderError> {
         while let Some(command) = self.orders.next_command() {
             match command {
                 OrderCommand::Submit { order_id, timestamp_ns, request } => {
-                    let quote = self.market(request.instrument.market).and_then(|market| market.quotes().quote(request.instrument.slot));
                     let now = self.stats.timestamp_ns.unwrap_or(timestamp_ns).max(timestamp_ns);
-                    if let Some(portfolio) = &mut self.portfolio {
-                        if let Err(error) = portfolio.reserve_with_quote(order_id, request, quote, now) {
-                            use crate::order::RejectionReason;
-                            let reason = match error {
-                                PortfolioError::InsufficientMargin => RejectionReason::InsufficientMargin,
-                                PortfolioError::InsufficientCash => RejectionReason::InsufficientCash,
-                                PortfolioError::InsufficientPosition | PortfolioError::MissingMark => RejectionReason::Risk,
-                                PortfolioError::InvalidQuantity | PortfolioError::InvalidPrice | PortfolioError::ArithmeticOverflow => RejectionReason::Invalid,
-                                _ => return Err(error.into()),
-                            };
-                            let timestamp_ns = self.stats.timestamp_ns.unwrap_or(timestamp_ns).max(timestamp_ns);
-                            self.process_simulated_order_update(order_id, timestamp_ns, ReportKind::Rejected(reason))?;
-                            continue;
-                        }
+                    if let Some(reason) = self.rejection(order_id, request, now)? {
+                        self.process_simulated_order_update(order_id, now, ReportKind::Rejected(reason))?;
+                        continue;
                     }
                 }
                 OrderCommand::Cancel { order_id, .. } if self.orders.lookup(order_id)?.status.is_terminal() => continue,
@@ -442,6 +465,22 @@ impl<S: Strategy> CentralEventEngine<S> {
             return Ok(Some(command));
         }
         Ok(None)
+    }
+
+    /// The risk limits come first, then the cash check, which also sets the
+    /// cash aside. A rejected order changes neither cash nor positions.
+    fn rejection(&mut self, order: OrderId, request: OrderRequest, now: i64) -> Result<Option<RejectionReason>, OrderError> {
+        let quote = self.market(request.instrument.market).and_then(|market| market.quotes().quote(request.instrument.slot));
+        let Some(portfolio) = &mut self.portfolio else { return Ok(None); };
+        if let Some(risk) = &mut self.risk && let Some(reason) = risk.check(request, portfolio)? { return Ok(Some(reason)); }
+        let Err(error) = portfolio.reserve_with_quote(order, request, quote, now) else { return Ok(None); };
+        Ok(Some(match error {
+            PortfolioError::InsufficientMargin => RejectionReason::InsufficientMargin,
+            PortfolioError::InsufficientCash => RejectionReason::InsufficientCash,
+            PortfolioError::InsufficientPosition | PortfolioError::MissingMark => RejectionReason::Risk,
+            PortfolioError::InvalidQuantity | PortfolioError::InvalidPrice | PortfolioError::ArithmeticOverflow => RejectionReason::Invalid,
+            _ => return Err(error.into()),
+        }))
     }
 
     pub fn process_simulated_order_update(&mut self, order: OrderId, timestamp_ns: i64, kind: ReportKind)
@@ -524,15 +563,30 @@ impl<S: Strategy> CentralEventEngine<S> {
 
     fn mark_batch(&mut self, batch: &SnapshotBatch) -> Result<(), EventError> {
         if let Some(portfolio) = &mut self.portfolio {
+            if let Some(risk) = &mut self.risk { risk.before_event(batch.timestamp_ns, portfolio)?; }
             for event in &batch.events { portfolio.mark(event.instrument, event.bar.close)?; }
+        }
+        Ok(())
+    }
+
+    fn mark_quote(&mut self, instrument: InstrumentId, quote: Quote) -> Result<(), EventError> {
+        if let Some(portfolio) = &mut self.portfolio {
+            if let Some(risk) = &mut self.risk { risk.before_event(quote.timestamp_ns, portfolio)?; }
+            portfolio.mark(instrument, quote.bid + (quote.ask - quote.bid) * 0.5)?;
         }
         Ok(())
     }
 
     fn dispatch_snapshot(&mut self, batch: &mut SnapshotBatch) {
         if batch.is_opening() { return; }
+        // Recorded here, not by the producer, which is already further ahead.
+        if let Some(look_back) = &mut self.look_back {
+            for (event, values) in batch.events.iter().zip(&batch.snapshots) {
+                if event.kind != ObservationKind::CandleOpen { look_back.push(event.instrument, event.bar, values); }
+            }
+        }
         self.strategy.on_snapshot(&SnapshotView {
-            markets: &self.markets, batch, portfolio: self.portfolio.as_ref(),
+            markets: &self.markets, batch, portfolio: self.portfolio.as_ref(), look_back: self.look_back.as_ref(),
         }, &mut OrderActions::new(&mut self.orders, batch.timestamp_ns, self.portfolio.as_ref()));
         // The final observation for each instrument becomes its persistent
         // snapshot. Its predecessor returns to the queue for the producer.
@@ -547,9 +601,11 @@ impl<S: Strategy> CentralEventEngine<S> {
     }
 
     /// Prior orders interact with each current observation before the strategy
-    /// sees the completed batch. New strategy orders become working afterward.
+    /// sees the completed batch. New strategy orders become working afterward,
+    /// and wait for the next observation unless candles fill at the same close.
     pub fn process_with_simulator(&mut self, batch: &mut SnapshotBatch, simulator: &mut ExecutionSimulator) -> Result<(), ExecutionError> {
         self.validate_batch(batch)?;
+        let sent_before = self.orders.counts().0;
         for event in &batch.events {
             match event.kind {
                 ObservationKind::CandleOpen => simulator.validate_open(event.instrument, batch.timestamp_ns, event.bar.open)?,
@@ -571,6 +627,22 @@ impl<S: Strategy> CentralEventEngine<S> {
             self.apply_simulator_reports(simulator)?;
         }
         self.dispatch_snapshot(batch);
+        self.dispatch_simulator_commands(simulator)?;
+        if simulator.fills_new_orders() && batch.is_candles() { self.fill_new_orders(sent_before, batch.timestamp_ns, simulator)?; }
+        Ok(())
+    }
+
+    /// Orders sent in answer to these fills wait for the next candle, so one
+    /// candle can never go round in circles.
+    fn fill_new_orders(&mut self, sent_before: usize, timestamp_ns: i64, simulator: &mut ExecutionSimulator) -> Result<(), ExecutionError> {
+        for id in self.orders.sent_after(sent_before) {
+            let Some(instrument) = self.orders.order(id).map(|order| order.request.instrument) else { continue; };
+            // An instrument without a candle ending now has no new close yet.
+            let bar = self.markets[instrument.market as usize].bars().bar(instrument.slot);
+            let Some(bar) = bar.filter(|bar| bar.timestamp_ns == timestamp_ns) else { continue; };
+            simulator.new_order(instrument, id, bar, &mut |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp))?;
+            self.apply_simulator_reports(simulator)?;
+        }
         self.dispatch_simulator_commands(simulator)
     }
 
@@ -583,9 +655,7 @@ impl<S: Strategy> CentralEventEngine<S> {
     pub fn process_quote_with_simulator(&mut self, instrument: InstrumentId, quote: Quote, simulator: &mut ExecutionSimulator) -> Result<(), ExecutionError> {
         self.validate_market_event(instrument, quote.timestamp_ns)?;
         simulator.validate_quote(instrument, quote)?;
-        if let Some(portfolio) = &mut self.portfolio {
-            portfolio.mark(instrument, quote.bid + (quote.ask - quote.bid) * 0.5).map_err(EventError::from)?;
-        }
+        self.mark_quote(instrument, quote)?;
         self.markets[instrument.market as usize].update_quote(instrument.slot, quote)?;
         self.stats.timestamp_ns = Some(quote.timestamp_ns);
         self.stats.events += 1;
@@ -602,9 +672,7 @@ impl<S: Strategy> CentralEventEngine<S> {
             timestamp_ns, bid: bid.price, ask: ask.price, bid_size: bid.quantity, ask_size: ask.quantity,
         });
         if let Some(quote) = top {
-            if let Some(portfolio) = &mut self.portfolio {
-                portfolio.mark(instrument, quote.bid + (quote.ask - quote.bid) * 0.5).map_err(EventError::from)?;
-            }
+            self.mark_quote(instrument, quote)?;
             self.markets[instrument.market as usize].update_quote(instrument.slot, quote)?;
         } else {
             self.markets[instrument.market as usize].clear_quote(instrument.slot);
@@ -656,7 +724,7 @@ impl<S: Strategy> CentralEventEngine<S> {
             if let OrderCommand::Submit { timestamp_ns, request, .. } = command {
                 if let Some(risk) = self.portfolio.as_ref().and_then(|portfolio| portfolio.instrument(request.instrument)) {
                     if simulator.units(request.instrument)?.price_tick != risk.price_tick {
-                        self.process_simulated_order_update(id, timestamp_ns, ReportKind::Rejected(crate::order::RejectionReason::Invalid))?;
+                        self.process_simulated_order_update(id, timestamp_ns, ReportKind::Rejected(RejectionReason::Invalid))?;
                         continue;
                     }
                 }
@@ -861,6 +929,75 @@ mod tests {
         while let Some(result) = rx.receive_mut(|batch| engine.process(batch)) { result.unwrap(); }
         assert_eq!(engine.stats().events, 4);
         assert_eq!(engine.strategy().seen, 3);
+    }
+
+    #[test]
+    fn look_back_matches_what_the_strategy_saw_while_the_producer_is_ahead() {
+        const LOOK_BACK: usize = 5;
+        #[derive(Default)]
+        struct Remembers { seen: [Vec<(Bar, Vec<IndicatorValue>)>; 2], calls: usize }
+        impl Strategy for Remembers {
+            fn look_back(&self) -> usize { LOOK_BACK }
+            fn on_snapshot(&mut self, view: &SnapshotView<'_>, _orders: &mut OrderActions<'_>) {
+                self.calls += 1;
+                for event in view.iter() {
+                    self.seen[event.instrument.slot as usize].push((*event.bar, event.indicators.to_vec()));
+                }
+                for (slot, seen) in self.seen.iter().enumerate() {
+                    let instrument = id(slot as u32);
+                    for ago in 0..seen.len() + LOOK_BACK + 2 {
+                        let expected = if ago <= LOOK_BACK { seen.iter().rev().nth(ago) } else { None };
+                        let actual = view.past(instrument, ago);
+                        assert_eq!(actual.map(|past| (past.bar, past.indicators.to_vec())), expected.cloned());
+                        assert!(actual.is_none_or(|past| past.bar.timestamp_ns <= view.timestamp_ns()));
+                    }
+                    let closes = seen[seen.len().saturating_sub(LOOK_BACK + 1)..].iter().map(|(bar, _)| bar.close).collect::<Vec<_>>();
+                    assert_eq!(view.history(instrument).unwrap().close(), closes);
+                }
+                assert!(view.past(id(9), 0).is_none() && view.history(id(9)).is_none());
+                assert!(view.past(InstrumentId::new(3, 0), 0).is_none());
+            }
+        }
+        let registry = registry(2);
+        let mut producer = IndicatorProducer::new(&plan(), &registry);
+        let mut engine = CentralEventEngine::new(&registry, 1, Remembers::default());
+        let (mut tx, mut rx) = event_block_channel(16, 8, 3, 1).unwrap();
+        // Everything is published before the first callback. The second
+        // instrument is sparse and sometimes trades twice in one timestamp.
+        for start in (0..96).step_by(8) {
+            tx.publish(|block| {
+                for time in start..start + 8 {
+                    let price = 10.0 + time as f64;
+                    let trade = |price| (id(1), Trade { timestamp_ns: time, price, quantity: 1.0 }, true, None);
+                    block.append(|batch| match time % 4 {
+                        0 => producer.fill_opens(batch, time, [(id(0), price)].into_iter()),
+                        3 => producer.fill_trades(batch, time, [trade(price), trade(price + 0.5)].into_iter()),
+                        _ => producer.fill_candles(batch, time - 1, time, [(id(0), bar(time, price))].into_iter()),
+                    })?;
+                }
+                Ok(())
+            }).unwrap();
+        }
+        drop(tx);
+        while let Some(result) = rx.receive_mut(|block| engine.process_block(block)) { result.unwrap(); }
+        assert_eq!(engine.strategy().calls, 72);
+        assert_eq!(engine.strategy().seen.each_ref().map(Vec::len), [48, 48]);
+    }
+
+    #[test]
+    fn look_back_is_off_unless_requested() {
+        struct Plain;
+        impl Strategy for Plain {
+            fn on_snapshot(&mut self, view: &SnapshotView<'_>, _orders: &mut OrderActions<'_>) {
+                assert!(view.past(id(0), 0).is_none() && view.history(id(0)).is_none());
+            }
+        }
+        let registry = registry(1);
+        let mut engine = CentralEventEngine::new(&registry, 1, Plain);
+        let mut batch = SnapshotBatch::new(1, 1);
+        IndicatorProducer::new(&plan(), &registry).fill(&mut batch, 1, [(id(0), bar(1, 10.0))].into_iter()).unwrap();
+        engine.process(&mut batch).unwrap();
+        assert!(engine.look_back.is_none());
     }
 
     #[test]
@@ -1128,5 +1265,51 @@ mod tests {
         assert_eq!(engine.latest_indicators(id(0)), Some(&[IndicatorValue::Scalar(100.0)][..]));
         assert_eq!(engine.stats().opening_events, 1);
         assert_eq!(engine.market(0).unwrap().bars().bar(0), Some(bar(1, 100.0)));
+    }
+
+    #[test]
+    fn a_fill_at_the_same_close_never_spends_more_cash_than_there_is() {
+        use crate::execution::{CandleModel, ExecutionConfig, ExecutionUnits, LiquidityModel, MarketTimeInForce, SlippageModel, SpreadModel};
+        use crate::margin::MarginModel;
+        use crate::order::{OrderKind, OrderRequest, OrderStatus, RejectionReason, Side};
+        use crate::portfolio::{CollateralAccount, CollateralMode, InstrumentRisk};
+        struct Buys(Vec<(u32, u64)>);
+        impl Strategy for Buys {
+            fn on_snapshot(&mut self, _: &SnapshotView<'_>, orders: &mut OrderActions<'_>) {
+                for &(slot, quantity_lots) in &self.0 {
+                    orders.submit(OrderRequest { instrument: id(slot), side: Side::Buy, quantity_lots, kind: OrderKind::Market }).unwrap();
+                }
+            }
+        }
+        // Every close is 100, and the spread makes a purchase cost 110.
+        let buy = |purchases: &[(u32, u64)], lots, market_time_in_force| {
+            let registry = registry(2);
+            let config = PortfolioConfig {
+                accounts: vec![CollateralAccount { name: "cash".into(), currency: "USD".into(), money_scale: 1, initial_cash: 1020, mode: CollateralMode::Cross }],
+                models: vec![MarginModel::CashSpot], groups: vec![],
+                instruments: [0, 1].map(|slot| InstrumentRisk { instrument: id(slot), account: 0, model: 0, price_tick: 1.0, tick_lot_value: 1, fee_bps: 0, market_order_buffer_bps: 0 }).to_vec(),
+            };
+            let mut producer = IndicatorProducer::new(&plan(), &registry);
+            let mut engine = CentralEventEngine::with_portfolio(&registry, 1, Buys(purchases.to_vec()), config).unwrap();
+            let mut simulator = ExecutionSimulator::new(&registry, ExecutionConfig {
+                candle: CandleModel::SameClose, liquidity: LiquidityModel::FixedLots(lots), market_time_in_force,
+                units: ExecutionUnits { price_tick: 1.0, quantity_lot: 1.0 }, spread: SpreadModel::FixedPercent(20.0),
+                slippage: SlippageModel::None, latency_ns: 0, ..ExecutionConfig::default()
+            }).unwrap();
+            let mut batch = SnapshotBatch::new(2, 1);
+            producer.fill_candles(&mut batch, 0, 1, [0, 1].map(|slot| (id(slot), bar(1, 100.0))).into_iter()).unwrap();
+            engine.process_with_simulator(&mut batch, &mut simulator).unwrap();
+            let account = engine.portfolio().unwrap().account(0).unwrap();
+            (engine.orders().iter().map(|order| (order.filled_lots, order.status, order.rejection_reason)).collect::<Vec<_>>(), account.cash, account.reserved_cash)
+        };
+        // At 100 the first two take almost all the cash and the third is refused.
+        // At 110 only 5 of the first 6 can be paid.
+        let short = Some(RejectionReason::InsufficientCash);
+        assert_eq!(buy(&[(0, 6), (0, 4), (0, 1)], 20, MarketTimeInForce::GoodTillCancelled),
+            (vec![(5, OrderStatus::Cancelled, short), (4, OrderStatus::Filled, None), (0, OrderStatus::Rejected, short)], 30, 0));
+        // The market has only 2 of the first 8. The cash that was set aside for
+        // the other 6 is free again in time to pay for all of the next order.
+        assert_eq!(buy(&[(0, 8), (1, 2)], 2, MarketTimeInForce::ImmediateOrCancel),
+            (vec![(2, OrderStatus::Cancelled, None), (2, OrderStatus::Filled, None)], 580, 0));
     }
 }

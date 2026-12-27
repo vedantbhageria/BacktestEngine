@@ -30,12 +30,8 @@ pub fn build(results: &Arc<ResultStore<StoredRun>>, request: &PageRequest) -> Re
         (source.rows.saturating_sub(request.days * ROWS_PER_DAY), source.rows)
     };
     let bars = source.page(start, end)?;
-    let first_time = (bars[0].timestamp_ns - INTERVAL_NS) / 1_000_000;
-    let last_time = (bars[bars.len() - 1].timestamp_ns - INTERVAL_NS) / 1_000_000;
-    let fills = &series.fills[series.fills.partition_point(|fill| fill.time < first_time)
-        ..series.fills.partition_point(|fill| fill.time <= last_time)];
     let mut metadata = serde_json::json!({
-        "symbol": request.symbol, "position": run.positions[slot], "fills": fills,
+        "symbol": request.symbol, "position": run.positions[slot], "fills": run.account.fills_during(slot, start..end),
         "run_id": request.run_id, "offset": start, "total_rows": source.rows
     });
     // Viewport requests may ask for the range overview alongside the first
@@ -43,26 +39,10 @@ pub fn build(results: &Arc<ResultStore<StoredRun>>, request: &PageRequest) -> Re
     if request.rows > 0 && request.days > 0 {
         ensure!(request.days <= 91, "Invalid chart range");
         let range_start = source.rows.saturating_sub(request.days * ROWS_PER_DAY);
-        let first = source.time_ms(range_start);
-        let last = source.time_ms(source.rows - 1);
-        let range_fills = &series.fills[series.fills.partition_point(|fill| fill.time < first)
-            ..series.fills.partition_point(|fill| fill.time <= last)];
-        let equity = &run.equity[range_start..source.rows];
-        let bucket = equity.len().div_ceil(256);
-        let mut points = vec![(0, equity[0])];
-        // Preserve both extrema of each bucket in chronological order so a
-        // compact overview retains peaks and drawdowns.
-        for (index, chunk) in equity.chunks(bucket).enumerate() {
-            let min = chunk.iter().enumerate().min_by(|a, b| a.1.total_cmp(b.1)).unwrap();
-            let max = chunk.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).unwrap();
-            let mut extrema = [(index * bucket + min.0, *min.1), (index * bucket + max.0, *max.1)];
-            extrema.sort_unstable_by_key(|point| point.0);
-            points.extend(extrema);
-        }
-        points.push((equity.len() - 1, equity[equity.len() - 1]));
+        let range_fills = run.account.fills_during(slot, range_start..source.rows);
         metadata["overview"] = serde_json::json!({
-            "range_start": range_start, "rows": equity.len(), "first_time": first,
-            "last_time": last, "equity": points, "fill_count": range_fills.len(),
+            "range_start": range_start, "rows": source.rows - range_start, "first_time": source.time_ms(range_start),
+            "last_time": source.time_ms(source.rows - 1), "equity": run.account.curve(range_start..source.rows), "fill_count": range_fills.len(),
             "recent_fills": &range_fills[range_fills.len().saturating_sub(12)..]
         });
     }
@@ -86,7 +66,7 @@ pub fn build(results: &Arc<ResultStore<StoredRun>>, request: &PageRequest) -> Re
         Arc::new(Float64Array::from_iter(series.fast[start..end].iter().map(|&value| value.is_finite().then_some(value)))),
         Arc::new(Float64Array::from_iter(series.slow[start..end].iter().map(|&value| value.is_finite().then_some(value)))),
         Arc::new(Int8Array::from(series.signals[start..end].to_vec())),
-        Arc::new(Float64Array::from(run.equity[start..end].to_vec())),
+        Arc::new(Float64Array::from(run.account.equity[start..end].to_vec())),
     ];
     let batch = RecordBatch::try_new(schema.clone(), columns)?;
     // Fixed-width columns need fewer than 80 bytes per row. The rest covers

@@ -6,6 +6,7 @@ closes it again with the window. The folder is self-contained and works offline.
 | File in `release/Backtest Engine` | Purpose |
 |---|---|
 | `backtest.toml` | The control panel. Restart the app after a change |
+| `data/runs` | [Saved runs](../README.md#saved-runs). Rebuilding the app keeps them |
 | `portable-data/engine.log` | Engine log, including every run's settings |
 | `resources/backend/backtest_chart_server.exe` | The engine and its dashboard |
 | `resources/data` | The 100-instrument dataset |

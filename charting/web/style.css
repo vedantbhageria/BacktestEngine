@@ -70,7 +70,7 @@ button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
 .chart-area,.equity-area{position:relative;contain:strict;overflow:hidden}
 .chart-area{flex:1;min-height:160px;border-top:1px solid var(--line)}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-[data-role=chart]{pointer-events:auto;touch-action:none;cursor:crosshair}[data-role=chart].dragging{cursor:grabbing}
+[data-role=chart],[data-role=equity]{pointer-events:auto;cursor:crosshair}[data-role=chart]{touch-action:none}[data-role=chart].dragging{cursor:grabbing}
 .readout{position:absolute;left:8px;right:8px;top:5px;font-size:12px;color:var(--muted);white-space:pre;overflow:hidden;pointer-events:none}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none}
 .progress{position:absolute;left:0;top:0;width:30%;height:2px;background:var(--text);visibility:hidden}
@@ -80,7 +80,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .chart-footer{height:22px;padding:2px 8px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .equity-area{height:clamp(76px,15%,140px);border-top:1px solid var(--line)}
 .equity-label{position:absolute;left:8px;top:3px;font-size:12px;pointer-events:none}
-.equity-window{position:absolute;left:0;top:20px;bottom:4px;width:1px;background:#8b99ae38;transform-origin:left}
+.equity-window,.equity-pick,.equity-cursor{position:absolute;left:0;top:20px;bottom:4px;width:1px;pointer-events:none}
+.equity-window{background:#8b99ae38;transform-origin:left}.equity-pick{background:var(--text)}.equity-cursor{background:var(--muted)}
+.notice{display:none;padding:8px 10px;color:var(--muted);font-size:12px}
 
 aside{overflow:auto;border-left:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}
 .metric-main{display:grid;font-size:12px}
@@ -88,6 +90,11 @@ aside{overflow:auto;border-left:1px solid var(--line);padding:8px 10px;display:f
 [data-role="return"]{font-size:13px}
 dl{display:grid;grid-template-columns:1fr auto;gap:3px 8px;font-size:12px}dt{color:var(--muted)}dd{margin:0;text-align:right}
 aside h2{border-top:1px solid var(--line);padding-top:8px}
+.look-back{display:grid;gap:6px;font-size:12px}.look-back label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.look-back input{min-width:0;font-size:12px;padding:0 4px}
+/* Quick answers replace the numbers before they fade. */
+.look-back[aria-busy=true] dl,.look-back[aria-busy=true] table{opacity:.5;transition:opacity 0s .2s}
+.holdings{max-height:210px;margin-top:4px;overflow:auto;scrollbar-width:thin}.holdings th{position:sticky;top:0;background:var(--panel)}
 table{border-collapse:collapse;width:100%;font-size:12px}
 th,td{text-align:right;padding:3px 0 3px 6px}th{font-weight:400;color:var(--muted)}
 th:first-child,td:first-child{text-align:left;padding-left:0;white-space:nowrap}
@@ -95,11 +102,27 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:nowrap}
 .positions-panel{display:none;overflow:auto;padding:8px 12px}
 .positions-panel table{max-width:420px}.positions-panel tbody tr:nth-child(even){background:#ffffff08}
 .summary-only .positions-panel{display:block}
-.summary-only .chart-panel,.summary-only .trades,.summary-only .chart-value{display:none}
+.summary-only .chart-panel,.summary-only .trades,.summary-only .chart-value,.summary-only .look-back{display:none}
+/* A saved run after its charts have left the engine's memory. */
+.account-only .chart-tools,.account-only .chart-area,.account-only .chart-footer,.account-only .trades,.account-only .chart-value{display:none}
+.account-only .notice{display:block}.account-only .equity-area{flex:1;height:auto;min-height:160px}
+
+dialog{width:min(900px,94vw);max-height:80vh;padding:0;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0a0f17b3}
+dialog header{display:flex;align-items:center;padding:8px 8px 0 14px}
+dialog p{padding:4px 14px 10px;overflow-wrap:anywhere}
+.saved-list{overflow:auto;padding:0 14px 12px;scrollbar-width:thin}
+.saved-list th{position:sticky;top:0;background:var(--panel)}
+.saved-list td{padding-block:4px;border-top:1px solid var(--line)}
+.saved-list td:nth-child(-n+6),.saved-list th:nth-child(-n+6){text-align:left;padding-right:10px}
+.saved-list tbody tr{cursor:pointer}.saved-list tbody tr:hover{background:var(--raised)}
+.saved-list button{height:auto;padding:1px 0;border:0;background:none;text-align:left}
 
 @container(max-width:900px){
   .pane-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:max(320px,92%) auto;overflow:auto;scrollbar-width:thin}
   aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
   .legend span:nth-child(n+3){display:none}
+  .account-only .pane-layout{grid-template-rows:max(240px,55%) auto}.account-only .look-back{order:-1}
 }
 @media(prefers-reduced-motion:reduce){.is-loading .progress{animation:none;width:100%}}

@@ -2,17 +2,16 @@
 //   node check.mjs
 import {execFileSync,spawn} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
-import {createServer} from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {Page,sleep} from '../benchmarks/dashboard.mjs';
+import {Page,freePort,sleep} from '../benchmarks/dashboard.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url)), release=path.join(root,'release','Backtest Engine');
 const folder=mkdtempSync(path.join(os.tmpdir(),'backtest-check-')), panel=path.join(folder,'backtest.toml');
 const data=path.join(release,'resources/data/crypto_1m_2026-09-21_to_2026-12-21').replaceAll('\\','/');
 const settings=readFileSync(path.join(root,'../../backtest.toml'),'utf8').replace(/^folder = ".*?"/m,`folder = "${data}"`);
-const port=await new Promise(resolve=>{const server=createServer().listen(0,'127.0.0.1',()=>{const {port}=server.address();server.close(()=>resolve(port));});});
+const port=await freePort();
 const processes=parent=>JSON.parse(execFileSync('powershell.exe',['-NoProfile','-Command',
   `ConvertTo-Json @(Get-CimInstance Win32_Process -Filter "Name='backtest_chart_server.exe' AND ParentProcessId=${parent}" | ForEach-Object ProcessId)`],{encoding:'utf8'})||'[]');
 const alive=pid=>{try{process.kill(pid,0);return true;}catch{return false;}};

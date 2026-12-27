@@ -172,6 +172,22 @@ impl<T: Send> Producer<T> {
     }
 }
 
+impl<T: Send> Producer<T> {
+    /// Publish only if a slot is free now. `None` means the queue is full, and
+    /// `fill` has not run. Live feeds use this so a slow reader cannot stall them.
+    #[inline]
+    pub fn try_publish<R, E>(&mut self, fill: impl FnOnce(&mut T) -> Result<R, E>) -> Result<Option<R>, PublishError<E>> {
+        if self.write.wrapping_sub(self.cached_read) == self.shared.slots.len() {
+            self.cached_read = self.shared.released.position.load(Ordering::Acquire);
+            if self.write.wrapping_sub(self.cached_read) == self.shared.slots.len() {
+                return if self.shared.released.closed.load(Ordering::Acquire) { Err(PublishError::Disconnected) } else { Ok(None) };
+            }
+        }
+        // Only this producer fills slots, so the free one is still free.
+        self.publish(fill).map(Some)
+    }
+}
+
 impl<T> Drop for Producer<T> {
     fn drop(&mut self) {
         self.shared.written.closed.store(true, Ordering::Release);
@@ -180,6 +196,10 @@ impl<T> Drop for Producer<T> {
 }
 
 impl<T: Send> Consumer<T> {
+    /// Whether a `receive` now would have to wait.
+    #[inline]
+    pub fn is_empty(&self) -> bool { self.read == self.shared.written.position.load(Ordering::Acquire) }
+
     /// Wait for the next published slot, read it and release it for reuse.
     /// A closed producer is drained before this returns None.
     #[inline]
@@ -262,6 +282,21 @@ mod tests {
         drop(producer);
         assert_eq!(consumer.receive(|slot| *slot), Some(7));
         assert_eq!(consumer.receive(|slot| *slot), None);
+    }
+
+    #[test]
+    fn try_publish_reports_a_full_queue_without_waiting() {
+        let (mut producer, mut consumer) = channel(2, || 0).unwrap();
+        let mut offer = |value| producer.try_publish(|slot| { *slot = value; Ok::<_, Infallible>(()) });
+        assert!(consumer.is_empty());
+        assert_eq!((offer(1), offer(2), offer(3)), (Ok(Some(())), Ok(Some(())), Ok(None)));
+        assert_eq!(consumer.receive(|value| *value), Some(1));
+        assert_eq!(offer(4), Ok(Some(())));
+        assert_eq!((consumer.receive(|value| *value), consumer.is_empty()), (Some(2), false));
+        assert_eq!((consumer.receive(|value| *value), consumer.is_empty()), (Some(4), true));
+        assert_eq!((offer(5), offer(6)), (Ok(Some(())), Ok(Some(()))));
+        drop(consumer);
+        assert_eq!(offer(7), Err(PublishError::Disconnected));
     }
 
     #[test]

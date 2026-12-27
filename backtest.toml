@@ -11,6 +11,7 @@ web_folder = ""                 # empty uses the built-in dashboard; set a folde
 
 [data]
 folder = "charting/desktop/data/crypto_1m_2026-09-21_to_2026-12-21"   # relative to this file
+runs_folder = "data/runs"       # keeps the account history of every run with charts; empty saves nothing
 market = "Synthetic Binance"
 default_symbol = "BTCUSDT"      # an instrument, or "ALL"
 
@@ -23,7 +24,9 @@ quantity = 0.05
 
 # How simulated orders fill.
 [sandbox.execution]
-fill_at = "next_open"           # next_open | next_close
+# same_close fills an order at the close the strategy just saw. That is
+# optimistic, because a real order arrives after that price. It needs latency_ms = 0.
+fill_at = "next_open"           # next_open | next_close | same_close
 latency_ms = 0.0
 spread_percent = 0.1            # full bid/ask width, so each side pays half
 slippage_percent = 0.05
@@ -42,6 +45,13 @@ cash_shortfall = "cancel"       # cancel | keep the part of an order that cash c
 margin = "cash"                 # cash | fixed
 initial_margin_percent = 100.0        # used by fixed
 maintenance_margin_percent = 100.0    # used by fixed
+
+# Limits that stop an order before the cash check. 0 turns a limit off.
+# An order that only reduces a position always passes.
+[sandbox.risk]
+max_order_value = 0.0           # the most one order can be worth
+max_position_value = 0.0        # the most to hold in one instrument, counting open orders
+max_daily_loss_percent = 0.0    # once lost in a UTC day, no new positions until the next day
 
 # Smallest price and quantity steps.
 [sandbox.instrument]

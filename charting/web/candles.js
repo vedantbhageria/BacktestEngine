@@ -6,12 +6,12 @@ export const PAGE_SIZE=1024;
 const PAGE_BITS=10;
 export const MAX_LEVEL=PAGE_BITS;
 export const BUY=1, SELL=2;
-const PRICES=["open","high","low","close","volume","ema_fast","ema_slow"];
+const COLUMNS=["open","high","low","close","volume","ema_fast","ema_slow","equity"];
 const MAX_CACHED_ROWS=1_500_000;
 
 export function decodePage(buffer){
   const table=Arrow.tableFromIPC(buffer), columns={};
-  for(const name of PRICES){
+  for(const name of COLUMNS){
     const vector=table.getChild(name), values=vector.toArray();
     // A moving average has no value until it has seen enough candles.
     for(let i=0,left=vector.nullCount;left>0;i++)if(!vector.isValid(i)){values[i]=NaN;left--;}
@@ -24,7 +24,7 @@ export function decodePage(buffer){
 class Page{
   constructor(decoded,from,count){
     const base={count,marks:new Uint8Array(count)};
-    for(const name of PRICES)base[name]=decoded.columns[name].subarray(from,from+count);
+    for(const name of COLUMNS)base[name]=decoded.columns[name].subarray(from,from+count);
     for(let i=0;i<count;i++){const signal=decoded.signals[from+i];base.marks[i]=signal>0?BUY:signal<0?SELL:0;}
     this.levels=[base];
     this.fills=[];
@@ -35,7 +35,7 @@ class Page{
 
 function merge(base,span){
   const count=Math.ceil(base.count/span), out={count,marks:new Uint8Array(count)};
-  for(const name of PRICES)out[name]=new Float64Array(count);
+  for(const name of COLUMNS)out[name]=new Float64Array(count);
   for(let slot=0;slot<count;slot++){
     const first=slot*span, end=Math.min(first+span,base.count);
     let high=-Infinity, low=Infinity, volume=0, marks=0;
@@ -46,7 +46,7 @@ function merge(base,span){
     }
     out.open[slot]=base.open[first];out.close[slot]=base.close[end-1];
     out.high[slot]=high;out.low[slot]=low;out.volume[slot]=volume;out.marks[slot]=marks;
-    out.ema_fast[slot]=base.ema_fast[end-1];out.ema_slow[slot]=base.ema_slow[end-1];
+    for(const name of ["ema_fast","ema_slow","equity"])out[name][slot]=base[name][end-1];
   }
   return out;
 }
@@ -93,10 +93,7 @@ export class History{
         const from=(page-first)*PAGE_SIZE;
         this.pages[page]=new Page(decoded,from,Math.min(PAGE_SIZE,rows-from));
       }
-      for(const fill of decoded.meta.fills){
-        const row=Math.round((fill.time-this.run.first_open_ms)/this.run.interval_ms);
-        this.pages[row>>PAGE_BITS]?.fills.push({row,price:fill.price,buy:fill.side==="buy"});
-      }
+      for(const {candle:row,price,side} of decoded.meta.fills)this.pages[row>>PAGE_BITS]?.fills.push({row,price,buy:side==="buy"});
       this.loadedRows+=rows;
       this.describe(decoded.meta,days);
       trim();
