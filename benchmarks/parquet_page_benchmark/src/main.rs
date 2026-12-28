@@ -12,6 +12,7 @@ use parquet::file::serialized_reader::{ReadOptionsBuilder, SerializedFileReader}
 use parquet::schema::types::ColumnPath;
 use serde::{Deserialize, Serialize};
 use std::fs::{self, File};
+use market_data::Kind;
 use std::hint::black_box;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -20,20 +21,14 @@ use std::time::Instant;
 
 const SIZES: [usize; 4] = [4096, 8192, 16384, 32768];
 const COLUMNS: [&str; 6] = ["timestamp_offset_ms", "open", "high", "low", "close", "volume"];
-const EXPECTED_FILES: usize = 100;
+const EXPECTED_FILES: usize = 400;
 const EXPECTED_ROWS: usize = 13_104_000;
 const EXPECTED_GROUPS: usize = 400;
 
-fn parquet_paths(directory: &Path) -> Result<Vec<PathBuf>> {
-    let mut paths = Vec::new();
-    for entry in fs::read_dir(directory)? {
-        let path = entry?.path();
-        if path.extension().and_then(|value| value.to_str()) == Some("parquet") {
-            paths.push(path);
-        }
-    }
-    paths.sort();
-    ensure!(paths.len() == EXPECTED_FILES, "Expected 100 source files, found {}", paths.len());
+/// One file per instrument and month, in a market folder or in a prepared copy of one.
+fn parquet_paths(market: &Path) -> Result<Vec<PathBuf>> {
+    let paths: Vec<_> = Kind::Candles.instruments(market)?.into_values().flatten().collect();
+    ensure!(paths.len() == EXPECTED_FILES, "Expected {EXPECTED_FILES} source files, found {}", paths.len());
     Ok(paths)
 }
 
@@ -60,7 +55,8 @@ fn prepare(source: &Path, directory: &Path, size: usize) -> Result<()> {
         for column in &COLUMNS[..5] {
             properties = properties.set_column_encoding(ColumnPath::from(*column), Encoding::DELTA_BINARY_PACKED);
         }
-        let output = directory.join(path.file_name().context("Missing filename")?);
+        let output = directory.join(path.strip_prefix(source)?);
+        fs::create_dir_all(output.parent().context("Missing folder")?)?;
         let mut writer = ArrowWriter::try_new(File::create(&output)?, schema, Some(properties.build()))?;
         for (index, rows) in groups.into_iter().enumerate() {
             let mut reader = ParquetRecordBatchReaderBuilder::try_new(File::open(&path)?)?
@@ -74,7 +70,7 @@ fn prepare(source: &Path, directory: &Path, size: usize) -> Result<()> {
         }
         writer.close()?;
     }
-    println!("Prepared 100 Parquet files, page limit {size}");
+    println!("Prepared {EXPECTED_FILES} Parquet files, page limit {size}");
     Ok(())
 }
 

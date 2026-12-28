@@ -99,9 +99,9 @@ fn a_strategy_sees_the_same_live_and_when_its_recording_is_replayed() {
     let report = recording.parquet[0].1.as_ref().unwrap();
     assert_eq!(report.ticks, recording.status.saved);
 
-    let files = ["A", "BRK.B"].map(|symbol| recording.parquet[0].0.join("Test/ticks").join(format!("{symbol}.parquet")));
+    let files = ["A", "BRK.B"].map(|symbol| recording.parquet[0].0.join("Test/ticks").join(symbol).join("2026-12-25.parquet"));
     assert_eq!(report.files, files);
-    let ticks = tick_replay::Ticks::open(&files, i64::MIN..i64::MAX, 64).unwrap();
+    let ticks = tick_replay::Ticks::open(&files.map(|file| vec![file]), i64::MIN..i64::MAX, 64).unwrap();
     let (mut engine, mut simulator) = engine();
     let mut producer = IndicatorProducer::new(&plan(), &registry());
     let (mut tx, mut rx) = event_block_channel(8, 64, 4, 1).unwrap();
@@ -241,8 +241,10 @@ fn late_trades_and_backfilled_candles_end_up_in_their_place() {
     let logs = [&recording.logs[1], &recording.logs[0], &recording.logs[1]];
     let report = convert(&logs, &folder.0.join("joined")).unwrap();
     assert_eq!((report.ticks, report.candles, report.lost_events, report.left_out.len()), (50, 12, 0, 0));
-    let file = folder.0.join("joined/Test/ticks/A.parquet");
-    let prices = tick_replay::Ticks::open(&[file], i64::MIN..i64::MAX, 8).unwrap().map(|tick| tick.unwrap().trade.price).collect::<Vec<_>>();
+    // The trades pass midnight, so there are two files.
+    let files = report.files.iter().filter(|file| file.starts_with(folder.0.join("joined/Test/ticks/A"))).cloned().collect::<Vec<_>>();
+    assert_eq!(files.len(), 2);
+    let prices = tick_replay::Ticks::open(&[files], i64::MIN..i64::MAX, 8).unwrap().map(|tick| tick.unwrap().trade.price).collect::<Vec<_>>();
     assert_eq!(prices, (0..50).map(|step| (100 + step) as f64 / 100.0).collect::<Vec<_>>());
 }
 
@@ -332,7 +334,7 @@ fn a_million_trades_keep_their_times_across_file_sections() {
     let recording = recorder.finish().unwrap();
     let files = &recording.parquet.last().unwrap().1.as_ref().unwrap().files;
     let mut seen = 0;
-    for ticks in tick_replay::Ticks::open(files, i64::MIN..i64::MAX, 8192).unwrap() {
+    for ticks in tick_replay::Ticks::open(&[files.clone()], i64::MIN..i64::MAX, 8192).unwrap() {
         let tick = ticks.unwrap();
         assert_eq!((tick.trade.timestamp_ns, tick.trade.price), ((1 + seen) * 1000, (100 + seen % 7) as f64 / 100.0));
         seen += 1;

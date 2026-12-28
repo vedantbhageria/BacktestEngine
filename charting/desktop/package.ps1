@@ -36,8 +36,7 @@ $appDir = Join-Path $release 'resources\app'
 New-Item -ItemType Directory -Path $appDir -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $desktop 'package.json'),(Join-Path $desktop 'main.cjs'),(Join-Path $desktop 'backend.cjs') -Destination $appDir -Force
 $backend = Join-Path $release 'resources\backend'
-$datasetName = 'crypto_1m_2026-09-21_to_2026-12-21'
-$dataset = Join-Path $release "resources\data\$datasetName"
+$dataset = Join-Path $release 'resources\data\crypto\candles_1m'
 New-Item -ItemType Directory -Path $backend,$dataset -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $build 'rust-target\release\backtest_chart_server.exe') -Destination $backend -Force
 # The dashboard inside the engine includes Apache Arrow.
@@ -47,23 +46,29 @@ foreach ($old in 'backtest_gateway.exe','scheduler_benchmark.exe','web') {
     $path = Join-Path $backend $old
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
 }
-$source = Join-Path $desktop "data\$datasetName"
-foreach ($file in Get-ChildItem -LiteralPath $source -File -Filter '*.parquet') {
-    $target = Join-Path $dataset $file.Name
+$source = Join-Path (Split-Path -Parent (Split-Path -Parent $desktop)) 'data\crypto\candles_1m'
+foreach ($file in Get-ChildItem -LiteralPath $source -File -Recurse -Filter '*.parquet') {
+    $folder = Join-Path $dataset $file.Directory.Name
+    $target = Join-Path $folder $file.Name
+    New-Item -ItemType Directory -Path $folder -Force | Out-Null
     if (!(Test-Path -LiteralPath $target) -or (Get-Item -LiteralPath $target).Length -ne $file.Length) {
         Copy-Item -LiteralPath $file.FullName -Destination $target -Force
     }
 }
-if ((Get-ChildItem -LiteralPath $dataset -File -Filter '*.parquet').Count -ne 100) {
+if ((Get-ChildItem -LiteralPath $dataset -Directory).Count -ne 100) {
     throw 'The packaged dataset must contain all 100 instruments'
 }
 # The packaged app has its own control panel. Never overwrite the user's copy.
 $panel = Join-Path $release 'backtest.toml'
 if (Test-Path -LiteralPath $panel) {
+    # Earlier versions bundled the same candles in another folder.
+    $text = [IO.File]::ReadAllText($panel)
+    $moved = $text.Replace('"resources/data/crypto_1m_2026-09-21_to_2026-12-21"', '"resources/data/crypto"')
+    if ($moved -ne $text) { [IO.File]::WriteAllText($panel, $moved) }
     Write-Output "Kept the existing $panel"
 } else {
     $text = [IO.File]::ReadAllText((Join-Path (Split-Path -Parent (Split-Path -Parent $desktop)) 'backtest.toml'))
-    $packaged = $text.Replace("charting/desktop/data/$datasetName", "resources/data/$datasetName")
+    $packaged = $text.Replace('"data/crypto"', '"resources/data/crypto"')
     if ($packaged -eq $text) { throw 'backtest.toml no longer names the bundled dataset' }
     [IO.File]::WriteAllText($panel, $packaged)
 }

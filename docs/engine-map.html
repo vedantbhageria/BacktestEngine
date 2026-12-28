@@ -342,7 +342,7 @@ button.box[aria-pressed=true] span,button.box[aria-pressed=true] .tag{color:inhe
 // twin: the matching part of Nautilus. proof: where the claim comes from.
 const BOXES={
 files:{t:'Data files',v:'better',line:'Less than half the size for the same candles',
-  what:'Your data rests on disk in compressed files, one for each instrument. Candles and ticks use the same idea: prices are stored as whole numbers, and each row only notes how far it is from a starting time. That keeps the files small.',
+  what:'Your data rests on disk in compressed files, one for each instrument and month (or day, for ticks). Candles and ticks use the same idea: prices are stored as whole numbers, and each row only notes how far it is from a starting time. That keeps the files small.',
   twin:'Its own files for candles, trades, quotes and order books.',
   points:[['+','The same candles take 211 MB here. The Rust version of Nautilus needs 467 MB and the Python version 698 MB.'],
     ['=','Both can play back candles and individual trades (ticks) from files.'],

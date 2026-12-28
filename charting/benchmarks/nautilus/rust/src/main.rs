@@ -286,12 +286,14 @@ fn instrument(name: &str) -> Result<InstrumentAny> {
 
 /// The source holds integers scaled by 1e8. Nautilus holds integers scaled by 1e9.
 fn bars(source: &Path, name: &str) -> Result<Vec<Bar>> {
-    let reader = ParquetRecordBatchReaderBuilder::try_new(File::open(source.join(format!("{name}.parquet")))?)?;
-    let bases = reader.schema().metadata().get("row_group_bases_ms").context("no start time")?.clone();
+    let mut months = fs::read_dir(source.join(name))?.map(|entry| Ok(entry?.path())).collect::<Result<Vec<_>>>()?;
+    months.sort();
+    let readers = months.iter().map(|path| Ok(ParquetRecordBatchReaderBuilder::try_new(File::open(path)?)?)).collect::<Result<Vec<_>>>()?;
+    let bases = readers.first().context("no candles")?.schema().metadata().get("row_group_bases_ms").context("no start time")?.clone();
     let first: u64 = bases.trim_matches(['[', ']']).split(',').next().context("no start time")?.trim().parse::<u64>()? * 1_000_000;
     let kind = bar_type(name);
     let mut bars = Vec::new();
-    for batch in reader.build()? {
+    for reader in readers { for batch in reader.build()? {
         let batch = batch?;
         let columns = ["open", "high", "low", "close", "volume"].map(|column| {
             let values = cast(batch.column_by_name(column).expect("a candle column"), &DataType::Int64).expect("integers");
@@ -304,7 +306,7 @@ fn bars(source: &Path, name: &str) -> Result<Vec<Bar>> {
             bars.push(Bar::new(kind, price(0), price(1), price(2), price(3),
                 Quantity::from_raw(columns[4].value(row) as u64 * 10, 8), time.into(), time.into()));
         }
-    }
+    } }
     Ok(bars)
 }
 
@@ -332,7 +334,7 @@ fn main() -> Result<()> {
     };
     let (count, runs, source) = (count.parse::<usize>()?, runs.parse()?, Path::new(source));
     let mut names: Vec<String> = fs::read_dir(source)?
-        .filter_map(|entry| Some(entry.ok()?.file_name().to_str()?.strip_suffix(".parquet")?.to_string())).collect();
+        .filter_map(|entry| Some(entry.ok()?.file_name().to_str()?.to_string())).collect();
     names.sort();
     // BTCUSDT alone, or the first instruments in name order.
     if count == 1 { names = vec!["BTCUSDT".to_string()] } else { names.truncate(count) }

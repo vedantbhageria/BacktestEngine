@@ -9,7 +9,7 @@ import {Page,freePort,sleep} from '../benchmarks/dashboard.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url)), release=path.join(root,'release','Backtest Engine');
 const folder=mkdtempSync(path.join(os.tmpdir(),'backtest-check-')), panel=path.join(folder,'backtest.toml');
-const data=path.join(release,'resources/data/crypto_1m_2026-09-21_to_2026-12-21').replaceAll('\\','/');
+const data=path.join(release,'resources/data/crypto').replaceAll('\\','/');
 const settings=readFileSync(path.join(root,'../../backtest.toml'),'utf8').replace(/^folder = ".*?"/m,`folder = "${data}"`);
 const port=await freePort();
 const processes=parent=>JSON.parse(execFileSync('powershell.exe',['-NoProfile','-Command',

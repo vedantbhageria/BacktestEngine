@@ -1,15 +1,15 @@
 use anyhow::{Context, Result, ensure};
-use arrow_array::{Int64Array, UInt32Array, UInt64Array};
+use arrow_array::Int64Array;
 use backtest_engine::history::{Bar, BarHistory, HistoryColumns};
-use backtest_engine::dense::{AlignedPrices, DensePriceIndicators};
 use backtest_engine::indicator_plan::{IndicatorPlan, IndicatorRequest, IndicatorSpec, IndicatorUsage, IndicatorValue, InstrumentIndicators};
-use backtest_engine::event_engine::{CentralEventEngine, EngineStats, IndicatorProducer, Strategy, EnrichedBar, SnapshotBatch, SnapshotBlockProducer, SnapshotView, DEFAULT_EVENT_QUEUE_CAPACITY, event_channel};
+use backtest_engine::event_engine::{CentralEventEngine, EngineStats, IndicatorProducer, Strategy, EnrichedBar, SnapshotBatch, SnapshotBlockProducer, SnapshotView};
 use backtest_engine::market::{InstrumentId, MarketDefinition, MarketRegistry};
 use backtest_engine::order::OrderActions;
 use backtest_engine::spsc;
 use backtest_engine::indicators::{Atr, BollingerBands, Ema, Rsi, Sma, bar_vwap, bollinger_bands, cross_above,
     highest, lowest, rate_of_change, simple_moving_average, weighted_moving_average, weighted_sum};
-use backtest_engine::rolling::{RollingBarIndicators, RollingBarValues, RollingBarVwap, RollingBollingerBands, RollingExtrema, WeightedMovingAverage};
+use backtest_engine::rolling::{RollingBarVwap, RollingBollingerBands, RollingExtrema, WeightedMovingAverage};
+use market_data::{Kind, candles::{Source, bounds}};
 use parquet::arrow::{ProjectionMask, arrow_reader::ParquetRecordBatchReaderBuilder};
 use serde::Serialize;
 use std::fs::{self, File};
@@ -23,6 +23,12 @@ mod market_state_layout;
 #[path = "../../../execution_replay.rs"]
 mod execution_replay;
 use execution_replay::full_plan;
+#[path = "../dense.rs"]
+mod dense;
+use dense::{AlignedPrices, DensePriceIndicators};
+#[path = "../rolling_bar.rs"]
+mod rolling_bar;
+use rolling_bar::{RollingBarIndicators, RollingBarValues};
 
 const SYMBOLS: usize = 100;
 const ROWS: usize = 131_040;
@@ -152,44 +158,23 @@ impl Columns {
     }
 }
 
-fn load(directory: &Path) -> Result<(i64, Vec<Columns>)> {
-    let mut paths = Vec::new();
-    for entry in fs::read_dir(directory)? {
-        let path = entry?.path();
-        if path.extension().and_then(|value| value.to_str()) == Some("parquet") { paths.push(path); }
-    }
-    paths.sort();
-    ensure!(paths.len() == SYMBOLS, "Expected {SYMBOLS} instruments");
+fn load(market: &Path) -> Result<(i64, Vec<Columns>)> {
+    let instruments = Kind::Candles.instruments(market)?;
+    ensure!(instruments.len() == SYMBOLS, "Expected {SYMBOLS} instruments");
     let mut start_ms: Option<i64> = None;
     let mut symbols = Vec::new();
-    for path in paths {
-        let builder = ParquetRecordBatchReaderBuilder::try_new(File::open(&path)?)?;
-        let bases: Vec<i64> = serde_json::from_str(builder.schema().metadata().get("row_group_bases_ms").context("Missing row-group base metadata")?)?;
-        ensure!(builder.schema().metadata().get("bar_interval_ms").map(String::as_str) == Some("60000"), "Expected minute bars");
-        let groups: Vec<usize> = builder.metadata().row_groups().iter().map(|group| group.num_rows() as usize).collect();
-        ensure!(groups.len() == bases.len(), "Row-group metadata count differs");
-        let base = *start_ms.get_or_insert(bases[0]);
-        let symbol = path.file_stem().and_then(|name| name.to_str()).context("Expected instrument filename")?.to_owned();
+    for (symbol, files) in instruments {
+        let source = Source::open(&files, bounds("", "")?)?;
+        ensure!(source.rows == ROWS, "Unexpected number of bars");
+        ensure!(source.first_ms == *start_ms.get_or_insert(source.first_ms), "Timestamp grid differs from common replay grid");
         let mut columns = Columns::new(symbol, ROWS);
-        for (index, rows) in groups.into_iter().enumerate() {
-            ensure!(bases[index] == base + columns.close.len() as i64 * INTERVAL, "Timestamp grid differs from common replay grid");
-            let mut reader = ParquetRecordBatchReaderBuilder::try_new(File::open(&path)?)?
-                .with_row_groups(vec![index]).with_batch_size(rows).build()?;
-            let batch = reader.next().context("Missing Parquet row group")??;
-            ensure!(batch.num_rows() == rows && reader.next().is_none(), "Unexpected row-group boundary");
-            let offsets = batch.column(0).as_any().downcast_ref::<UInt32Array>().context("Expected uint32 timestamps")?;
-            for (row, &offset) in offsets.values().iter().enumerate() {
-                ensure!(offset as i64 == row as i64 * INTERVAL, "Unexpected candle timestamp offset");
-            }
-            for (column, target) in [(&batch.column(1), &mut columns.open), (&batch.column(2), &mut columns.high),
-                                      (&batch.column(3), &mut columns.low), (&batch.column(4), &mut columns.close)] {
-                let values = column.as_any().downcast_ref::<Int64Array>().context("Expected int64 prices")?;
-                target.extend(values.values().iter().map(|&price| price as f64 / SCALE));
-            }
-            let volume = batch.column(5).as_any().downcast_ref::<UInt64Array>().context("Expected uint64 volume")?;
-            columns.volume.extend(volume.values().iter().map(|&quantity| quantity as f64 / SCALE));
+        for bar in source.page(0, ROWS)? {
+            columns.open.push(bar.open);
+            columns.high.push(bar.high);
+            columns.low.push(bar.low);
+            columns.close.push(bar.close);
+            columns.volume.push(bar.volume);
         }
-        ensure!(columns.close.len() == ROWS, "Unexpected number of bars");
         symbols.push(columns);
     }
     Ok((start_ms.context("Empty dataset")?, symbols))
@@ -391,23 +376,6 @@ fn replay_full_plan(start_ms: i64, packed: &[PackedBar], rolling_weighted: bool)
     started.elapsed().as_secs_f64()
 }
 
-fn replay_full_plan_compact(start_ms: i64, packed: &[PackedBar]) -> f64 {
-    let plan = full_plan(false);
-    let mut states: Vec<_> = (0..SYMBOLS).map(|_| plan.instantiate_compact()).collect();
-    let started = Instant::now();
-    for (row, batch) in packed.chunks_exact(SYMBOLS).enumerate() {
-        let timestamp_ns = (start_ms + row as i64 * INTERVAL) * 1_000_000;
-        for (state, raw) in states.iter_mut().zip(batch) {
-            let frame = state.update(raw.bar(timestamp_ns));
-            black_box(frame.scalar_values());
-            black_box(frame.scalar_validity());
-            black_box(frame.band_values());
-            black_box(frame.signal_values());
-        }
-    }
-    started.elapsed().as_secs_f64()
-}
-
 fn replay_full_plan_columns(start_ms: i64, symbols: &[Columns]) -> f64 {
     let plan = full_plan(false);
     let mut states: Vec<_> = (0..SYMBOLS).map(|_| plan.instantiate()).collect();
@@ -432,7 +400,6 @@ fn same_scalar(expected: Option<f64>, actual: Option<f64>) -> bool {
 fn validate_full_plan(start_ms: i64, packed: &[PackedBar]) -> Result<()> {
     let mut plans: Vec<_> = (0..SYMBOLS).map(|_| full_plan(false).instantiate()).collect();
     let mut rolling_plans: Vec<_> = (0..SYMBOLS).map(|_| full_plan(true).instantiate()).collect();
-    let mut compact_plans: Vec<_> = (0..SYMBOLS).map(|_| full_plan(false).instantiate_compact()).collect();
     let mut reference: Vec<_> = (0..SYMBOLS).map(|_| Incremental::new()).collect();
     let mut lookbacks: Vec<_> = (0..SYMBOLS).map(|_| RollingBarIndicators::new(n(LOOKBACK), 2.0).unwrap()).collect();
     for (row, batch) in packed.chunks_exact(SYMBOLS).enumerate() {
@@ -447,10 +414,6 @@ fn validate_full_plan(start_ms: i64, packed: &[PackedBar]) -> Result<()> {
                 (11, look.rate_of_change), (13, look.vwap)];
             let actual = plans[id].update(bar);
             let rolling = rolling_plans[id].update(bar);
-            let compact = compact_plans[id].update(bar);
-            for (indicator, &value) in actual.iter().enumerate() {
-                ensure!(compact.get(indicator) == Some(value), "Compact fused output differs");
-            }
             for (indicator, value) in expected {
                 ensure!(same_scalar(value, actual[indicator].as_scalar()) && same_scalar(value, rolling[indicator].as_scalar()),
                         "Indicator {indicator} differs at instrument {id}, row {row}");
@@ -508,12 +471,8 @@ fn run_pipeline(registry: &MarketRegistry, start_ms: i64, packed: &[PackedBar], 
     let seconds;
 
     if let Some(capacity) = capacity {
-        let (mut tx, mut rx) = if capacity == DEFAULT_EVENT_QUEUE_CAPACITY {
-            event_channel(SYMBOLS, indicators)
-        } else {
-            spsc::channel(capacity, || SnapshotBatch::new(SYMBOLS, indicators))
-                .map_err(|_| anyhow::anyhow!("Invalid SPSC queue capacity"))?
-        };
+        let (mut tx, mut rx) = spsc::channel(capacity, || SnapshotBatch::new(SYMBOLS, indicators))
+            .map_err(|_| anyhow::anyhow!("Invalid SPSC queue capacity"))?;
         let started = Instant::now();
         std::thread::scope(|scope| -> Result<()> {
             // The producer owns all indicator histories. The consumer below
@@ -606,25 +565,24 @@ fn validate_snapshots(registry: &MarketRegistry, start_ms: i64, packed: &[Packed
     Ok(())
 }
 
-fn projected_close_load(directory: &Path, symbols: &[Columns]) -> Result<f64> {
+fn projected_close_load(market: &Path, symbols: &[Columns]) -> Result<f64> {
     let plan = close_plan();
     let requested: Vec<_> = plan.input_columns().market_value_columns().collect();
     ensure!(requested == ["close"], "Expected a close-only plan");
-    let mut paths = fs::read_dir(directory)?.filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| path.extension().and_then(|ext| ext.to_str()) == Some("parquet")).collect::<Vec<_>>();
-    paths.sort();
     let started = Instant::now();
     let mut loaded = Vec::new();
-    for path in paths {
-        let builder = ParquetRecordBatchReaderBuilder::try_new(File::open(path)?)?;
-        let indices = requested.iter().map(|name| builder.schema().index_of(name)).collect::<std::result::Result<Vec<_>, _>>()?;
-        let projection = ProjectionMask::leaves(builder.parquet_schema(), indices);
+    for files in Kind::Candles.instruments(market)?.into_values() {
         let mut closes = Vec::with_capacity(ROWS);
-        for batch in builder.with_projection(projection).with_batch_size(32768).build()? {
-            let batch = batch?;
-            ensure!(batch.num_columns() == 1, "Projection returned an unexpected column");
-            let close = batch.column(0).as_any().downcast_ref::<Int64Array>().context("Expected close column")?;
-            closes.extend(close.values().iter().map(|&value| value as f64 / SCALE));
+        for path in files {
+            let builder = ParquetRecordBatchReaderBuilder::try_new(File::open(path)?)?;
+            let indices = requested.iter().map(|name| builder.schema().index_of(name)).collect::<std::result::Result<Vec<_>, _>>()?;
+            let projection = ProjectionMask::leaves(builder.parquet_schema(), indices);
+            for batch in builder.with_projection(projection).with_batch_size(32768).build()? {
+                let batch = batch?;
+                ensure!(batch.num_columns() == 1, "Projection returned an unexpected column");
+                let close = batch.column(0).as_any().downcast_ref::<Int64Array>().context("Expected close column")?;
+                closes.extend(close.values().iter().map(|&value| value as f64 / SCALE));
+            }
         }
         loaded.push(closes);
     }
@@ -655,26 +613,9 @@ fn replay_selected_indicators<const PLAN: bool>(start_ms: i64, symbols: &[Column
     started.elapsed().as_secs_f64()
 }
 
-fn replay_compact_indicators(start_ms: i64, symbols: &[Columns]) -> f64 {
-    let plan = close_plan();
-    let mut planned: Vec<_> = (0..SYMBOLS).map(|_| plan.instantiate_compact()).collect();
-    let started = Instant::now();
-    for row in 0..ROWS {
-        let timestamp_ns = (start_ms + row as i64 * INTERVAL) * 1_000_000;
-        for (id, input) in symbols.iter().enumerate() {
-            let bar = close_bar(input.close[row], timestamp_ns);
-            let frame = planned[id].update(bar);
-            black_box(frame.scalar_values());
-            black_box(frame.scalar_validity());
-        }
-    }
-    started.elapsed().as_secs_f64()
-}
-
 fn validate_dispatch(start_ms: i64, symbols: &[Columns]) -> Result<()> {
     let plan = close_plan();
     let mut grouped: Vec<_> = (0..SYMBOLS).map(|_| plan.instantiate()).collect();
-    let mut compact: Vec<_> = (0..SYMBOLS).map(|_| plan.instantiate_compact()).collect();
     let mut manual: Vec<_> = (0..SYMBOLS).map(|_| (Ema::new(n(20)), Ema::new(n(50)), Rsi::new(n(14)))).collect();
     for row in 0..ROWS {
         let timestamp_ns = (start_ms + row as i64 * INTERVAL) * 1_000_000;
@@ -685,10 +626,6 @@ fn validate_dispatch(start_ms: i64, symbols: &[Columns]) -> Result<()> {
             let expected = [IndicatorValue::Scalar(fast.update(price)), IndicatorValue::Scalar(slow.update(price)),
                             rsi.update(price).map_or(IndicatorValue::Unavailable, IndicatorValue::Scalar)];
             ensure!(grouped[id].update(bar) == expected, "Grouped output differs at instrument {id}, row {row}");
-            let frame = compact[id].update(bar);
-            for (indicator, expected) in expected.into_iter().enumerate() {
-                ensure!(frame.get(indicator) == Some(expected), "Compact output differs at instrument {id}, row {row}, indicator {indicator}");
-            }
         }
     }
     Ok(())
@@ -771,7 +708,7 @@ struct Report {
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     ensure!(args.len() == 3 || (args.len() == 4 && matches!(args[3].as_str(), "profile" | "layout" | "optimize" | "selection" | "plan_profile" | "manual_profile" | "dispatch" | "all_dispatch" | "fused_compare" | "pipeline" | "snapshot_pipeline" | "market_state" | "execution" | "portfolio" | "fifo_blocks" | "queue_wait" | "compare" | "sandbox")),
-            "Usage: ring_indicators DATASET_DIR REPORT_PATH [profile|layout|optimize|selection|plan_profile|manual_profile|dispatch|all_dispatch|fused_compare|pipeline|snapshot_pipeline|market_state|execution|portfolio|fifo_blocks|queue_wait|compare|sandbox]");
+            "Usage: ring_indicators MARKET_DIR REPORT_PATH [profile|layout|optimize|selection|plan_profile|manual_profile|dispatch|all_dispatch|fused_compare|pipeline|snapshot_pipeline|market_state|execution|portfolio|fifo_blocks|queue_wait|compare|sandbox]");
     let path = Path::new(&args[2]);
     ensure!(!path.exists(), "Report already exists");
     let started = Instant::now();
@@ -810,7 +747,7 @@ fn main() -> Result<()> {
         validate_snapshots(&registry, start, &packed)?;
         println!("Verified all {count} indicators and SoA market state across {} candles", ROWS * SYMBOLS);
         let modes = [
-            ("single_thread_snapshot", None), ("snapshot_64", Some(DEFAULT_EVENT_QUEUE_CAPACITY)), ("snapshot_256", Some(256)),
+            ("single_thread_snapshot", None), ("snapshot_64", Some(64)), ("snapshot_256", Some(256)),
         ];
         let mut measurements = Vec::new();
         let mut expected = None;
@@ -828,7 +765,7 @@ fn main() -> Result<()> {
         fs::write(path, serde_json::to_string_pretty(&serde_json::json!({
             "candles": ROWS * SYMBOLS, "timestamps": ROWS, "indicators": count,
             "load_seconds": load_seconds, "packing_seconds": packing,
-            "default_queue_capacity": DEFAULT_EVENT_QUEUE_CAPACITY,
+            "default_queue_capacity": 64,
             "snapshot_slot_bytes": snapshot_slot_bytes, "retained_snapshot_bytes": retained_bytes,
             "market_data_bytes": market_data_bytes,
             "measurements": measurements
@@ -846,7 +783,7 @@ fn main() -> Result<()> {
         println!("Verified all 14 indicator outputs for every timestamp and instrument, including rolling-equivalent weighted sum");
         let compare_only = args[3] == "fused_compare";
         let modes: &[&'static str] = if compare_only { &["manual_fused_packed", "full_plan_packed"] }
-            else { &["manual_fused_packed", "full_plan_packed", "rolling_plan_packed", "full_plan_symbol_major", "full_plan_compact"] };
+            else { &["manual_fused_packed", "full_plan_packed", "rolling_plan_packed", "full_plan_symbol_major"] };
         let mut measurements = vec![Measurement { mode: "load", seconds: load_seconds }, Measurement { mode: "packing", seconds: packing }];
         for round in 0..if compare_only { 5 } else { 3 } {
             for position in 0..modes.len() {
@@ -856,7 +793,6 @@ fn main() -> Result<()> {
                     "full_plan_packed" => replay_full_plan(start, &packed, false),
                     "rolling_plan_packed" => replay_full_plan(start, &packed, true),
                     "full_plan_symbol_major" => replay_full_plan_columns(start, &symbols),
-                    "full_plan_compact" => replay_full_plan_compact(start, &packed),
                     _ => unreachable!(),
                 };
                 println!("Round {} | {mode} | {seconds:.3}s", round + 1);
@@ -868,8 +804,8 @@ fn main() -> Result<()> {
     }
     if args.get(3).is_some_and(|mode| mode == "dispatch") {
         validate_dispatch(start, &symbols)?;
-        println!("Verified grouped and compact outputs against independent functions for all {ROWS} timestamps");
-        let modes = ["manual", "grouped", "compact"];
+        println!("Verified grouped outputs against independent functions for all {ROWS} timestamps");
+        let modes = ["manual", "grouped"];
         let mut measurements = Vec::new();
         for round in 0..5 {
             for position in 0..modes.len() {
@@ -877,7 +813,6 @@ fn main() -> Result<()> {
                 let seconds = match mode {
                     "manual" => replay_selected_indicators::<false>(start, &symbols),
                     "grouped" => replay_selected_indicators::<true>(start, &symbols),
-                    "compact" => replay_compact_indicators(start, &symbols),
                     _ => unreachable!(),
                 };
                 println!("Round {} | {mode} | {seconds:.3}s", round + 1);

@@ -134,7 +134,7 @@ impl<const N: usize> DensePriceIndicators<N> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::indicators::{Ema, Rsi};
+    use backtest_engine::indicators::{Ema, Rsi};
 
     #[test]
     fn synchronized_kernel_matches_individual_indicators() {

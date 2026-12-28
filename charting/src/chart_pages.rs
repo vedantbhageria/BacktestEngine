@@ -6,7 +6,7 @@ use arrow_ipc::writer::FileWriter;
 use arrow_schema::{DataType, Field, Schema};
 use std::collections::HashMap;
 use std::sync::Arc;
-use crate::candles::INTERVAL_NS;
+use market_data::candles::INTERVAL_NS;
 use crate::recorder::StoredRun;
 use crate::results::ResultStore;
 

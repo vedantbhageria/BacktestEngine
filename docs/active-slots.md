@@ -4,8 +4,9 @@ Set `engine.order_storage = "slots"` in `backtest.toml`, or call
 `engine.enable_slot_orders(path)?` before submitting orders. The mode uses
 the existing [bounded asynchronous archive](order-retention.md). The engine
 still requires a successful `engine.flush_order_archive()?` before accepting
-a replay result. Full history is the default. The `async` mode uses hash maps
-for both active indexes and is the closest performance control.
+a replay result. Full history is the default. The `async` mode in the measurements below used
+hash maps for both active indexes and was the closest performance control. It
+has since been removed, so repeating its part needs commit 755de2a.
 
 ## How IDs map to slots
 
@@ -49,7 +50,6 @@ output names for new measurements.
 
 ```powershell
 cargo test --release --locked
-cargo test --release --locked profile_active_lookup -- --ignored --nocapture --test-threads=1
 cargo test --locked --manifest-path charting/Cargo.toml
 cargo test --locked --manifest-path tick_replay/Cargo.toml
 python benchmarks/order_retention.py replay.csv --run
@@ -59,8 +59,8 @@ python benchmarks/order_retention.py benchmarks/order_retention_overflow_windows
 ```
 
 The last two commands validate the saved outputs. The main run also generates
-a chart. The four modes use the same current engine source and Rust optimization
-settings. The harness uses the label `original` for full history. Five trials
+a chart. Add `--removed PATH`, a checkout of commit 755de2a, to include the two
+removed modes. All modes use the same Rust optimization settings. The harness uses the label `original` for full history. Five trials
 per configuration rotate the first mode. Each process replays 10 million
 orders with one or 100 active orders, or 1,024,000 orders in the separate
 1,024-active stress case. Compare modes at equal concurrency. The number of
@@ -75,6 +75,9 @@ and venue rejections. These timings do not predict GUI latency or live trading
 performance.
 
 ## Isolated profile
+
+Measured with `cargo test --release --locked profile_active_lookup -- --ignored --nocapture --test-threads=1`
+at commit 755de2a, the last one with the hash index.
 
 Each entry is median nanoseconds per operation across five release samples of
 approximately 500,000 operations each. The order lookup borrows a resident

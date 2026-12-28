@@ -5,13 +5,12 @@ use crate::indicator_plan::{IndicatorPlan, IndicatorValue, InstrumentIndicators}
 use crate::look_back::{LookBack, PastSnapshot};
 use crate::market::{MarketRegistry, MarketState, Quote, Trade};
 use crate::order::{ExecutionReport, Fill, OrderActions, OrderCommand, OrderEngine, OrderError, OrderId, OrderRecord, OrderRequest, OrderUpdate, RejectionReason, ReportKind, Side};
-use crate::execution::{DepthLevel, ExecutionError, ExecutionSimulator};
+use crate::execution::{DepthLevel, Execute, ExecutionError, ExecutionSimulator, LiquidityModel, top_of_book};
 use crate::margin::PortfolioError;
 use crate::portfolio::{CashCheckConfig, CashDecision, PortfolioConfig, PortfolioEngine};
 use crate::risk::{RiskEngine, RiskLimits, RiskStops};
 
 pub use crate::market::{InstrumentId, MarketId};
-pub const DEFAULT_EVENT_QUEUE_CAPACITY: usize = 64;
 pub const DEFAULT_TIMESTAMPS_PER_BLOCK: usize = 64;
 pub const DEFAULT_EVENT_BLOCK_CAPACITY: usize = 8;
 
@@ -121,7 +120,7 @@ impl IndicatorProducer {
         batch.events.clear();
         for (slot, event) in input.enumerate() {
             if event.kind != ObservationKind::CandleOpen {
-                self.states[event.instrument.market as usize][event.instrument.slot as usize].update_snapshot(event.bar, &mut batch.snapshots[slot]);
+                self.states[event.instrument.market as usize][event.instrument.slot as usize].update_into(event.bar, &mut batch.snapshots[slot]);
             }
             batch.events.push(event);
         }
@@ -187,14 +186,6 @@ impl SnapshotBatch {
     fn is_candles(&self) -> bool {
         self.events.first().is_some_and(|event| matches!(event.kind, ObservationKind::Candle { .. }))
     }
-}
-
-/// The default producer/consumer channel holds 64 preallocated timestamp batches.
-pub fn event_channel(max_events: usize, indicator_count: usize)
-    -> (crate::spsc::Producer<SnapshotBatch>, crate::spsc::Consumer<SnapshotBatch>)
-{
-    crate::spsc::channel(DEFAULT_EVENT_QUEUE_CAPACITY, || SnapshotBatch::new(max_events, indicator_count))
-        .expect("Default event queue capacity is a power of two")
 }
 
 /// A FIFO slot containing several chronological timestamp batches. The batch
@@ -282,14 +273,6 @@ pub fn event_block_channel_with_wait(blocks: usize, timestamps_per_block: usize,
     if timestamps_per_block == 0 || max_events_per_timestamp == 0 { return Err(crate::spsc::InvalidCapacity); }
     let (queue, consumer) = crate::spsc::channel_with_wait(blocks, policy, || SnapshotBlock::new(timestamps_per_block, max_events_per_timestamp, indicator_count))?;
     Ok((SnapshotBlockProducer { queue }, consumer))
-}
-
-/// Historical replay defaults to 64 timestamps per block and eight reusable
-/// blocks (512 buffered timestamps). Live producers can publish partial blocks.
-pub fn default_event_block_channel(max_events_per_timestamp: usize, indicator_count: usize)
-    -> Result<(SnapshotBlockProducer, crate::spsc::Consumer<SnapshotBlock>), crate::spsc::InvalidCapacity>
-{
-    event_block_channel(DEFAULT_EVENT_BLOCK_CAPACITY, DEFAULT_TIMESTAMPS_PER_BLOCK, max_events_per_timestamp, indicator_count)
 }
 
 /// Immutable consumer view of the current timestamp. All current batch events
@@ -405,30 +388,19 @@ impl<S: Strategy> CentralEventEngine<S> {
     pub fn into_strategy(self) -> S { self.strategy }
     pub fn markets(&self) -> &[MarketState] { &self.markets }
     pub fn market(&self, market: MarketId) -> Option<&MarketState> { self.markets.get(market as usize) }
-    /// Opt into active-only slices and disk-backed historical lookup before replay.
-    pub fn enable_compact_orders(&mut self, path: &std::path::Path) -> std::io::Result<()> {
-        self.orders.enable_compact(path)?;
-        if let Some(p) = &mut self.portfolio { p.compact_reservations(); }
-        Ok(())
-    }
-    /// Compact replay with a bounded background writer and the same lookup semantics.
-    pub fn enable_async_compact_orders(&mut self, path: &std::path::Path) -> std::io::Result<()> {
-        self.orders.enable_async_compact(path)?;
-        if let Some(p) = &mut self.portfolio { p.compact_reservations(); }
-        Ok(())
-    }
-    /// Opt into generational slots for active orders and reservations plus async archival.
+    /// Keeps only active orders and reservations in memory, in slots, and
+    /// writes finished orders to a file. Choose before replay.
     pub fn enable_slot_orders(&mut self, path: &std::path::Path) -> std::io::Result<()> {
         self.orders.enable_slot_orders(path)?;
         if let Some(p) = &mut self.portfolio { p.slot_reservations(); }
         Ok(())
     }
-    /// Flush before accepting a compact replay result to surface deferred I/O errors.
+    /// Flush before accepting a replay result with slots to surface deferred I/O errors.
     pub fn flush_order_archive(&self) -> Result<(), OrderError> { self.orders.flush_archive() }
     pub fn lookup_order(&self, id: OrderId) -> Result<OrderRecord, OrderError> { self.orders.lookup(id) }
     /// Total submitted and rejected, including archived records.
     pub fn order_counts(&self) -> (usize, usize) { self.orders.counts() }
-    /// Compact mode returns active orders only, in unspecified order.
+    /// With slots only active orders, in unspecified order.
     pub fn orders(&self) -> &[OrderRecord] { self.orders.orders() }
     pub fn portfolio(&self) -> Option<&PortfolioEngine> { self.portfolio.as_ref() }
     /// One entry for each account, in the same order. An empty list turns all limits off.
@@ -441,12 +413,6 @@ impl<S: Strategy> CentralEventEngine<S> {
         self.orders.reserve(orders, commands);
         if let Some(portfolio) = &mut self.portfolio { portfolio.reserve_order_capacity(orders); }
     }
-    pub fn drain_order_commands(&mut self) -> Result<Vec<OrderCommand>, OrderError> {
-        let mut commands = Vec::new();
-        while let Some(command) = self.next_order_command()? { commands.push(command); }
-        Ok(commands)
-    }
-
     /// Every order leaves the engine here, for the simulated provider and for
     /// externally consumed commands alike, and only once it has been approved.
     pub fn next_order_command(&mut self) -> Result<Option<OrderCommand>, OrderError> {
@@ -618,11 +584,11 @@ impl<S: Strategy> CentralEventEngine<S> {
         for event in &batch.events {
             match event.kind {
                 ObservationKind::CandleOpen => simulator.open(event.instrument, batch.timestamp_ns, event.bar.open,
-                    &mut |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp))?,
+                    &mut self.fills())?,
                 ObservationKind::Candle { start_ns } => simulator.candle(event.instrument, start_ns, event.bar,
-                    &mut |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp))?,
+                    &mut self.fills())?,
                 ObservationKind::Trade { quantity_known, aggressor } => simulator.trade(event.instrument, event.trade(), quantity_known, aggressor,
-                    &mut |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp))?,
+                    &mut self.fills())?,
             }
             self.apply_simulator_reports(simulator)?;
         }
@@ -640,7 +606,7 @@ impl<S: Strategy> CentralEventEngine<S> {
             // An instrument without a candle ending now has no new close yet.
             let bar = self.markets[instrument.market as usize].bars().bar(instrument.slot);
             let Some(bar) = bar.filter(|bar| bar.timestamp_ns == timestamp_ns) else { continue; };
-            simulator.new_order(instrument, id, bar, &mut |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp))?;
+            simulator.new_order(instrument, id, bar, &mut self.fills())?;
             self.apply_simulator_reports(simulator)?;
         }
         self.dispatch_simulator_commands(simulator)
@@ -653,24 +619,18 @@ impl<S: Strategy> CentralEventEngine<S> {
     }
 
     pub fn process_quote_with_simulator(&mut self, instrument: InstrumentId, quote: Quote, simulator: &mut ExecutionSimulator) -> Result<(), ExecutionError> {
-        self.validate_market_event(instrument, quote.timestamp_ns)?;
-        simulator.validate_quote(instrument, quote)?;
-        self.mark_quote(instrument, quote)?;
-        self.markets[instrument.market as usize].update_quote(instrument.slot, quote)?;
-        self.stats.timestamp_ns = Some(quote.timestamp_ns);
-        self.stats.events += 1;
-        simulator.quote(instrument, quote, &mut |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp))?;
-        self.apply_simulator_reports(simulator)?;
-        self.strategy.on_quote(instrument, quote, &mut OrderActions::new(&mut self.orders, quote.timestamp_ns, self.portfolio.as_ref()));
-        self.dispatch_simulator_commands(simulator)
+        let (bid, ask) = (DepthLevel { price: quote.bid, quantity: quote.bid_size }, DepthLevel { price: quote.ask, quantity: quote.ask_size });
+        self.process_book(instrument, quote.timestamp_ns, &[bid], &[ask], LiquidityModel::TopOfBook, simulator)
     }
 
     pub fn process_depth_with_simulator(&mut self, instrument: InstrumentId, timestamp_ns: i64, bids: &[DepthLevel], asks: &[DepthLevel], simulator: &mut ExecutionSimulator) -> Result<(), ExecutionError> {
+        self.process_book(instrument, timestamp_ns, bids, asks, LiquidityModel::Depth, simulator)
+    }
+
+    fn process_book(&mut self, instrument: InstrumentId, timestamp_ns: i64, bids: &[DepthLevel], asks: &[DepthLevel], source: LiquidityModel, simulator: &mut ExecutionSimulator) -> Result<(), ExecutionError> {
         self.validate_market_event(instrument, timestamp_ns)?;
-        simulator.validate_depth(instrument, bids, asks)?;
-        let top = bids.first().zip(asks.first()).map(|(bid, ask)| Quote {
-            timestamp_ns, bid: bid.price, ask: ask.price, bid_size: bid.quantity, ask_size: ask.quantity,
-        });
+        simulator.validate_book(instrument, bids, asks)?;
+        let top = top_of_book(timestamp_ns, bids, asks);
         if let Some(quote) = top {
             self.mark_quote(instrument, quote)?;
             self.markets[instrument.market as usize].update_quote(instrument.slot, quote)?;
@@ -679,7 +639,7 @@ impl<S: Strategy> CentralEventEngine<S> {
         }
         self.stats.timestamp_ns = Some(timestamp_ns);
         self.stats.events += 1;
-        simulator.depth(instrument, timestamp_ns, bids, asks, &mut |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp))?;
+        simulator.book(instrument, timestamp_ns, bids, asks, source, &mut self.fills())?;
         self.apply_simulator_reports(simulator)?;
         if let Some(quote) = top {
             self.strategy.on_quote(instrument, quote, &mut OrderActions::new(&mut self.orders, timestamp_ns, self.portfolio.as_ref()));
@@ -699,6 +659,10 @@ impl<S: Strategy> CentralEventEngine<S> {
         }
         Ok(())
     }
+
+    /// What the simulator calls for every fill.
+    #[inline]
+    fn fills(&mut self) -> impl Execute { |order, fill, timestamp| self.execute_simulated_fill(order, fill, timestamp) }
 
     /// Affordability is checked immediately against the current portfolio.
     /// The approved fill and any cash cancellation commit before the simulator
@@ -1146,21 +1110,7 @@ mod tests {
     }
 
     #[test]
-    fn compact_staged_fill_is_hidden_until_portfolio_commit() {
-        check_staged_fill("sync");
-    }
-
-    #[test]
-    fn async_staged_fill_is_hidden_until_portfolio_commit() {
-        check_staged_fill("async");
-    }
-
-    #[test]
     fn slot_staged_fill_is_hidden_until_portfolio_commit() {
-        check_staged_fill("slots");
-    }
-
-    fn check_staged_fill(storage: &str) {
         use crate::margin::MarginModel;
         use crate::order::{OrderKind, OrderRequest, OrderStatus, Side};
         use crate::portfolio::{CollateralAccount, CollateralMode, InstrumentRisk};
@@ -1183,11 +1133,7 @@ mod tests {
         let path = std::env::temp_dir().join(format!("bte-stage-{}-{}.bin", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         let mut engine = CentralEventEngine::with_portfolio(&registry, 1, Submit, config).unwrap();
-        match storage {
-            "slots" => engine.enable_slot_orders(&path).unwrap(),
-            "async" => engine.enable_async_compact_orders(&path).unwrap(),
-            _ => engine.enable_compact_orders(&path).unwrap(),
-        }
+        engine.enable_slot_orders(&path).unwrap();
         let mut producer = IndicatorProducer::new(&plan(), &registry);
         let mut batch = SnapshotBatch::new(1, 1);
         let mut first = None;

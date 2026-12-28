@@ -1,4 +1,5 @@
-//! BTE-4. Compile against the original crate with --cfg baseline.
+//! BTE-4. Compile with --cfg slots, or with --cfg baseline to keep every order in memory.
+//! The other two modes only compile against commit 755de2a.
 use backtest_engine::{
     event_engine::*,
     history::Bar,

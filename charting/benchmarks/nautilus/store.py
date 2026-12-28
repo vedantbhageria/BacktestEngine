@@ -6,7 +6,6 @@ import shutil
 import sys
 import time
 
-import pyarrow.parquet as pq
 from nautilus_trader.model.currencies import USDT
 from nautilus_trader.model.data import Bar, BarType
 from nautilus_trader.model.enums import CurrencyType
@@ -15,7 +14,7 @@ from nautilus_trader.model.instruments import CurrencyPair
 from nautilus_trader.model.objects import Currency, Price, Quantity
 from nautilus_trader.persistence.catalog import ParquetDataCatalog
 
-from common import CATALOG, FEE, SOURCE, SPEC, emit, symbols
+from common import CATALOG, FEE, SPEC, column, emit, first_ms, symbols
 
 MINUTE_NS = 60_000_000_000
 
@@ -32,10 +31,9 @@ def instrument(symbol):
 
 def bars(symbol):
     """The source holds integers scaled by 1e8. Nautilus holds integers scaled by 1e9."""
-    file = pq.ParquetFile(SOURCE / f"{symbol}.parquet")
     kind = BarType.from_str(f"{symbol}.BINANCE-{SPEC}-EXTERNAL")
-    first = int(file.schema_arrow.metadata[b"row_group_bases_ms"].decode().strip("[]").split(",")[0]) * 1_000_000
-    columns = [(file.read([name]).column(0).to_numpy().astype(object) * 10).tolist()
+    first = first_ms(symbol) * 1_000_000
+    columns = [(column(symbol, name).astype(object) * 10).tolist()
                for name in ("open", "high", "low", "close", "volume")]
     # Both engines stamp a candle with its closing time.
     return [Bar.from_raw(kind, o, h, l, c, 8, v, 8, first + (row + 1) * MINUTE_NS, first + (row + 1) * MINUTE_NS)

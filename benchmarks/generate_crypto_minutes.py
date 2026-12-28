@@ -1,4 +1,7 @@
-"""Generate and verify reproducible synthetic one-minute crypto OHLCV Parquet data."""
+"""Generate and verify reproducible synthetic one-minute crypto OHLCV Parquet data.
+
+Writes a market folder as `market_data` describes it: OUTPUT/candles_1m/SYMBOL/2026-09.parquet
+"""
 
 import argparse
 import calendar
@@ -50,8 +53,8 @@ def epoch_ms(day):
     return calendar.timegm(datetime.combine(day, time.min, tzinfo=timezone.utc).utctimetuple()) * 1000
 
 
-def row_groups(start, end):
-    groups = []
+def month_files(start, end):
+    months = []
     left = start
     while left < end:
         if left.month == 12:
@@ -59,9 +62,9 @@ def row_groups(start, end):
         else:
             next_month = date(left.year, left.month + 1, 1)
         right = min(next_month, end)
-        groups.append({"base_ms": epoch_ms(left), "rows": (right - left).days * 1440})
+        months.append({"file": f"{left:%Y-%m}.parquet", "base_ms": epoch_ms(left), "rows": (right - left).days * 1440})
         left = right
-    return groups
+    return months
 
 
 def make_candles(rank, start_price, market_return, seasonal):
@@ -93,13 +96,13 @@ def make_candles(rank, start_price, market_return, seasonal):
     return opening, high, low, close, volume
 
 
-def write_symbol(output, symbol, groups, candles):
+def write_month(path, symbol, month, candles):
     metadata = {
         "symbol": symbol,
         "source": "synthetic; no real market data",
         "bar_interval_ms": str(MINUTE_MS),
         "timestamp_convention": "bar open; UTC; epoch_ms = row_group_base_ms + timestamp_offset_ms",
-        "row_group_bases_ms": json.dumps([group["base_ms"] for group in groups]),
+        "row_group_bases_ms": json.dumps([month["base_ms"]]),
         "price_scale": str(SCALE),
         "volume_scale": str(SCALE),
         "volume_unit": "base asset",
@@ -110,59 +113,53 @@ def write_symbol(output, symbol, groups, candles):
          pa.field("volume", pa.uint64(), nullable=False)],
         metadata={key.encode(): value.encode() for key, value in metadata.items()},
     )
-    path = output / f"{symbol}.parquet"
-    with pq.ParquetWriter(path, schema, compression="zstd", compression_level=1, use_dictionary=False,
-                          column_encoding={name: "DELTA_BINARY_PACKED" for name in schema.names[:-1]}) as writer:
-        first = 0
-        for group in groups:
-            rows = group["rows"]
-            if (rows - 1) * MINUTE_MS > np.iinfo(np.uint32).max:
-                raise OverflowError("Timestamp offset exceeds uint32")
-            offsets = np.arange(rows, dtype=np.uint32) * np.uint32(MINUTE_MS)
-            columns = [offsets, *[array[first:first + rows] for array in candles]]
-            batch = pa.RecordBatch.from_arrays([pa.array(column, type=field.type)
-                                                 for column, field in zip(columns, schema)], schema=schema)
-            writer.write_batch(batch, row_group_size=rows)
-            first += rows
-    return path
+    rows = month["rows"]
+    offsets = np.arange(rows, dtype=np.uint32) * np.uint32(MINUTE_MS)
+    table = pa.Table.from_arrays([pa.array(column, type=field.type) for column, field in zip([offsets, *candles], schema)], schema=schema)
+    pq.write_table(table, path, row_group_size=rows, compression="zstd", compression_level=1, use_dictionary=False,
+                   column_encoding="DELTA_BINARY_PACKED")
 
 
-def verify_symbol(path, symbol, groups):
-    expected_rows = sum(group["rows"] for group in groups)
+def write_symbol(folder, symbol, months, candles):
+    folder.mkdir(parents=True)
+    first = 0
+    for month in months:
+        write_month(folder / month["file"], symbol, month, [column[first:first + month["rows"]] for column in candles])
+        first += month["rows"]
+
+
+def verify_symbol(folder, symbol, months):
     previous_close = None
-    with pq.ParquetFile(path) as file:
-        assert file.metadata.num_rows == expected_rows
-        assert file.num_row_groups == len(groups)
-        assert file.schema_arrow.metadata[b"symbol"].decode() == symbol
-        assert json.loads(file.schema_arrow.metadata[b"row_group_bases_ms"]) == [g["base_ms"] for g in groups]
-        for index, group in enumerate(groups):
-            table = file.read_row_group(index)
-            assert table.num_rows == group["rows"]
-            offsets, opening, high, low, close, volume = [column.to_numpy() for column in table.columns]
-            assert np.array_equal(offsets, np.arange(group["rows"], dtype=np.uint32) * np.uint32(MINUTE_MS))
-            assert np.all(opening > 0) and np.all(close > 0) and np.all(low > 0) and np.all(volume > 0)
-            assert np.all(high >= np.maximum(opening, close)) and np.all(low <= np.minimum(opening, close))
-            assert np.array_equal(opening[1:], close[:-1])
-            if previous_close is not None:
-                assert opening[0] == previous_close
-            previous_close = close[-1]
-    return {"symbol": symbol, "file": path.name, "rows": expected_rows, "bytes": path.stat().st_size}
+    for month in months:
+        with pq.ParquetFile(folder / month["file"]) as file:
+            assert file.num_row_groups == 1 and file.metadata.num_rows == month["rows"]
+            assert file.schema_arrow.metadata[b"symbol"].decode() == symbol
+            assert json.loads(file.schema_arrow.metadata[b"row_group_bases_ms"]) == [month["base_ms"]]
+            offsets, opening, high, low, close, volume = [column.to_numpy() for column in file.read().columns]
+        assert np.array_equal(offsets, np.arange(month["rows"], dtype=np.uint32) * np.uint32(MINUTE_MS))
+        assert np.all(opening > 0) and np.all(close > 0) and np.all(low > 0) and np.all(volume > 0)
+        assert np.all(high >= np.maximum(opening, close)) and np.all(low <= np.minimum(opening, close))
+        assert np.array_equal(opening[1:], close[:-1])
+        assert previous_close is None or opening[0] == previous_close
+        previous_close = close[-1]
+    return {"symbol": symbol, "bytes": sum((folder / month["file"]).stat().st_size for month in months)}
 
 
 def generate(output, start, end, instruments):
     output.mkdir(parents=True, exist_ok=False)
-    groups = row_groups(start, end)
-    rows = sum(group["rows"] for group in groups)
+    months = month_files(start, end)
+    rows = sum(month["rows"] for month in months)
     market_rng = np.random.default_rng(SEED)
     market_return = market_rng.standard_t(6, rows) * 0.00038
     seasonal = 1.0 + 0.18 * np.sin((np.arange(rows) % 1440 - 480) * 2 * np.pi / 1440)
-    files = []
+    instruments_written = []
 
     for rank, (asset, initial_price) in enumerate(instruments):
         symbol = f"{asset}USDT"
         candles = make_candles(rank, initial_price, market_return, seasonal)
-        path = write_symbol(output, symbol, groups, candles)
-        files.append(verify_symbol(path, symbol, groups))
+        folder = output / "candles_1m" / symbol
+        write_symbol(folder, symbol, months, candles)
+        instruments_written.append(verify_symbol(folder, symbol, months))
         if (rank + 1) % 10 == 0 or rank + 1 == len(instruments):
             print(f"Verified {rank + 1}/{len(instruments)} symbols", flush=True)
 
@@ -172,19 +169,19 @@ def generate(output, start, end, instruments):
         "start_utc_inclusive": f"{start}T00:00:00Z",
         "end_utc_exclusive": f"{end}T00:00:00Z",
         "interval_ms": MINUTE_MS,
-        "symbol_count": len(files),
+        "symbol_count": len(instruments_written),
         "rows_per_symbol": rows,
-        "total_rows": rows * len(files),
-        "encoding": "Parquet, ZSTD level 1, delta-packed timestamps and prices",
-        "time_storage": "uint32 millisecond offsets aligned 1:1 with native calendar-month row groups",
+        "total_rows": rows * len(instruments_written),
+        "encoding": "Parquet, ZSTD level 1, delta-packed columns",
+        "time_storage": "uint32 millisecond offsets from the start of each file; one file per UTC month",
         "price_scale": SCALE,
         "volume_scale": SCALE,
-        "row_groups_per_symbol": groups,
-        "total_parquet_bytes": sum(file["bytes"] for file in files),
-        "files": files,
+        "files_per_symbol": months,
+        "total_parquet_bytes": sum(instrument["bytes"] for instrument in instruments_written),
+        "instruments": instruments_written,
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"Generated and verified {manifest['total_rows']:,} candles across {len(files)} symbols; "
+    print(f"Generated and verified {manifest['total_rows']:,} candles across {len(instruments_written)} symbols; "
           f"{manifest['total_parquet_bytes']:,} bytes", flush=True)
     print(f"Manifest: {output / 'manifest.json'}", flush=True)
 

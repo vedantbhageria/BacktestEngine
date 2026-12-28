@@ -122,12 +122,6 @@ position_columns! {
     pending_sell_lots: Money,
 }
 
-impl Position {
-    pub fn average_entry_ticks(self, tick_lot_value: Money) -> Option<f64> {
-        (self.quantity_lots != 0).then(|| self.entry_cost as f64 / self.quantity_lots.unsigned_abs() as f64 / tick_lot_value as f64)
-    }
-}
-
 struct MarketPortfolio {
     instruments: Vec<InstrumentRisk>,
     positions: PositionColumns,
@@ -146,14 +140,8 @@ struct Reservation {
     fee_per_lot: Money,
 }
 
-struct Account {
-    config: CollateralAccount,
-    balance: AccountBalance,
-}
-
 enum Reservations {
     Full(Vec<Option<Reservation>>),
-    Active(std::collections::HashMap<usize, Reservation>),
     Slots(crate::active_slots::ActiveSlots<Reservation>),
 }
 
@@ -161,7 +149,6 @@ impl Reservations {
     fn get(&self, index: usize) -> Option<Reservation> {
         match self {
             Self::Full(rows) => rows.get(index).copied().flatten(),
-            Self::Active(rows) => rows.get(&index).copied(),
             Self::Slots(rows) => rows.get(index).copied(),
         }
     }
@@ -174,16 +161,13 @@ impl Reservations {
             Self::Slots(rows) => {
                 if let Some(row) = value { rows.set(index, row); } else { rows.remove(index); }
             }
-            Self::Active(rows) => {
-                if let Some(row) = value { rows.insert(index, row); } else { rows.remove(&index); }
-            }
         }
     }
 }
 
 pub struct PortfolioEngine {
     markets: Vec<MarketPortfolio>,
-    accounts: Vec<Account>,
+    accounts: Vec<AccountBalance>,
     margin: MarginEngine,
     reservations: Reservations,
     cash_checks: CashCheckConfig,
@@ -232,15 +216,12 @@ impl PortfolioEngine {
                 prices: (0..len).map(|_| BTreeMap::new()).collect(),
             }
         }).collect();
-        let accounts = config.accounts.into_iter().map(|config| Account {
-            balance: AccountBalance { cash: config.initial_cash, ..AccountBalance::default() }, config,
-        }).collect();
+        let accounts = config.accounts.iter().map(|account| AccountBalance { cash: account.initial_cash, ..Default::default() }).collect();
         Ok(Self { markets, accounts, margin, reservations: Reservations::Full(Vec::new()), cash_checks })
     }
 
     pub fn account_count(&self) -> usize { self.accounts.len() }
-    pub fn account_config(&self, account: AccountId) -> Option<&CollateralAccount> { self.accounts.get(account).map(|account| &account.config) }
-    pub fn account(&self, account: AccountId) -> Option<&AccountBalance> { self.accounts.get(account).map(|account| &account.balance) }
+    pub fn account(&self, account: AccountId) -> Option<&AccountBalance> { self.accounts.get(account) }
     pub fn instrument(&self, id: InstrumentId) -> Option<&InstrumentRisk> { self.markets.get(id.market as usize)?.instruments.get(id.slot as usize) }
     pub fn quantity_lots(&self, market: u32) -> Option<&[Money]> { Some(&self.markets.get(market as usize)?.positions.quantity_lots) }
     pub fn position(&self, id: InstrumentId) -> Option<Position> {
@@ -251,9 +232,6 @@ impl PortfolioEngine {
     pub(crate) fn slot_reservations(&mut self) {
         self.reservations = Reservations::Slots(crate::active_slots::ActiveSlots::new());
     }
-    pub(crate) fn compact_reservations(&mut self) {
-        self.reservations = Reservations::Active(Default::default());
-    }
     pub fn cash_checks(&self) -> CashCheckConfig { self.cash_checks }
 
     pub fn aggregate_equity(&self, rates: &[FxRate]) -> Result<Money, PortfolioError> {
@@ -261,7 +239,7 @@ impl PortfolioEngine {
             return Err(PortfolioError::InvalidConfiguration);
         }
         self.accounts.iter().zip(rates).try_fold(0, |total, (account, rate)| {
-            add(total, mul(account.balance.equity()?, rate.numerator)?.div_euclid(rate.denominator))
+            add(total, mul(account.equity()?, rate.numerator)?.div_euclid(rate.denominator))
         })
     }
 
@@ -372,7 +350,7 @@ impl PortfolioEngine {
             return Ok(CashDecision { lots: proposed, cancel_remainder: false });
         }
         let risk = *self.instrument(reservation.instrument).ok_or(PortfolioError::UnknownInstrument)?;
-        let balance = &self.accounts[risk.account].balance;
+        let balance = &self.accounts[risk.account];
         let free = balance.available_cash()?.min(balance.available_margin()?);
         let reserved_per_lot = add(reservation.cash_per_lot, reservation.fee_per_lot)?;
         let price_per_lot = mul(Money::from(price_ticks), risk.tick_lot_value)?;
@@ -477,7 +455,7 @@ impl PortfolioEngine {
         next.reserved_margin = self.margin.pending(risk.model, next.quantity_lots, next.pending_buy_lots, next.pending_sell_lots,
                                                     Money::from(next.mark_ticks), Money::from(pending_price), risk.tick_lot_value)?;
         let margin = self.margin.preview(risk.model, old_notional, new_notional)?;
-        let mut balance = self.accounts[risk.account].balance;
+        let mut balance = self.accounts[risk.account];
         balance.cash = add(balance.cash, cash_change)?;
         balance.spot_value = add(balance.spot_value, sub(next.spot_value, old.spot_value)?)?;
         if !spot { balance.derivative_unrealized = add(balance.derivative_unrealized, sub(next.unrealized_pnl, old.unrealized_pnl)?)?; }
@@ -497,7 +475,7 @@ impl PortfolioEngine {
 
     fn commit(&mut self, risk: InstrumentRisk, change: Change) {
         self.markets[risk.instrument.market as usize].positions.set(risk.instrument.slot as usize, change.position);
-        self.accounts[risk.account].balance = change.balance;
+        self.accounts[risk.account] = change.balance;
         self.margin.commit(change.margin);
     }
 }
@@ -852,7 +830,3 @@ mod tests {
         assert_eq!(balance.reserved_fees, 0);
     }
 }
-
-#[cfg(test)]
-#[path = "../benchmarks/active_lookup.rs"]
-mod active_lookup;

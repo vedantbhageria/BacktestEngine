@@ -9,7 +9,7 @@ use backtest_engine::event_engine::{IndicatorProducer, Strategy};
 use backtest_engine::indicator_plan::IndicatorPlan;
 use serde::Serialize;
 use std::path::Path;
-use crate::candles::{CHUNK, INTERVAL_NS};
+use market_data::candles::{CHUNK, INTERVAL_NS};
 use crate::control_panel::{OrderStorage, RunPlan};
 use crate::data_manager::MarketData;
 use crate::recorder::Recorder;
@@ -48,12 +48,7 @@ pub fn run<S: Recorded>(plan: &RunPlan, data: MarketData, indicators: &Indicator
     let money_scale = sandbox_builder::money_scale(&plan.sandbox).at(Stage::Sandbox)? as f64;
     let count = indicators.requests().len();
     let (mut engine, mut simulator) = sandbox.create_engine(&registry, count, strategy).at(Stage::Sandbox)?;
-    match plan.engine.order_storage {
-        OrderStorage::Full => Ok(()),
-        OrderStorage::Compact => engine.enable_compact_orders(scratch),
-        OrderStorage::Background => engine.enable_async_compact_orders(scratch),
-        OrderStorage::Slots => engine.enable_slot_orders(scratch),
-    }.at(Stage::Sandbox)?;
+    if plan.engine.order_storage == OrderStorage::Slots { engine.enable_slot_orders(scratch).at(Stage::Sandbox)?; }
     let (mut tx, mut rx) = sandbox.event_channel(instruments.len(), count).map_err(|_| anyhow!("Invalid event queue size")).at(Stage::Sandbox)?;
     let mut producer = IndicatorProducer::new(indicators, &registry);
 

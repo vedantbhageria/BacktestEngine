@@ -58,7 +58,7 @@ fn sparse_merge_preserves_ties_across_groups_batches_and_fifo_wraps() {
     let registry = MarketRegistry::new(vec![MarketDefinition::new("test", vec!["a".into(), "b".into()]).unwrap()]).unwrap();
     let plan = IndicatorPlan::new(vec![]).unwrap();
     for rows in [1, 2, 3, 64] {
-        let ticks = Ticks::open(&[&a.0, &b.0], 103..803, rows).unwrap();
+        let ticks = Ticks::open(&[vec![a.0.clone()], vec![b.0.clone()]], 103..803, rows).unwrap();
         let mut producer = IndicatorProducer::new(&plan, &registry);
         let mut engine = CentralEventEngine::new(&registry, 0, Seen::default());
         let (mut tx, mut rx) = event_block_channel(2, 2, 4, 0).unwrap();
@@ -88,7 +88,7 @@ fn strategies_can_look_back_at_ticks() {
     let mut producer = IndicatorProducer::new(&IndicatorPlan::new(vec![]).unwrap(), &registry);
     let mut engine = CentralEventEngine::new(&registry, 0, Previous::default());
     let (mut tx, mut rx) = event_block_channel(8, 2, 2, 0).unwrap();
-    publish(Ticks::open(&[&f.0], 0..100, 64).unwrap(), 2, &mut producer, &mut tx).unwrap();
+    publish(Ticks::open(&[vec![f.0.clone()]], 0..100, 64).unwrap(), 2, &mut producer, &mut tx).unwrap();
     drop(tx);
     while let Some(result) = rx.receive_mut(|block| engine.process_block(block)) { result.unwrap() }
     // Two ticks share the first timestamp, so the strategy first sees both.
@@ -98,9 +98,9 @@ fn strategies_can_look_back_at_ticks() {
 #[test]
 fn empty_ranges_and_unsigned_offsets() {
     let f = file(&[100], &[&[0, u32::MAX]]);
-    assert!(Ticks::open(&[&f.0], 100..100, 1).unwrap().next().is_none());
-    assert!(Ticks::open(&[&f.0], 101..102, 1).unwrap().next().is_none());
-    let ticks = Ticks::open(&[&f.0], 101..4_294_967_396, 1).unwrap().collect::<anyhow::Result<Vec<_>>>().unwrap();
+    assert!(Ticks::open(&[vec![f.0.clone()]], 100..100, 1).unwrap().next().is_none());
+    assert!(Ticks::open(&[vec![f.0.clone()]], 101..102, 1).unwrap().next().is_none());
+    let ticks = Ticks::open(&[vec![f.0.clone()]], 101..4_294_967_396, 1).unwrap().collect::<anyhow::Result<Vec<_>>>().unwrap();
     assert_eq!(ticks.len(), 1);
     assert_eq!(ticks[0].trade.timestamp_ns, 4_294_967_395_000);
 }
@@ -111,7 +111,7 @@ fn oversized_timestamp_fails_before_publishing_a_partial_group() {
     let registry = MarketRegistry::new(vec![MarketDefinition::new("test", vec!["a".into()]).unwrap()]).unwrap();
     let mut producer = IndicatorProducer::new(&IndicatorPlan::new(vec![]).unwrap(), &registry);
     let (mut tx, mut rx) = event_block_channel(2, 2, 2, 0).unwrap();
-    let ticks = Ticks::open(&[&f.0], 0..6, 1).unwrap();
+    let ticks = Ticks::open(&[vec![f.0.clone()]], 0..6, 1).unwrap();
     assert!(publish(ticks, 2, &mut producer, &mut tx).is_err());
     drop(tx);
     assert!(rx.receive_mut(|block| block.len()).is_none());
@@ -120,11 +120,11 @@ fn oversized_timestamp_fails_before_publishing_a_partial_group() {
 #[test]
 fn invalid_input_stops_replay() {
     let malformed = file(&[0], &[&[1], &[2]]);
-    assert!(Ticks::open(&[&malformed.0], 0..3, 1).is_err());
+    assert!(Ticks::open(&[vec![malformed.0.clone()]], 0..3, 1).is_err());
     let unsorted = file(&[100, 50], &[&[1], &[2]]);
-    let mut ticks = Ticks::open(&[&unsorted.0], 0..200, 1).unwrap();
+    let mut ticks = Ticks::open(&[vec![unsorted.0.clone()]], 0..200, 1).unwrap();
     assert!(ticks.next().unwrap().is_err());
     assert!(ticks.next().is_none());
     let overflow = file(&[i64::MAX/1000], &[&[1]]);
-    assert!(Ticks::open(&[&overflow.0], 0..i64::MAX, 1).is_err());
+    assert!(Ticks::open(&[vec![overflow.0.clone()]], 0..i64::MAX, 1).is_err());
 }

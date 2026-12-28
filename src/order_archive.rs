@@ -7,45 +7,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 const WIDTH: usize = 104;
-pub(super) enum ActiveIndex {
-    Hash(std::collections::HashMap<OrderId, usize>),
-    Slots(crate::active_slots::ActiveSlots<usize>),
-}
-
-impl ActiveIndex {
-    #[inline]
-    pub fn get(&self, id: OrderId) -> Option<usize> {
-        match self {
-            Self::Hash(map) => map.get(&id).copied(),
-            Self::Slots(map) => map.get(OrderEngine::index(id)?).copied(),
-        }
-    }
-    #[inline]
-    pub fn set(&mut self, id: OrderId, index: usize) {
-        match self {
-            Self::Hash(map) => {
-                map.insert(id, index);
-            }
-            Self::Slots(map) => map.set(OrderEngine::index(id).expect("submitted ID"), index),
-        }
-    }
-    #[inline]
-    pub fn remove(&mut self, id: OrderId) {
-        match self {
-            Self::Hash(map) => {
-                map.remove(&id);
-            }
-            Self::Slots(map) => {
-                map.remove(OrderEngine::index(id).expect("submitted ID"));
-            }
-        }
-    }
-}
-
 pub(super) struct Archive {
-    pub active: ActiveIndex,
+    /// Where each active order is in `OrderEngine::orders`, by zero-based ID.
+    pub active: crate::active_slots::ActiveSlots<usize>,
     pub last: Option<OrderRecord>,
-    file: Mutex<Storage>,
+    writer: Mutex<Background>,
     // Field order closes the stream before deleting the file.
     _cleanup: Cleanup,
 }
@@ -60,7 +26,7 @@ impl Drop for Cleanup {
     }
 }
 impl Archive {
-    pub fn create(path: &Path, background: bool) -> std::io::Result<Self> {
+    pub fn create(path: &Path) -> std::io::Result<Self> {
         let path = std::path::absolute(path)?;
         let file = File::options()
             .read(true)
@@ -72,16 +38,11 @@ impl Archive {
             writer: BufWriter::with_capacity(128 * 1024, file),
             cursor: Some(0),
         };
-        let storage = if background {
-            Storage::Background(Background::start(stream)?)
-        } else {
-            Storage::Direct(stream)
-        };
         Ok(Self {
-            active: ActiveIndex::Hash(Default::default()),
+            active: crate::active_slots::ActiveSlots::new(),
             last: None,
+            writer: Mutex::new(Background::start(stream)?),
             _cleanup: cleanup,
-            file: Mutex::new(storage),
         })
     }
     fn offset(id: OrderId) -> Result<u64, OrderError> {
@@ -90,28 +51,14 @@ impl Archive {
             .ok_or(OrderError::IdExhausted)
     }
     pub fn stage(&mut self, r: OrderRecord) -> Result<(), OrderError> {
-        match self.file.get_mut().unwrap() {
-            Storage::Direct(stream) => stream.stage(r),
-            Storage::Background(worker) => worker.stage(r),
-        }
+        self.writer.get_mut().unwrap().stage(r)
     }
     pub fn flush(&self) -> Result<(), OrderError> {
-        match &mut *self.file.lock().unwrap() {
-            Storage::Direct(stream) => stream.flush(),
-            Storage::Background(worker) => worker.flush(),
-        }
+        self.writer.lock().unwrap().flush()
     }
     pub fn read(&self, id: OrderId) -> Result<OrderRecord, OrderError> {
-        match &mut *self.file.lock().unwrap() {
-            Storage::Direct(stream) => stream.read(id),
-            Storage::Background(worker) => worker.read(id),
-        }
+        self.writer.lock().unwrap().read(id)
     }
-}
-
-enum Storage {
-    Direct(Stream),
-    Background(Background),
 }
 
 impl Stream {

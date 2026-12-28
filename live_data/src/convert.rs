@@ -1,28 +1,18 @@
 //! Turns logs into the Parquet files that backtests read.
 //!
-//!   OUT/MARKET/candles/SYMBOL.parquet   a data folder for the desktop app
-//!   OUT/MARKET/ticks/SYMBOL.parquet     input for `tick_replay`
+//! OUT/MARKET is a data folder for the desktop app. Its `ticks` are the input
+//! for `tick_replay`. The `market_data` crate describes both.
 
 use anyhow::{Context, Result, ensure};
-use arrow_array::{ArrayRef, Int8Array, Int64Array, RecordBatch, UInt32Array, UInt64Array};
-use arrow_schema::{DataType, Field, Schema};
-use backtest_engine::order::Side;
-use parquet::arrow::ArrowWriter;
-use parquet::basic::{Compression, Encoding, ZstdLevel};
-use parquet::file::metadata::KeyValue;
-use parquet::file::properties::WriterProperties;
+use market_data::candles::{self, INTERVAL_MS as MINUTE_MS};
+use market_data::ticks::{Tick, Writer};
 use std::cmp::Reverse;
 use std::collections::BTreeMap;
-use std::fs::File;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use crate::event::{Body, LiveEvent, SCALE};
+use crate::event::{Body, LiveEvent};
 use crate::recorder::LogReader;
 
-const MINUTE_MS: i64 = 60_000;
-const BATCH: usize = 2048;
-const TICKS_PER_GROUP: usize = 1_000_000;
-const CANDLES_PER_GROUP: usize = 10_080;
+const SOURCE: &str = "live recording";
 /// Trades of all instruments kept in memory before some are written.
 const BUFFER_BYTES: usize = 256 << 20;
 
@@ -58,7 +48,6 @@ pub struct Report {
 
 type Candle = ([i64; 4], u64);
 type Instrument = (String, String);
-type Tick = (i64, i64, u64, Option<Side>);
 
 /// Everything known about one instrument, except trades that came in order.
 struct Series { name: Instrument, candles: BTreeMap<i64, Candle>, problem: Option<String>, ticks: u64, last_us: i64, late: Vec<Tick> }
@@ -176,7 +165,8 @@ impl Events<'_> {
 
 fn write_ticks(folder: &Path, logs: &[PathBuf], series: &mut [Series], buffer: usize, report: &mut Report) -> Result<()> {
     let numbers: BTreeMap<_, _> = series.iter().enumerate().map(|(number, series)| (series.name.clone(), number)).collect();
-    let mut files = series.iter().map(|series| (series.ticks > 0).then(|| Ticks::create(folder, &series.name)).transpose()).collect::<Result<Vec<_>>>()?;
+    // Each with the time of the latest trade that came in order.
+    let mut files = series.iter().map(|Series { name: (market, symbol), .. }| (Writer::new(&folder.join(market), symbol, SOURCE), i64::MIN)).collect::<Vec<_>>();
     let mut late = series.iter_mut().map(|series| {
         series.late.sort_by_key(|tick| tick.0);
         std::mem::take(&mut series.late).into_iter().peekable()
@@ -184,11 +174,11 @@ fn write_ticks(folder: &Path, logs: &[PathBuf], series: &mut [Series], buffer: u
     let mut buffered = 0;
     read(logs, |name| numbers[name])?.each(&mut (0, 0), |number, event| {
         let Body::Trade { price, quantity, aggressor } = event.body else { return Ok(()) };
-        let file = files[number].as_mut().context("Log changed during conversion")?;
+        let (file, in_order_us) = &mut files[number];
         let time = event.time_ns.div_euclid(1000);
         // Already in `late`, and written at its proper place.
-        if time < file.in_order_us { return Ok(()); }
-        file.in_order_us = time;
+        if time < *in_order_us { return Ok(()); }
+        *in_order_us = time;
         let before = file.bytes;
         while let Some(tick) = late[number].next_if(|tick| tick.0 < time) { file.push(tick)?; }
         file.push((time, price, quantity, aggressor))?;
@@ -196,11 +186,11 @@ fn write_ticks(folder: &Path, logs: &[PathBuf], series: &mut [Series], buffer: u
         buffered -= before;
         if buffered > buffer {
             // Write the largest ones, until half of the memory is free.
-            let mut order = (0..files.len()).filter(|&number| files[number].is_some()).collect::<Vec<_>>();
-            order.sort_by_key(|&number| Reverse(files[number].as_ref().map_or(0, |file| file.bytes)));
+            let mut order = (0..files.len()).collect::<Vec<_>>();
+            order.sort_by_key(|&number| Reverse(files[number].0.bytes));
             for number in order {
                 if buffered <= buffer / 2 { break; }
-                let file = files[number].as_mut().expect("Open tick file");
+                let file = &mut files[number].0;
                 buffered -= file.bytes;
                 file.end_group()?;
                 buffered += file.bytes;
@@ -209,7 +199,7 @@ fn write_ticks(folder: &Path, logs: &[PathBuf], series: &mut [Series], buffer: u
         Ok(())
     })?;
     // No late trade is left. One is only late because a newer one came first.
-    for file in files.into_iter().flatten() { report.files.push(file.close()?); }
+    for (file, _) in files { report.files.extend(file.close()?); }
     Ok(())
 }
 
@@ -282,124 +272,12 @@ fn write_candles(folder: &Path, mut series: Vec<Series>, report: &mut Report) ->
             report.unused_candles += candles.len() as u64;
             continue;
         }
-        let mut file = Table::create(folder, &name, "candles", &[
-            ("timestamp_offset_ms", DataType::UInt32), ("open", DataType::Int64), ("high", DataType::Int64),
-            ("low", DataType::Int64), ("close", DataType::Int64), ("volume", DataType::UInt64)])?;
-        let rows = candles.range(first..=last).map(|(&start, &candle)| (start, candle)).collect::<Vec<_>>();
-        for group in rows.chunks(CANDLES_PER_GROUP) {
-            let base = group[0].0;
-            let price = |index: usize| Arc::new(Int64Array::from_iter_values(group.iter().map(|(_, (prices, _))| prices[index]))) as ArrayRef;
-            file.start_group(base)?;
-            file.write(vec![Arc::new(UInt32Array::from_iter_values(group.iter().map(|(start, _)| (start - base) as u32))),
-                price(0), price(1), price(2), price(3), Arc::new(UInt64Array::from_iter_values(group.iter().map(|(_, (_, volume))| *volume)))])?;
-        }
+        let rows = candles.range(first..=last).map(|(&open_ms, &(prices, volume))| candles::Candle { open_ms, prices, volume }).collect::<Vec<_>>();
+        report.files.extend(candles::write(&folder.join(&name.0), &name.1, SOURCE, &rows)?);
         report.candles += minutes as u64;
         report.unused_candles += candles.len() as u64 - minutes as u64;
-        report.files.push(file.close("row_group_bases_ms", &[("bar_interval_ms", MINUTE_MS), ("price_scale", SCALE), ("volume_scale", SCALE)])?);
     }
     Ok(())
-}
-
-/// A Parquet file whose row groups store times as offsets from a base.
-struct Table { path: PathBuf, writer: ArrowWriter<File>, schema: Arc<Schema>, bases: Vec<i64>, symbol: String }
-
-impl Table {
-    fn create(folder: &Path, (market, symbol): &Instrument, kind: &str, columns: &[(&str, DataType)]) -> Result<Self> {
-        let folder = folder.join(market).join(kind);
-        std::fs::create_dir_all(&folder)?;
-        // Not `with_extension`, which would shorten names such as BRK.B.
-        let path = folder.join(format!("{symbol}.parquet"));
-        let schema = Arc::new(Schema::new(columns.iter().map(|(name, kind)| Field::new(*name, kind.clone(), false)).collect::<Vec<_>>()));
-        let properties = WriterProperties::builder().set_compression(Compression::ZSTD(ZstdLevel::try_new(1)?))
-            .set_dictionary_enabled(false).set_encoding(Encoding::DELTA_BINARY_PACKED).build();
-        let file = File::create_new(&path).with_context(|| format!("Cannot create {}", path.display()))?;
-        Ok(Self { writer: ArrowWriter::try_new(file, schema.clone(), Some(properties))?, path, schema, bases: Vec::new(), symbol: symbol.clone() })
-    }
-
-    fn start_group(&mut self, base: i64) -> Result<()> {
-        self.writer.flush()?;
-        self.bases.push(base);
-        Ok(())
-    }
-
-    fn write(&mut self, columns: Vec<ArrayRef>) -> Result<()> {
-        Ok(self.writer.write(&RecordBatch::try_new(self.schema.clone(), columns)?)?)
-    }
-
-    fn close(mut self, bases: &str, numbers: &[(&str, i64)]) -> Result<PathBuf> {
-        let mut note = |key: &str, value: String| self.writer.append_key_value_metadata(KeyValue::new(key.to_owned(), value));
-        note("symbol", self.symbol);
-        note("source", "live recording".into());
-        note(bases, serde_json::to_string(&self.bases)?);
-        for (key, value) in numbers { note(key, value.to_string()); }
-        self.writer.close()?;
-        Ok(self.path)
-    }
-}
-
-struct Ticks {
-    file: Table,
-    /// Latest trade that came in order.
-    in_order_us: i64,
-    group_rows: usize,
-    /// Memory in use, as of the last batch.
-    bytes: usize,
-    offsets: Vec<u32>,
-    prices: Vec<i64>,
-    quantities: Vec<u64>,
-    aggressors: Vec<i8>,
-}
-
-impl Ticks {
-    fn create(folder: &Path, instrument: &Instrument) -> Result<Self> {
-        // `tick_replay` reads the first three. The last one is kept for later use.
-        let file = Table::create(folder, instrument, "ticks", &[("offset_us", DataType::UInt32), ("trade_price", DataType::Int64),
-            ("trade_qty", DataType::UInt64), ("aggressor", DataType::Int8)])?;
-        Ok(Self { file, in_order_us: i64::MIN, group_rows: 0, bytes: 0, offsets: Vec::new(), prices: Vec::new(), quantities: Vec::new(), aggressors: Vec::new() })
-    }
-
-    fn push(&mut self, (time_us, price, quantity, aggressor): Tick) -> Result<()> {
-        let offset = self.file.bases.last().and_then(|base| u32::try_from(time_us - base).ok())
-            .filter(|_| (1..TICKS_PER_GROUP).contains(&self.group_rows));
-        let offset = match offset {
-            Some(offset) => offset,
-            None => {
-                self.end_group()?;
-                self.file.start_group(time_us)?;
-                0
-            }
-        };
-        self.offsets.push(offset);
-        self.prices.push(price);
-        self.quantities.push(quantity);
-        self.aggressors.push(match aggressor { None => 0, Some(Side::Buy) => 1, Some(Side::Sell) => -1 });
-        self.group_rows += 1;
-        if self.offsets.len() == BATCH { self.write_batch()?; }
-        Ok(())
-    }
-
-    fn write_batch(&mut self) -> Result<()> {
-        if self.offsets.is_empty() { return Ok(()); }
-        self.file.write(vec![
-            Arc::new(UInt32Array::from(std::mem::take(&mut self.offsets))), Arc::new(Int64Array::from(std::mem::take(&mut self.prices))),
-            Arc::new(UInt64Array::from(std::mem::take(&mut self.quantities))), Arc::new(Int8Array::from(std::mem::take(&mut self.aggressors)))])?;
-        self.bytes = self.file.writer.memory_size();
-        Ok(())
-    }
-
-    /// Write everything in memory. The next trade starts a new group.
-    fn end_group(&mut self) -> Result<()> {
-        self.write_batch()?;
-        self.file.writer.flush()?;
-        self.group_rows = 0;
-        self.bytes = self.file.writer.memory_size();
-        Ok(())
-    }
-
-    fn close(mut self) -> Result<PathBuf> {
-        self.write_batch()?;
-        self.file.close("row_group_bases_us", &[("price_scale", SCALE), ("qty_scale", SCALE)])
-    }
 }
 
 #[cfg(test)]
@@ -447,9 +325,10 @@ mod tests {
             let report = write(&logs, &folder, buffer).unwrap();
             assert_eq!((report.ticks, report.silent.as_slice()), (60_000, ["S4".to_owned()].as_slice()));
             let groups = report.files.iter().map(|file| {
-                parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(File::open(file).unwrap()).unwrap().metadata().num_row_groups()
+                let file = std::fs::File::open(file).unwrap();
+                parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(file).unwrap().metadata().num_row_groups()
             }).sum::<usize>();
-            let ticks = tick_replay::Ticks::open(&report.files, i64::MIN..i64::MAX, 512).unwrap()
+            let ticks = tick_replay::Ticks::open(&report.files.iter().map(|file| vec![file.clone()]).collect::<Vec<_>>(), i64::MIN..i64::MAX, 512).unwrap()
                 .map(|tick| { let tick = tick.unwrap(); (tick.instrument, tick.trade.timestamp_ns, tick.trade.price, tick.trade.quantity) }).collect::<Vec<_>>();
             (groups, ticks)
         };

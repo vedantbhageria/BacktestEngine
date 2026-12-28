@@ -2,7 +2,6 @@ pub mod history;
 pub mod look_back;
 pub mod indicators;
 pub mod rolling;
-pub mod dense;
 pub mod indicator_plan;
 pub mod spsc;
 pub mod event_engine;

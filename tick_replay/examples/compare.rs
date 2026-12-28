@@ -10,7 +10,7 @@ use std::{ops::Range, path::PathBuf, sync::Mutex, time::Instant};
 use tick_replay::{Ticks, Tick, Counts, publish};
 
 struct Input {
-    paths: Vec<PathBuf>,
+    files: Vec<Vec<PathBuf>>,
     range: Range<i64>,
     rows: usize,
     width: usize,
@@ -25,7 +25,7 @@ impl Feed for Input {
     fn produce(&self, producer: &mut IndicatorProducer, tx: &mut SnapshotBlockProducer) -> Result<()> {
         let counts = match &self.memory {
             Some(ticks) => publish(ticks.iter().copied().map(Ok), self.width, producer, tx)?,
-            None => publish(Ticks::open(&self.paths, self.range.clone(), self.rows)?, self.width, producer, tx)?,
+            None => publish(Ticks::open(&self.files, self.range.clone(), self.rows)?, self.width, producer, tx)?,
         };
         *self.counts.lock().unwrap() = counts;
         Ok(())
@@ -43,13 +43,14 @@ fn main() -> Result<()> {
     ensure!(width > 0 && !paths.is_empty(), "Missing files or zero width");
     let names = paths.iter().map(|path| path.file_stem().unwrap().to_string_lossy().into_owned()).collect();
     let registry = MarketRegistry::new(vec![MarketDefinition::new("Trades", names)?])?;
+    let files = paths.into_iter().map(|path| vec![path]).collect::<Vec<_>>();
     let started = Instant::now();
     let memory = match mode.as_str() {
-        "memory" => Some(Ticks::open(&paths, start..end, rows)?.collect::<Result<Vec<_>>>()?),
+        "memory" => Some(Ticks::open(&files, start..end, rows)?.collect::<Result<Vec<_>>>()?),
         "stream" => None,
         _ => anyhow::bail!("Unknown mode"),
     };
-    let feed = Input { paths, range: start..end, rows, width, memory, counts: Mutex::default() };
+    let feed = Input { files, range: start..end, rows, width, memory, counts: Mutex::default() };
     let measurement = execution_replay::sparse_measurement(&feed, &registry)?;
     let total = started.elapsed().as_secs_f64();
     println!("{}", serde_json::json!({"mode": mode, "total_seconds": total, "replay": measurement }));

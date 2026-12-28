@@ -353,9 +353,8 @@ name = "live_data"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "arrow-array",
- "arrow-schema",
  "backtest_engine",
+ "market_data",
  "parquet",
  "serde_json",
  "tick_replay",
@@ -367,6 +366,19 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "market_data"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "arrow-array",
+ "arrow-schema",
+ "backtest_engine",
+ "chrono",
+ "parquet",
+ "serde_json",
+]
 
 [[package]]
 name = "memchr"
@@ -588,11 +600,8 @@ name = "tick_replay"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "arrow-array",
- "arrow-schema",
  "backtest_engine",
- "parquet",
- "serde_json",
+ "market_data",
 ]
 
 [[package]]

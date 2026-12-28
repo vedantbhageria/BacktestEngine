@@ -27,8 +27,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use crate::account_history::{AccountHistory, RecordedFill, side};
-use crate::candles::INTERVAL_MS;
-use crate::data_manager::MarketData;
+use market_data::candles::INTERVAL_MS;
+use crate::data_manager::{MarketData, file_times};
 
 const FILLS: &str = "fills.parquet";
 const ACCOUNT: &str = "account.parquet";
@@ -46,8 +46,8 @@ pub struct SavedRun {
     pub symbols: Vec<String>,
     pub first_ms: i64,
     pub account: AccountHistory,
-    /// When each instrument's candle file was last changed.
-    pub candle_files: Vec<SystemTime>,
+    /// When each instrument's candle files were last changed.
+    pub candle_files: Vec<Value>,
 }
 
 /// Where a run is on disk, and whether an equal run had already put it there.
@@ -125,8 +125,7 @@ impl SavedRuns {
         let symbols: Vec<String> = details.get("symbols").context("Missing instruments").and_then(|value| Ok(serde_json::from_value(value.clone())?))?;
         let first_ms = details.get("first_open_ms").and_then(Value::as_i64).context("Missing start time")?;
         let quantity_lot = details.get("sandbox").and_then(|sandbox| sandbox["instrument"]["quantity_lot"].as_f64()).context("Missing quantity_lot")?;
-        let candle_files = serde_json::from_str::<Vec<u64>>(note(&file, CANDLE_FILES)?)?.into_iter()
-            .map(|ns| UNIX_EPOCH + std::time::Duration::from_nanos(ns)).collect::<Vec<_>>();
+        let candle_files = serde_json::from_str::<Vec<Value>>(note(&file, CANDLE_FILES)?)?;
         let rows = usize::try_from(file.metadata().file_metadata().num_rows())?;
         ensure!(rows > 0 && candle_files.len() == symbols.len(), "Incomplete run in {}", folder.display());
 
@@ -170,10 +169,9 @@ pub fn name(strategy: &str, details: &str, data: &MarketData) -> Result<String> 
     Ok(format!("{instruments}_{strategy}_{code:016x}"))
 }
 
-/// When each candle file was last changed, as JSON.
+/// When the candle files of each instrument were last changed, as JSON.
 fn candle_files(data: &MarketData) -> Result<String> {
-    let times = data.candles.iter().map(|source| Ok(u64::try_from(source.modified.duration_since(UNIX_EPOCH)?.as_nanos())?)).collect::<Result<Vec<_>>>()?;
-    Ok(serde_json::to_string(&times)?)
+    Ok(serde_json::to_string(&data.candles.iter().map(file_times).collect::<Result<Vec<_>>>()?)?)
 }
 
 /// A run's size on disk and its line in the list.

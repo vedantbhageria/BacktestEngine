@@ -8,14 +8,13 @@ profit in whole cents, which moves its total by about 22. Nautilus fills an orde
 which is the next open, and so also trades on signals from the last candle.
 """
 import numpy as np
-import pyarrow.parquet as pq
 
-from common import CASH, FAST, SLOW, SOURCE, symbols
+from common import CASH, FAST, SLOW, column, symbols
 
 
 def candles(names):
-    return [np.stack([pq.ParquetFile(SOURCE / f"{name}.parquet").read([column]).column(0).to_numpy() / 1e8 for name in names], axis=1)
-            for column in ("open", "close")]
+    return [np.stack([column(name, price) / 1e8 for name in names], axis=1)
+            for price in ("open", "close")]
 
 
 def simulate(opens, closes, kind, quantity, last_candle=False):

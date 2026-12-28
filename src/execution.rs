@@ -265,65 +265,31 @@ impl ExecutionSimulator {
 
     /// The opening event contains only its price and timestamp. The liquidity
     /// estimate is from the previous completed candle.
-    pub(crate) fn open(&mut self, id: InstrumentId, timestamp_ns: i64, reference: f64,
-                       execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
-        let config = self.config;
-        let units = self.units[id.market as usize][id.slot as usize];
-        let state = &mut self.markets[id.market as usize][id.slot as usize];
-        if state.open_start_ns == Some(timestamp_ns) { return Err(ExecutionError::InvalidMarketData); }
-        state.started = true;
-        state.open_start_ns = Some(timestamp_ns);
+    pub(crate) fn open(&mut self, id: InstrumentId, timestamp_ns: i64, price: f64, execute: &mut impl Execute) -> Result<(), ExecutionError> {
+        let previous_volume = self.config.candle == CandleModel::PreviousVolumeAtOpen;
+        let (matching, state) = self.matching(id);
+        if state.open_start_ns.replace(timestamp_ns) == Some(timestamp_ns) { return Err(ExecutionError::InvalidMarketData); }
         state.budget_used = 0;
-        if config.candle != CandleModel::PreviousVolumeAtOpen || state.orders.is_empty() { return Ok(()); }
-        let Some(mut budget) = volume_budget(config.liquidity, state.previous_volume, false) else { return Ok(()); };
-        let initial_budget = budget;
-        match_orders(&mut state.orders, |order| {
-            if order.eligible_ns > timestamp_ns { return Ok(true); }
-            let quote = state.quote.filter(|quote| quote.timestamp_ns == timestamp_ns);
-            let price = taking_price(config, units, order.request.side, reference, quote);
-            let resting = price.is_none_or(|price| !within_limit(order.request.kind, order.request.side, price));
-            let available = if resting {
-                resting_limit_price(config.resting_limit, order.request, reference, reference, units)
-            } else { price };
-            if let Some(price) = available {
-                fill_from_budget(order, &mut budget, price, resting, timestamp_ns, execute)?;
-            }
-            Ok(finish_market_order(config, order, timestamp_ns, &mut self.reports))
-        })?;
-        state.budget_used = initial_budget - budget;
-        Ok(())
+        if !previous_volume || state.orders.is_empty() { return Ok(()); }
+        let quote = state.quote.filter(|quote| quote.timestamp_ns == timestamp_ns);
+        let event = PriceEvent { arrived_by_ns: timestamp_ns, timestamp_ns, taking: Some((price, quote)), range: Some((price, price)), aggressor: None };
+        matching.candle_orders(state, None, event, execute)
     }
 
-    pub(crate) fn candle(&mut self, id: InstrumentId, start_ns: i64, bar: Bar,
-                         execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
-        let config = self.config;
-        let units = self.units[id.market as usize][id.slot as usize];
-        let state = &mut self.markets[id.market as usize][id.slot as usize];
-        state.started = true;
-        let volume = lots(bar.volume, units).expect("Validated volume");
-        state.previous_volume = Some(volume);
+    // Runs for every candle of every instrument. Without inlining here and in
+    // `matching`, a run over 100 instruments takes about 10 % longer.
+    #[inline(always)]
+    pub(crate) fn candle(&mut self, id: InstrumentId, start_ns: i64, bar: Bar, execute: &mut impl Execute) -> Result<(), ExecutionError> {
+        let previous_volume = self.config.candle == CandleModel::PreviousVolumeAtOpen;
+        let (matching, state) = self.matching(id);
+        state.previous_volume = Some(lots(bar.volume, matching.units).expect("Validated volume"));
         // What the opening price already filled comes out of the same share.
         if state.open_start_ns.take() != Some(start_ns) { state.budget_used = 0; }
         if state.orders.is_empty() { return Ok(()); }
-        let Some(share) = volume_budget(config.liquidity, Some(volume), false) else { return Ok(()); };
-        let available = share.saturating_sub(state.budget_used);
-        let mut budget = available;
-        match_orders(&mut state.orders, |order| {
-            if order.eligible_ns > start_ns { return Ok(true); }
-            let previous_open = config.candle == CandleModel::PreviousVolumeAtOpen;
-            if previous_open && order.request.kind == OrderKind::Market { return Ok(true); }
-            let price = taking_price(config, units, order.request.side, bar.close, None);
-            let resting = previous_open || price.is_none_or(|price| !within_limit(order.request.kind, order.request.side, price));
-            let available_price = if resting {
-                resting_limit_price(config.resting_limit, order.request, bar.low, bar.high, units)
-            } else { price };
-            if let Some(price) = available_price {
-                fill_from_budget(order, &mut budget, price, resting, bar.timestamp_ns, execute)?;
-            }
-            Ok(finish_market_order(config, order, bar.timestamp_ns, &mut self.reports))
-        })?;
-        state.budget_used += available - budget;
-        Ok(())
+        // Orders that fill at the open do not also take the close.
+        let taking = (!previous_volume).then_some((bar.close, None));
+        let event = PriceEvent { arrived_by_ns: start_ns, timestamp_ns: bar.timestamp_ns, taking, range: Some((bar.low, bar.high)), aggressor: None };
+        matching.candle_orders(state, None, event, execute)
     }
 
     pub(crate) fn fills_new_orders(&self) -> bool { self.config.candle == CandleModel::SameClose }
@@ -331,76 +297,31 @@ impl ExecutionSimulator {
     /// Tries one order that was accepted after `bar` had ended, at its close.
     /// The order did not exist during the candle, so the high and low cannot
     /// fill it. What is left of the order waits for the next candle.
-    pub(crate) fn new_order(&mut self, id: InstrumentId, order: OrderId, bar: Bar,
-                            execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
-        let config = self.config;
-        let units = self.units[id.market as usize][id.slot as usize];
-        let state = &mut self.markets[id.market as usize][id.slot as usize];
+    pub(crate) fn new_order(&mut self, id: InstrumentId, order: OrderId, bar: Bar, execute: &mut impl Execute) -> Result<(), ExecutionError> {
+        let (matching, state) = self.matching(id);
         // Orders arrive, and therefore wait, in the order of their numbers.
         let Ok(index) = state.orders.binary_search_by_key(&order.value(), |order| order.id.value()) else { return Ok(()); };
-        let Some(share) = volume_budget(config.liquidity, state.previous_volume, false) else { return Ok(()); };
-        let available = share.saturating_sub(state.budget_used);
-        let mut budget = available;
-        let order = &mut state.orders[index];
-        let price = taking_price(config, units, order.request.side, bar.close, None);
-        if let Some(price) = price.filter(|&price| within_limit(order.request.kind, order.request.side, price)) {
-            fill_from_budget(order, &mut budget, price, false, bar.timestamp_ns, execute)?;
-        }
-        if !finish_market_order(config, order, bar.timestamp_ns, &mut self.reports) { state.orders.remove(index); }
-        state.budget_used += available - budget;
-        Ok(())
+        let event = PriceEvent { arrived_by_ns: bar.timestamp_ns, timestamp_ns: bar.timestamp_ns, taking: Some((bar.close, None)), range: None, aggressor: None };
+        matching.candle_orders(state, Some(index), event, execute)
     }
 
     pub(crate) fn trade(&mut self, id: InstrumentId, trade: Trade, quantity_known: bool, aggressor: Option<Side>,
-                        execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
+                        execute: &mut impl Execute) -> Result<(), ExecutionError> {
         let config = self.config;
-        let units = self.units[id.market as usize][id.slot as usize];
-        let state = &mut self.markets[id.market as usize][id.slot as usize];
-        state.started = true;
+        let (mut matching, state) = self.matching(id);
         if state.orders.is_empty() { return Ok(()); }
-        let volume = quantity_known.then(|| lots(trade.quantity, units).expect("Validated quantity"));
-        let book_model = matches!(config.liquidity, LiquidityModel::TopOfBook | LiquidityModel::Depth);
-        let mut budget = if book_model {
+        let volume = quantity_known.then(|| lots(trade.quantity, matching.units).expect("Validated quantity"));
+        // With a book, orders take from its levels. Trades only reach those that wait.
+        let book = matches!(config.liquidity, LiquidityModel::TopOfBook | LiquidityModel::Depth);
+        let mut budget = if book {
             participation(volume.unwrap_or(0), config.resting_trade_participation_percent)
         } else { volume_budget(config.liquidity, volume, true).unwrap_or(0) };
-        match_orders(&mut state.orders, |order| {
-            if order.eligible_ns > trade.timestamp_ns { return Ok(true); }
-            let price = taking_price(config, units, order.request.side, trade.price, state.quote);
-            let resting = book_model || price.is_none_or(|price| !within_limit(order.request.kind, order.request.side, price));
-            let available_price = if resting {
-                if aggressor.is_some_and(|side| side == order.request.side) { None }
-                else { resting_limit_price(config.resting_limit, order.request, trade.price, trade.price, units) }
-            } else { price };
-            if let Some(price) = available_price {
-                fill_from_budget(order, &mut budget, price, resting, trade.timestamp_ns, execute)?;
-            }
-            Ok(if book_model { order.remaining != 0 }
-               else { finish_market_order(config, order, trade.timestamp_ns, &mut self.reports) })
-        })
+        let taking = (!book).then_some((trade.price, state.quote));
+        let event = PriceEvent { arrived_by_ns: trade.timestamp_ns, timestamp_ns: trade.timestamp_ns, taking, range: Some((trade.price, trade.price)), aggressor };
+        match_orders(&mut state.orders, |order| matching.order(order, event, &mut budget, execute))
     }
 
-    pub(crate) fn validate_quote(&self, id: InstrumentId, quote: Quote) -> Result<(), ExecutionError> {
-        let units = self.units(id)?;
-        if !valid_price(quote.bid, units) || !valid_price(quote.ask, units) || quote.bid > quote.ask
-            || lots(quote.bid_size, units).is_none() || lots(quote.ask_size, units).is_none() {
-            return Err(ExecutionError::InvalidMarketData);
-        }
-        Ok(())
-    }
-
-    pub(crate) fn quote(&mut self, id: InstrumentId, quote: Quote,
-                        execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
-        let units = self.units[id.market as usize][id.slot as usize];
-        let state = &mut self.markets[id.market as usize][id.slot as usize];
-        state.started = true;
-        state.quote = Some(quote);
-        if !matches!(self.config.liquidity, LiquidityModel::TopOfBook) { return Ok(()); }
-        update_levels(&mut state.bids, &[DepthLevel { price: quote.bid, quantity: quote.bid_size }], units, Side::Buy);
-        update_levels(&mut state.asks, &[DepthLevel { price: quote.ask, quantity: quote.ask_size }], units, Side::Sell);
-        match_book(self.config, units, state, quote.timestamp_ns, &mut self.reports, execute)
-    }
-
-    pub(crate) fn validate_depth(&self, id: InstrumentId, bids: &[DepthLevel], asks: &[DepthLevel]) -> Result<(), ExecutionError> {
+    pub(crate) fn validate_book(&self, id: InstrumentId, bids: &[DepthLevel], asks: &[DepthLevel]) -> Result<(), ExecutionError> {
         let units = self.units(id)?;
         if !bids.iter().chain(asks).all(|level| valid_price(level.price, units) && lots(level.quantity, units).is_some())
             || bids.windows(2).any(|pair| pair[0].price <= pair[1].price)
@@ -411,19 +332,106 @@ impl ExecutionSimulator {
         Ok(())
     }
 
-    pub(crate) fn depth(&mut self, id: InstrumentId, timestamp_ns: i64, bids: &[DepthLevel], asks: &[DepthLevel],
-                        execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
+    /// A quote is a book with one level on each side. `source` tells them
+    /// apart: orders fill only from the kind chosen in the configuration.
+    pub(crate) fn book(&mut self, id: InstrumentId, timestamp_ns: i64, bids: &[DepthLevel], asks: &[DepthLevel], source: LiquidityModel,
+                       execute: &mut impl Execute) -> Result<(), ExecutionError> {
+        let used = self.config.liquidity == source;
+        let (mut matching, state) = self.matching(id);
+        state.quote = top_of_book(timestamp_ns, bids, asks);
+        if !used { return Ok(()); }
+        update_levels(&mut state.bids, bids, matching.units, Side::Buy);
+        update_levels(&mut state.asks, asks, matching.units, Side::Sell);
+        match_orders(&mut state.orders, |order| {
+            if order.eligible_ns > timestamp_ns { return Ok(true); }
+            let side = order.request.side;
+            let levels = if side == Side::Buy { &mut state.asks.levels } else { &mut state.bids.levels };
+            for level in levels {
+                let Some(price) = slipped_price(matching.config, matching.units, side, level.price) else { continue; };
+                if !within_limit(order.request.kind, side, price) { break; }
+                fill_from_budget(order, &mut level.remaining, price, false, timestamp_ns, execute)?;
+                if order.remaining == 0 { break; }
+            }
+            Ok(matching.keep(order, timestamp_ns))
+        })
+    }
+
+    /// The rules and the waiting orders of one instrument that has market data.
+    #[inline(always)]
+    fn matching(&mut self, id: InstrumentId) -> (Matching<'_>, &mut InstrumentExecution) {
         let units = self.units[id.market as usize][id.slot as usize];
         let state = &mut self.markets[id.market as usize][id.slot as usize];
         state.started = true;
-        state.quote = bids.first().zip(asks.first()).map(|(bid, ask)| Quote {
-            timestamp_ns, bid: bid.price, ask: ask.price, bid_size: bid.quantity, ask_size: ask.quantity,
-        });
-        if !matches!(self.config.liquidity, LiquidityModel::Depth) { return Ok(()); }
-        update_levels(&mut state.bids, bids, units, Side::Buy);
-        update_levels(&mut state.asks, asks, units, Side::Sell);
-        match_book(self.config, units, state, timestamp_ns, &mut self.reports, execute)
+        (Matching { config: self.config, units, reports: &mut self.reports }, state)
     }
+}
+
+/// Offers a fill to the engine, which answers how much the account can take.
+pub(crate) trait Execute: FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError> {}
+impl<F: FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>> Execute for F {}
+
+/// Prices that waiting orders can meet: an opening price, a candle or a trade.
+#[derive(Clone, Copy)]
+struct PriceEvent {
+    /// Orders that arrived later do not take part.
+    arrived_by_ns: i64,
+    timestamp_ns: i64,
+    /// The price, and perhaps a quote, for orders that fill at once. `None`
+    /// leaves market orders waiting.
+    taking: Option<(f64, Option<Quote>)>,
+    /// Lowest and highest price, for limit orders that wait at their price.
+    range: Option<(f64, f64)>,
+    /// A trade cannot fill waiting orders on the side that started it.
+    aggressor: Option<Side>,
+}
+
+struct Matching<'a> { config: ExecutionConfig, units: ExecutionUnits, reports: &'a mut VecDeque<SimulatedReport> }
+
+impl Matching<'_> {
+    /// All waiting orders, or only the one at `index`, share what is left of
+    /// the newest candle's volume.
+    #[inline]
+    fn candle_orders(mut self, state: &mut InstrumentExecution, index: Option<usize>, event: PriceEvent, execute: &mut impl Execute) -> Result<(), ExecutionError> {
+        let Some(share) = volume_budget(self.config.liquidity, state.previous_volume, false) else { return Ok(()); };
+        let available = share.saturating_sub(state.budget_used);
+        let mut budget = available;
+        match index {
+            None => match_orders(&mut state.orders, |order| self.order(order, event, &mut budget, execute))?,
+            Some(index) => if !self.order(&mut state.orders[index], event, &mut budget, execute)? { state.orders.remove(index); },
+        }
+        state.budget_used += available - budget;
+        Ok(())
+    }
+
+    /// Fills what it can of one order. False when the order is finished.
+    #[inline]
+    fn order(&mut self, order: &mut WorkingOrder, event: PriceEvent, budget: &mut u64, execute: &mut impl Execute) -> Result<bool, ExecutionError> {
+        if order.eligible_ns > event.arrived_by_ns { return Ok(true); }
+        let OrderRequest { side, kind, .. } = order.request;
+        let taking = event.taking.and_then(|(reference, quote)| taking_price(self.config, self.units, side, reference, quote))
+            .filter(|&price| within_limit(kind, side, price));
+        let resting = || {
+            let (low, high) = event.range.filter(|_| event.aggressor != Some(side))?;
+            resting_limit_price(self.config.resting_limit, order.request, low, high, self.units)
+        };
+        if let Some(price) = taking.or_else(resting) {
+            fill_from_budget(order, budget, price, taking.is_none(), event.timestamp_ns, execute)?;
+        }
+        Ok(if event.taking.is_none() { order.remaining != 0 } else { self.keep(order, event.timestamp_ns) })
+    }
+
+    /// Whether an order goes on waiting. If a market order may not, it is cancelled.
+    fn keep(&mut self, order: &WorkingOrder, timestamp_ns: i64) -> bool {
+        if order.remaining == 0 { return false; }
+        let wait = order.request.kind != OrderKind::Market || self.config.market_time_in_force == MarketTimeInForce::GoodTillCancelled;
+        if !wait { self.reports.push_back(SimulatedReport { order: order.id, timestamp_ns, kind: ReportKind::Cancelled }); }
+        wait
+    }
+}
+
+pub(crate) fn top_of_book(timestamp_ns: i64, bids: &[DepthLevel], asks: &[DepthLevel]) -> Option<Quote> {
+    let (bid, ask) = bids.first().zip(asks.first())?;
+    Some(Quote { timestamp_ns, bid: bid.price, ask: ask.price, bid_size: bid.quantity, ask_size: ask.quantity })
 }
 
 fn valid_price(price: f64, units: ExecutionUnits) -> bool {
@@ -499,7 +507,7 @@ fn resting_limit_price(model: RestingLimitModel, request: OrderRequest, low: f64
 }
 
 fn fill_from_budget(order: &mut WorkingOrder, budget: &mut u64, price: i64, resting: bool, timestamp_ns: i64,
-                    execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
+                    execute: &mut impl Execute) -> Result<(), ExecutionError> {
     if resting {
         let ahead = order.ahead.min(*budget);
         order.ahead -= ahead;
@@ -528,15 +536,6 @@ fn match_orders(orders: &mut VecDeque<WorkingOrder>, mut update: impl FnMut(&mut
     result
 }
 
-fn finish_market_order(config: ExecutionConfig, order: &WorkingOrder, timestamp_ns: i64, reports: &mut VecDeque<SimulatedReport>) -> bool {
-    if order.remaining == 0 { return false; }
-    if order.request.kind == OrderKind::Market && config.market_time_in_force == MarketTimeInForce::ImmediateOrCancel {
-        reports.push_back(SimulatedReport { order: order.id, timestamp_ns, kind: ReportKind::Cancelled });
-        return false;
-    }
-    true
-}
-
 /// Retain consumed quantities on repeated book snapshots. New displayed size
 /// or newly appearing prices replenish the shared budget.
 fn update_levels(book: &mut BookSide, incoming: &[DepthLevel], units: ExecutionUnits, side: Side) {
@@ -554,21 +553,6 @@ fn update_levels(book: &mut BookSide, incoming: &[DepthLevel], units: ExecutionU
         book.scratch.push(AvailableLevel { price: level.price, displayed, remaining });
     }
     std::mem::swap(&mut book.levels, &mut book.scratch);
-}
-
-fn match_book(config: ExecutionConfig, units: ExecutionUnits, state: &mut InstrumentExecution, timestamp_ns: i64, reports: &mut VecDeque<SimulatedReport>,
-              execute: &mut impl FnMut(OrderId, Fill, i64) -> Result<CashDecision, ExecutionError>) -> Result<(), ExecutionError> {
-    match_orders(&mut state.orders, |order| {
-        if order.eligible_ns > timestamp_ns { return Ok(true); }
-        let levels = if order.request.side == Side::Buy { &mut state.asks.levels } else { &mut state.bids.levels };
-        for level in levels {
-            let Some(price) = slipped_price(config, units, order.request.side, level.price) else { continue; };
-            if !within_limit(order.request.kind, order.request.side, price) { break; }
-            fill_from_budget(order, &mut level.remaining, price, false, timestamp_ns, execute)?;
-            if order.remaining == 0 { break; }
-        }
-        Ok(finish_market_order(config, order, timestamp_ns, reports))
-    })
 }
 
 #[cfg(test)]

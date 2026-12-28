@@ -1,4 +1,6 @@
-//! Run via cargo test --release profile_active_lookup -- --ignored --nocapture
+//! Compares order storage that the engine no longer has, so it needs commit 755de2a,
+//! where src/portfolio.rs includes this file. Run it there via
+//! cargo test --release profile_active_lookup -- --ignored --nocapture
 use super::*;
 use crate::market::MarketDefinition;
 use crate::order::OrderEngine;

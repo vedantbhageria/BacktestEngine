@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 use crate::account_history::Moment;
-use crate::candles::INTERVAL_MS;
+use market_data::candles::INTERVAL_MS;
 use crate::control_panel::{ControlPanel, RunRequest, SandboxDials, StrategyName};
 use crate::data_manager::DataManager;
 use crate::recorder::{Recorder, StoredRun, capture_bytes};
@@ -144,7 +144,7 @@ impl RunManager {
         }
         let run = self.saved.load(id)?;
         run.account.at(candle, &run.symbols, |slot|
-            self.data.close_at(&run.symbols[slot], run.first_ms + candle as i64 * INTERVAL_MS, run.candle_files[slot]))
+            self.data.close_at(&run.symbols[slot], run.first_ms + candle as i64 * INTERVAL_MS, &run.candle_files[slot]))
     }
 
     /// A saved run, in the form of its first response. When its charts are no
