@@ -212,6 +212,21 @@ try{
   await check('Once the engine is back, its old messages go away',`
     reopened.parts.close.click();await w.accept({...w.result,run_id:null,summary_only:true});
     w.fail(Error('The engine is not running.'));const said=!w.parts.problem.hidden;w.resume();return said&&w.parts.problem.hidden;`);
+  await check('Four runs are sent at a time, the rest wait, and a closed one is never sent',`
+    const real=window.fetch;let now=0,most=0,sent=0;
+    window.fetch=async(...a)=>{if(!String(a[0]).startsWith('/api/backtest'))return real(...a);
+      sent++;most=Math.max(most,++now);try{return await real(...a);}finally{now--;}};
+    const before=new Set(workspaces.keys());
+    for(let i=0;i<10;i++)document.querySelector('#new-strategy').click();
+    const added=[...workspaces.values()].filter(one=>!before.has(one.id));
+    for(const one of added){one.parts.symbol.value='ALL';one.parts.capture.value='summary';one.start();}
+    const states=added.map(one=>one.parts['instance-status'].textContent+one.parts.run.textContent).join();
+    added[8].parts.close.click();
+    while(added.some(one=>one.running))await frame();
+    window.fetch=real;
+    const left=added.filter(one=>!one.closed),done=left.every(one=>one.result.summary.fills>0&&one.parts['instance-status'].textContent==='Summary ready'&&one.parts.run.textContent==='Run');
+    for(const one of left)one.parts.close.click();
+    return states===[...Array(4).fill('RunningRunning'),...Array(6).fill('WaitingWaiting')].join()&&most===4&&sent===9&&done||[states,most,sent,done];`);
   if(page.problems.length)throw Error('Console errors: '+page.problems.join('\n'));
   console.log('ok  No console errors');
 }finally{

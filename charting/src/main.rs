@@ -42,5 +42,5 @@ fn main() -> Result<()> {
     // The desktop app waits for this line and opens its address.
     println!("Backtest engine ready at http://{address}/");
     std::io::stdout().flush()?;
-    server::serve(run_manager::RunManager::new(panel, data), &listener)
+    server::serve(std::sync::Arc::new(run_manager::RunManager::new(panel, data)), &listener)
 }

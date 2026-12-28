@@ -2,14 +2,14 @@
 //! their account history. Each run writes its plan, progress and outcome to
 //! the log.
 
-use anyhow::Context;
+use anyhow::{Context, ensure};
 use serde::Serialize;
 use serde_json::Value;
 use std::fmt::Display;
 use std::io::Write;
 use std::num::NonZeroUsize;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use crate::account_history::Moment;
 use market_data::candles::INTERVAL_MS;
@@ -22,6 +22,10 @@ use crate::sandbox_builder;
 use crate::saved_runs::{self, SavedRuns};
 use crate::stage::{At, Stage, Staged};
 use crate::strategy_manager;
+
+/// Runs that may wait for a slot. Each holds a connection, and the server's
+/// other connections stay free for charts.
+const MAX_WAITING_RUNS: usize = 64;
 
 pub struct RunManager {
     pub panel: ControlPanel,
@@ -56,6 +60,8 @@ pub fn log(source: impl Display, stage: impl Display, message: impl Display) {
     let _ = writeln!(std::io::stderr(), "{source} | {stage} | {message}");
 }
 
+fn ms(time: Duration) -> f64 { time.as_secs_f64() * 1000.0 }
+
 impl RunManager {
     pub fn new(panel: ControlPanel, data: DataManager) -> Self {
         let engine = &panel.settings.engine;
@@ -65,7 +71,7 @@ impl RunManager {
         };
         let results = ResultStore::new(engine.chart_result_mb * MIB, Duration::from_secs(engine.result_wait_seconds));
         let saved = SavedRuns::new(&panel.settings.data.runs_folder);
-        Self { slots: RunSlots { active: Mutex::new(0), available: Condvar::new(), limit }, results, saved, panel, data, sequence: AtomicU64::new(1) }
+        Self { slots: RunSlots { line: Mutex::new(Line::default()), moved: Condvar::new(), limit }, results, saved, panel, data, sequence: AtomicU64::new(1) }
     }
 
     /// Run a backtest and return its JSON response.
@@ -78,25 +84,30 @@ impl RunManager {
     }
 
     fn execute(&self, number: u64, name: &str, request: RunRequest) -> Staged<Vec<u8>> {
-        let started = Instant::now();
-        let elapsed = || started.elapsed().as_secs_f64() * 1000.0;
         let plan = self.panel.plan(request).at(Stage::Settings)?;
         log(name, "plan", serde_json::to_string(&plan).at(Stage::Settings)?);
-        let _slot = self.slots.take();
+        let asked = Instant::now();
+        let _slot = self.slots.take().at(Stage::Queue)?;
+        let (started, mut waited) = (Instant::now(), asked.elapsed());
 
         let data = self.data.load(&plan).at(Stage::Data)?;
-        log(name, "data", format_args!("{} instruments, {} bars, {:.1} ms", data.candles.len(), data.total_bars(), elapsed()));
+        log(name, "data", format_args!("{} instruments, {} bars, {:.1} ms", data.candles.len(), data.total_bars(), ms(started.elapsed())));
+        let mut memory_wait = Duration::ZERO;
         // Reserve before the recorder allocates its chart buffers.
         let charge = if plan.summary_only { None } else {
             let (bytes, spare) = capture_bytes(&data);
-            Some(self.results.reserve(bytes).at(Stage::Results)?.with_spare(spare))
+            let asked = Instant::now();
+            let charge = self.results.reserve(bytes).at(Stage::Results)?.with_spare(spare);
+            memory_wait = asked.elapsed();
+            Some(charge)
         };
+        waited += memory_wait;
         let money_scale = sandbox_builder::money_scale(&plan.sandbox).at(Stage::Sandbox)?;
         let recorder = Recorder::new(&data, &plan.sandbox, money_scale, charge);
         let scratch = plan.engine.scratch_folder.join(format!("orders-{}-{number}.bin", std::process::id()));
         let mut run = strategy_manager::run(&plan, data, recorder, &scratch)?;
-        let compute_ms = elapsed();
-        log(name, "replay", format_args!("{} signals, {} orders, {} rejected ({} by risk limits), {} fills, final equity {:.2}, {compute_ms:.1} ms",
+        let (compute_ms, wait_ms) = (ms(started.elapsed() - memory_wait), ms(waited));
+        log(name, "replay", format_args!("{} signals, {} orders, {} rejected ({} by risk limits), {} fills, final equity {:.2}, {compute_ms:.1} ms after waiting {wait_ms:.1} ms",
             run.summary.signals, run.summary.orders, run.summary.rejected_orders, run.summary.risk_rejections, run.summary.fills, run.summary.final_equity));
 
         let source = &run.data.candles[0];
@@ -115,7 +126,7 @@ impl RunManager {
             // A full disk must not cost the user a finished run.
             match self.saved.save(&id, &text, &run.data, &chart.account) {
                 Ok(Some(saved)) => log(name, "saved", format_args!("{}{}, {:.1} ms", saved.folder.display(),
-                    if saved.before { " (an equal run was already there)" } else { "" }, began.elapsed().as_secs_f64() * 1000.0)),
+                    if saved.before { " (an equal run was already there)" } else { "" }, ms(began.elapsed()))),
                 Ok(None) => {}
                 Err(error) => { log(name, "not saved", format_args!("{error:#}")); save_error = Some(format!("{error:#}")); }
             }
@@ -132,6 +143,7 @@ impl RunManager {
         response["run_id"] = run_id.into();
         response["summary_only"] = plan.summary_only.into();
         response["compute_ms"] = compute_ms.into();
+        response["wait_ms"] = wait_ms.into();
         response["save_error"] = save_error.into();
         serde_json::to_vec(&response).at(Stage::Results)
     }
@@ -160,23 +172,38 @@ impl RunManager {
     }
 }
 
-struct RunSlots { active: Mutex<usize>, available: Condvar, limit: usize }
+/// Lets a few runs work at a time. The others wait in the order they came.
+struct RunSlots { line: Mutex<Line>, moved: Condvar, limit: usize }
+
+/// Waiting runs hold the numbers from `next` up to `end`.
+#[derive(Default)]
+struct Line { active: usize, next: u64, end: u64 }
 
 struct RunSlot<'a>(&'a RunSlots);
 
 impl RunSlots {
-    fn take(&self) -> RunSlot<'_> {
-        let mut active = self.active.lock().unwrap_or_else(|e| e.into_inner());
-        while *active >= self.limit { active = self.available.wait(active).unwrap_or_else(|e| e.into_inner()); }
-        *active += 1;
-        RunSlot(self)
+    /// Waits for a free slot, or fails at once when too many runs wait already.
+    fn take(&self) -> anyhow::Result<RunSlot<'_>> {
+        let mut line = self.lock();
+        ensure!(line.end - line.next < MAX_WAITING_RUNS as u64,
+            "{MAX_WAITING_RUNS} backtests are already waiting. This one was not started. Try again when some have finished");
+        let number = line.end;
+        line.end += 1;
+        while line.active >= self.limit || line.next != number { line = self.moved.wait(line).unwrap_or_else(|e| e.into_inner()); }
+        line.next += 1;
+        line.active += 1;
+        // Another slot may be free for the run behind this one.
+        self.moved.notify_all();
+        Ok(RunSlot(self))
     }
+
+    fn lock(&self) -> MutexGuard<'_, Line> { self.line.lock().unwrap_or_else(|e| e.into_inner()) }
 }
 
 impl Drop for RunSlot<'_> {
     fn drop(&mut self) {
-        *self.0.active.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
-        self.0.available.notify_one();
+        self.0.lock().active -= 1;
+        self.0.moved.notify_all();
     }
 }
 

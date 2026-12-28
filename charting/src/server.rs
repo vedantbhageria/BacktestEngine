@@ -5,6 +5,7 @@ use anyhow::{Context, Result, anyhow};
 use serde::Serialize;
 use std::net::TcpListener;
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::Arc;
 use crate::chart_pages::{self, PageRequest};
 use crate::control_panel::RunRequest;
 use crate::http::{self, Reply, Request};
@@ -41,7 +42,7 @@ pub fn listen(address: &str) -> Result<TcpListener> {
     TcpListener::bind(address).with_context(|| format!("Cannot listen on app.listen {address}"))
 }
 
-pub fn serve(runs: RunManager, listener: &TcpListener) -> ! {
+pub fn serve(runs: Arc<RunManager>, listener: &TcpListener) -> ! {
     http::serve(listener, move |request| {
         // A bug in one request must not end the conversation.
         catch_unwind(AssertUnwindSafe(|| route(&runs, request)))
@@ -73,7 +74,10 @@ fn route(runs: &RunManager, request: &Request) -> Reply {
         ("GET", path) => return web_file(runs, path),
         _ => return Reply::error(404, "Not found", None),
     };
-    result.unwrap_or_else(|Failure { stage, error }| Reply::error(400, &format!("{error:#}"), Some(stage)))
+    result.unwrap_or_else(|Failure { stage, error }| {
+        let status = if stage == Stage::Queue { 503 } else { 400 }; // the same request can succeed later
+        Reply::error(status, &format!("{error:#}"), Some(stage))
+    })
 }
 
 /// An answer about a finished run.

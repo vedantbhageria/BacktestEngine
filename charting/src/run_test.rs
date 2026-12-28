@@ -5,6 +5,8 @@ use arrow_array::types::TimestampMillisecondType;
 use arrow_array::RecordBatch;
 use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use std::fs::File;
+use std::io::Read;
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 use crate::account_history::AccountHistory;
@@ -344,7 +346,7 @@ fn saved_runs_are_listed_reopened_and_never_doubled() -> Result<()> {
     // Reopened, a run has everything from its first response. The curve comes
     // along only when the charts are gone.
     let mut expected = first.clone();
-    for name in ["compute_ms", "save_error"] { expected.as_object_mut().unwrap().remove(name); }
+    for name in ["compute_ms", "wait_ms", "save_error"] { expected.as_object_mut().unwrap().remove(name); }
     expected["curve"] = Value::Null;
     assert_eq!(runs.reopen(id)?, expected);
     let mut reopened = manager(settings)?.reopen(id)?;
@@ -442,6 +444,69 @@ fn failures_name_their_stage() -> Result<()> {
     assert_eq!(stage(RunRequest { start_date: "2027-01-01".into(), ..Default::default() }), Stage::Data);
     assert!(runs.start(RunRequest { summary_only: true, ..Default::default() }).is_ok(), "A failed run must free its slot");
     Ok(())
+}
+
+/// One request on its own connection: the status and the body.
+fn ask(address: SocketAddr, request: &str) -> (u16, Vec<u8>) {
+    let mut connection = TcpStream::connect(address).unwrap();
+    connection.write_all(format!("{request} HTTP/1.1\r\nX-Backtest-Request: run\r\nConnection: close\r\n\r\n").as_bytes()).unwrap();
+    let mut reply = Vec::new();
+    connection.read_to_end(&mut reply).unwrap();
+    let head = reply.windows(4).position(|bytes| bytes == b"\r\n\r\n").unwrap();
+    (std::str::from_utf8(&reply[9..12]).unwrap().parse().unwrap(), reply.split_off(head + 4))
+}
+
+#[test]
+fn waiting_runs_leave_the_server_free_and_all_finish() -> Result<()> {
+    let fixture = Fixture::new("waiting", 2_000)?;
+    let mut settings = fixture.settings();
+    settings.engine.max_parallel_runs = 2;
+    let runs = Arc::new(manager(settings)?);
+    let listener = TcpListener::bind("127.0.0.1:0")?;
+    let address = listener.local_addr()?;
+    std::thread::spawn({ let runs = runs.clone(); move || crate::server::serve(runs, &listener) });
+    let run = |address| { let (status, body) = ask(address, "POST /api/backtest"); (status, serde_json::from_slice::<Value>(&body).unwrap()) };
+    let first = run(address).1;
+    let chart = format!("GET /api/chart?symbol=A&run_id={}", first["run_id"].as_str().unwrap());
+    let waiting = || { let line = runs.slots.lock(); (line.active, (line.end - line.next) as usize) };
+    let reach = |goal| { let began = Instant::now(); while waiting() != goal { assert!(began.elapsed() < Duration::from_secs(60), "{:?}", waiting()); std::thread::sleep(Duration::from_millis(1)); } };
+
+    let slots = [runs.slots.take()?, runs.slots.take()?];
+    std::thread::scope(|scope| {
+        // These leave without waiting for their answer.
+        for _ in 0..4 { TcpStream::connect(address).unwrap().write_all(b"POST /api/backtest HTTP/1.1\r\nX-Backtest-Request: run\r\n\r\n").unwrap(); }
+        let others = (4..MAX_WAITING_RUNS).map(|_| scope.spawn(|| run(address))).collect::<Vec<_>>();
+        reach((2, MAX_WAITING_RUNS));
+        let (status, refusal) = run(address);
+        assert_eq!((status, &refusal["stage"]), (503, &"queue".into()));
+        assert!(refusal["error"].as_str().unwrap().contains("not started"), "{refusal}");
+        for request in ["GET /api/symbols", "GET /api/settings", "GET /", &chart] { assert_eq!(ask(address, request).0, 200, "{request}"); }
+        std::thread::sleep(Duration::from_millis(100));
+        drop(slots);
+        for other in others {
+            let (status, answer) = other.join().unwrap();
+            assert_eq!((status, &answer["summary"], &answer["run_id"]), (200, &first["summary"], &first["run_id"]));
+            assert!(answer["wait_ms"].as_f64().unwrap() >= 100.0);
+        }
+    });
+    reach((0, 0));
+    assert!(run(address).1["wait_ms"].as_f64().unwrap() < 100.0);
+    Ok(())
+}
+
+#[test]
+fn runs_start_in_the_order_they_came() {
+    let slots = RunSlots { line: Mutex::default(), moved: Condvar::new(), limit: 1 };
+    let (first, order) = (slots.take().unwrap(), Mutex::new(Vec::new()));
+    std::thread::scope(|scope| {
+        for number in 0..20 {
+            let (slots, order) = (&slots, &order);
+            scope.spawn(move || { let _slot = slots.take().unwrap(); order.lock().unwrap().push(number); });
+            while slots.lock().end != number + 2 { std::thread::yield_now(); }
+        }
+        drop(first);
+    });
+    assert!(order.into_inner().unwrap().into_iter().eq(0..20));
 }
 
 #[test]

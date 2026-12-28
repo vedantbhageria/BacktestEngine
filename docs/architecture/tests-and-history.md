@@ -38,6 +38,8 @@ A change in the core can break every crate, so run all five.
 | `saved_runs_are_listed_reopened_and_never_doubled` | saved runs |
 | `an_incomplete_or_impossible_save_never_costs_a_run` | failed saves |
 | `failures_name_their_stage` | error stages |
+| `waiting_runs_leave_the_server_free_and_all_finish` | run limit, refusal, other requests while runs wait, waiting time |
+| `runs_start_in_the_order_they_came` | first come, first served |
 | `every_kind_of_sandbox_dial_reaches_the_simulation` | settings |
 | `risk_limits_block_orders_and_are_counted` | risk limits |
 | `candles_recorded_live_give_the_same_backtest` | recorder to app |
@@ -49,6 +51,7 @@ Scripts that need a browser or a package:
 |---|---|
 | `charting/benchmarks/dashboard-check.mjs` | starts the release server, compares every candle, signal and fill on the page, restarts it halfway |
 | `charting/benchmarks/dashboard.mjs` | measures opening, switching, panning, zooming |
+| `charting/benchmarks/run-queue.mjs` | starts 14 full runs together, measures chart loading and time shown as offline |
 | `charting/desktop/check.mjs` | breaks the packaged Windows app and checks that it recovers |
 
 ## Benchmarks
@@ -97,7 +100,7 @@ Do not assume any of these:
 - continuing a run or live strategy after a restart
 - reading the aggressor from tick files
 
-Known open work is in Plane, project BTE. As of 2026-12-28 the backlog held: size snapshot storage for sparse tick bursts (BTE-5), keep the dashboard responsive while runs wait (BTE-7), measure decoder stalls in sparse tick replay (BTE-8), reduce scans of inactive working orders (BTE-9).
+Known open work is in Plane, project BTE. As of 2026-12-28 the backlog held: size snapshot storage for sparse tick bursts (BTE-5), measure decoder stalls in sparse tick replay (BTE-8), reduce scans of inactive working orders (BTE-9).
 
 ## Removed or not built
 

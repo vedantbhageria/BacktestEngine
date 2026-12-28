@@ -87,13 +87,21 @@ export class Workspace{
     const fast=Number(parts.fast.value), slow=Number(parts.slow.value), start_date=parts["start-date"].value, end_date=parts["end-date"].value;
     if(start_date&&end_date&&start_date>end_date){this.fail(Error("The start date must be on or before the end date."));return;}
     if(fast>=slow){this.fail(Error("The fast EMA must be shorter than the slow EMA."));return;}
-    const began=performance.now();
-    this.running=true;this.setBusy(true);this.setStatus("Running");
-    if(!this.shown)this.say("Running the strategy");
-    const timer=setInterval(()=>{parts["compute-time"].textContent=number((performance.now()-began)/1000,1)+" s";},100);
+    this.running=true;this.setBusy(true);this.setStatus("Waiting");
+    parts["compute-time"].textContent="";
+    if(!this.shown)this.say("Waiting for other runs to finish");
+    let timer;
+    const onTurn=()=>{
+      if(this.closed)return false;
+      const began=performance.now();
+      this.setStatus("Running");parts.run.textContent="Running";
+      if(!this.shown)this.say("Running the strategy");
+      timer=setInterval(()=>{parts["compute-time"].textContent=number((performance.now()-began)/1000,1)+" s";},100);
+      return true;
+    };
     try{
       const result=await runBacktest({symbol:parts.symbol.value,fast,slow,lots:Math.round(Number(parts.quantity.value)/lot),
-        summary_only:parts.capture.value==="summary",start_date,end_date});
+        summary_only:parts.capture.value==="summary",start_date,end_date},onTurn);
       if(!this.closed)await this.accept(result,parts["chart-symbol"].value);
     }catch(error){this.fail(error);}
     finally{
@@ -107,7 +115,7 @@ export class Workspace{
   showTime(){this.parts["compute-time"].textContent=this.result?.compute_ms?number(this.result.compute_ms)+" ms":"";}
   setBusy(value){
     for(const name of RUN_FIELDS)this.parts[name].disabled=value;
-    this.parts.run.textContent=value?"Running":"Run";
+    this.parts.run.textContent=value?"Waiting":"Run";
     this.setLoading(value);
   }
 

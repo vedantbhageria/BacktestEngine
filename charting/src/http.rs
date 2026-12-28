@@ -112,7 +112,7 @@ mod tests {
     fn describe(request: &Request) -> Reply {
         assert_ne!(request.path, "/crash");
         let body = format!("{} {} {} {:?}", request.method, request.path, request.query, request.header("X-Name")).into_bytes();
-        Reply { status: 200, kind: "text/plain", body }
+        Reply { status: 200, kind: "text/plain", body: if request.path == "/large" { vec![b'a'; 32 << 20] } else { body } }
     }
 
     fn connect(address: SocketAddr) -> BufReader<TcpStream> {
@@ -201,6 +201,18 @@ mod tests {
         let address = start(describe);
         let mut open = (0..MAX_CONNECTIONS).map(|_| connect(address)).collect::<Vec<_>>();
         for connection in &mut open { assert!(ask(connection, "GET / HTTP/1.1\r\n\r\n").is_some()); }
+        // A reader that takes nothing of its reply counts until it leaves.
+        let mut slow = open.pop().unwrap();
+        slow.get_mut().write_all(b"GET /large HTTP/1.1\r\n\r\n").unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+        assert!(is_closed(&mut connect(address)));
+        drop(slow);
+        let began = Instant::now();
+        open.push(loop {
+            let mut connection = connect(address);
+            if ask(&mut connection, "GET / HTTP/1.1\r\n\r\n").is_some() { break connection; }
+            assert!(began.elapsed() < Duration::from_secs(10));
+        });
         assert!(is_closed(&mut connect(address)));
         open.truncate(100);
         let began = Instant::now();

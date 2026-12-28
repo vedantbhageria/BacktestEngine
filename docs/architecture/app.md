@@ -111,7 +111,7 @@ sequenceDiagram
   participant F as SavedRuns
   B->>R: POST /api/backtest, header X-Backtest-Request: run
   R->>R: panel.plan: complete, checked RunPlan, logged (settings)
-  R->>R: RunSlots take: wait for a free place
+  R->>R: RunSlots take: wait in order for a free place, or refuse (queue)
   R->>D: load: open candle files, same minutes for all (data)
   opt not summary only
     R->>C: reserve chart memory before allocating (results)
@@ -128,7 +128,9 @@ sequenceDiagram
   R-->>B: JSON
 ```
 
-The words in brackets are the `Stage` an error there reports. The run works on the thread of the HTTP request, so a request lasts as long as its run. There is no cancel and no progress report.
+The words in brackets are the `Stage` an error there reports. The run works on the thread of the HTTP request, so a request lasts as long as its wait and its run. There is no cancel and no progress report. A run whose page has closed still takes its turn.
+
+At most `MAX_WAITING_RUNS` (64) runs wait for a slot, first come, first served. One more is refused at once with stage `queue`. Waiting runs hold a connection each, and the limit leaves most of the 256 connections for other requests. `wait_ms` is the time spent waiting for a slot and for chart memory; `compute_ms` excludes both.
 
 A run is complete only if every candle was recorded once and the engine counted two events per candle. Otherwise it fails with "Incomplete replay".
 
@@ -185,22 +187,23 @@ An interrupted save has no readable `account.parquet`, so it is counted as unrea
 | `GET /api/run` | `run_id` | run JSON plus `curve`, which is null while charts are in memory |
 | `GET /` and page files | | the 13 files of `WEB` |
 
-Run JSON: `strategy`, `positions`, `symbols`, `fast`, `slow`, `quantity`, `interval_ms`, `first_open_ms`, `last_open_ms`, `total_bars`, `instrument_count`, `slippage_percent`, `summary`, `sandbox`, and `run_id` (null for summary only), `summary_only`, `compute_ms`, `save_error`. `summary`: `initial_equity`, `final_equity`, `cash`, `open_positions`, `realized_pnl`, `fees`, `signals`, `orders`, `rejected_orders`, `risk_rejections`, `fills`.
+Run JSON: `strategy`, `positions`, `symbols`, `fast`, `slow`, `quantity`, `interval_ms`, `first_open_ms`, `last_open_ms`, `total_bars`, `instrument_count`, `slippage_percent`, `summary`, `sandbox`, and `run_id` (null for summary only), `summary_only`, `compute_ms`, `wait_ms`, `save_error`. `summary`: `initial_equity`, `final_equity`, `cash`, `open_positions`, `realized_pnl`, `fees`, `signals`, `orders`, `rejected_orders`, `risk_rejections`, `fills`.
 
 Chart file: columns `time` (opening, ms), `open`, `high`, `low`, `close`, `volume`, `ema_fast`, `ema_slow` (may be null), `signal` (1, -1, 0), `equity`. Schema note `chart` is JSON: `symbol`, `position`, `fills`, `run_id`, `offset`, `total_rows`, and optionally `overview` with `range_start`, `rows`, `first_time`, `last_time`, `equity`, `fill_count`, `recent_fills` (12).
 
 | Status | When |
 |---|---|
 | 400 | any `Failure`: `{"error", "stage"}`; stages settings, data, sandbox, strategy, replay, results, charts |
+| 503 | a `Failure` with stage queue: too many runs wait already |
 | 403 | run request without the header `X-Backtest-Request: run`; other websites cannot send it |
 | 404, 405 | unknown path, wrong method |
 | 500 | a panic in one request; the server goes on |
 
-`http.rs` is a small HTTP/1.1 server: one thread per connection, at most 256, requests up to 16 KiB, no request bodies. Pages may load scripts from this server only. There is no login, so rule 14 in the README matters.
+`http.rs` is a small HTTP/1.1 server: one thread per connection, at most 256, which counts a connection until its last reply is sent or it closes, requests up to 16 KiB, no request bodies. Pages may load scripts from this server only. There is no login, so rule 14 in the README matters.
 
 ## Log lines
 
-`SOURCE | STAGE | MESSAGE` on stderr, for example `run 3 | replay | ...`. A run writes `plan`, `data`, `replay`, `saved` or `not saved`, `results`, or `failed at STAGE`.
+`SOURCE | STAGE | MESSAGE` on stderr, for example `run 3 | replay | ...`. A run writes `plan`, `data`, `replay` (with run time and waiting time), `saved` or `not saved`, `results`, or `failed at STAGE`.
 
 ## Dashboard
 
@@ -235,6 +238,7 @@ stateDiagram-v2
 ```
 
 - Requests time out after 20 s, except a backtest, which has no limit.
+- `runBacktest` in `engine.js` sends four runs at a time (`RUNS_AT_ONCE`) and keeps the rest in the page, shown as Waiting. A browser opens six connections per server, so two stay free for charts and the engine check. Each browser tab counts for itself, but the six connections are shared by all tabs.
 - Pages hold `PAGE_SIZE` 1024 candles. When candles would be narrower than a pixel, neighbours are merged into levels of 2, 4, up to 1024, so a frame costs the same at any zoom. The cache holds about 1.5 million rows.
 - Charts of a run that is no longer in memory cannot be loaded; saved runs then show totals, curve and account only.
 

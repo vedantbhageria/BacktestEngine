@@ -5,12 +5,12 @@ use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
-pub enum Stage { Settings, Data, Sandbox, Strategy, Replay, Results, Charts }
+pub enum Stage { Settings, Queue, Data, Sandbox, Strategy, Replay, Results, Charts }
 
 impl fmt::Display for Stage {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Stage::Settings => "settings", Stage::Data => "data", Stage::Sandbox => "sandbox", Stage::Strategy => "strategy",
+            Stage::Settings => "settings", Stage::Queue => "queue", Stage::Data => "data", Stage::Sandbox => "sandbox", Stage::Strategy => "strategy",
             Stage::Replay => "replay", Stage::Results => "results", Stage::Charts => "charts",
         })
     }

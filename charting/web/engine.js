@@ -2,6 +2,8 @@
 import {decodePage} from "./candles.js";
 
 const HEARTBEAT_MS=3000, RETRY_MS=400, REPLY_MS=20000;
+// A browser opens six connections to the engine. Two stay free for charts and the engine check.
+const RUNS_AT_ONCE=4;
 
 export const engine={state:"connecting",symbols:[],settings:null};
 const listeners=new Set();
@@ -48,7 +50,17 @@ export async function connect(){
   }
 }
 
-export async function runBacktest(request){
+let sent=0;
+const waiting=[];
+/** Runs wait here for a free connection. `onTurn` is called when it is this
+    run's turn, and returns false when the run is no longer wanted. */
+export async function runBacktest(request,onTurn){
+  if(sent<RUNS_AT_ONCE)sent++;
+  else await new Promise(resolve=>waiting.push(resolve)); // takes over the place of a finished run
+  try{return onTurn()?await sendBacktest(request):null;}
+  finally{if(waiting.length)waiting.shift()();else sent--;}
+}
+async function sendBacktest(request){
   const query=new URLSearchParams(Object.entries(request).filter(([,value])=>value!==""&&value!==false));
   const response=await call("/api/backtest?"+query,{method:"POST",headers:{"X-Backtest-Request":"run"},timeout:0});
   return response.json();

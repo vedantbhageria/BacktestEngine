@@ -102,13 +102,13 @@ setting the run used, including its defaults.
 ```text
 run 1 | plan | {"symbol":"BTCUSDT", ... "spread_percent":0.1, ...}
 run 1 | data | 1 instruments, 131040 bars, 0.6 ms
-run 1 | replay | 2358 signals, 2348 orders, 0 rejected (0 by risk limits), 2348 fills, final equity 85074.11, 60.4 ms
+run 1 | replay | 2358 signals, 2348 orders, 0 rejected (0 by risk limits), 2348 fills, final equity 85074.11, 60.4 ms after waiting 0.0 ms
 run 1 | results | 1 stored, 3.3 of 1024 MiB used, 0 evicted
 run 2 | failed at data | Unknown instrument
 ```
 
 The dashboard shows the same stage beside an error. The stages are settings,
-data, sandbox, strategy, replay, results and charts.
+queue, data, sandbox, strategy, replay, results and charts.
 
 ## Strategy runs
 
@@ -125,7 +125,11 @@ start fresh at the first selected candle.
 but keeps no history, so it uses none of the chart memory and is not saved.
 
 Run time covers loading, the strategy and collecting results. It excludes
-drawing and chart requests.
+waiting, drawing and chart requests.
+
+The dashboard sends four runs at a time. The others show Waiting and start in
+order as earlier ones finish. Closing a waiting workspace cancels its run. The
+engine lets 64 runs wait and refuses more with a message.
 
 ### When orders fill
 
