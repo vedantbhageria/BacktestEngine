@@ -1,6 +1,7 @@
 //! Indicator selection and eager per-instrument execution. The plan records
 //! strategy dependencies independently of the current evaluation policy.
 
+use crate::derived::{BandLine, CompareOp, CustomDefinition, DerivedKernels, MathOp, Operand, PriceField};
 use crate::history::{Bar, BarHistory, HistoryColumns as Columns};
 use crate::indicators::{Atr, BollingerBands, Rsi, Sma, rate_of_change, weighted_sum};
 use crate::rolling::{ExtremeKind, RollingBarVwap, RollingBollingerBands, RollingExtreme, SharedRollingWindow,
@@ -11,7 +12,9 @@ use std::sync::Arc;
 
 pub type IndicatorId = usize;
 
-#[derive(Debug, Clone)]
+/// Indicators read closing prices or whole candles, except where they name
+/// other indicators. Those must come earlier in the request list.
+#[derive(Debug, Clone, PartialEq)]
 pub enum IndicatorSpec {
     Sma(NonZeroUsize),
     Ema(NonZeroUsize),
@@ -25,16 +28,32 @@ pub enum IndicatorSpec {
     BarVwap(NonZeroUsize),
     WeightedSum(Arc<[f64]>),
     CrossAbove { left: IndicatorId, right: IndicatorId },
+    /// A price or volume, for use as an input.
+    Price(PriceField),
+    /// One line of a Bollinger Bands indicator, for use as an input.
+    Band { input: IndicatorId, line: BandLine },
+    /// A single-series indicator reading `input` instead of the closing price.
+    /// The highest high and lowest low become the highest and lowest input.
+    Nested { input: IndicatorId, indicator: Box<IndicatorSpec> },
+    /// Unavailable when the result is not finite, such as a division by zero.
+    Math { op: MathOp, left: Operand, right: Operand },
+    Compare { op: CompareOp, left: Operand, right: Operand },
+    Custom { inputs: Vec<IndicatorId>, definition: CustomDefinition },
 }
 
 impl IndicatorSpec {
+    /// Read another indicator: `Ema(9).on(rsi)` is an EMA of that RSI.
+    pub fn on(self, input: IndicatorId) -> Self { Self::Nested { input, indicator: Box::new(self) } }
+
     pub fn input_columns(&self) -> Columns {
         match self {
             Self::Atr(_) => Columns::HIGH | Columns::LOW | Columns::CLOSE,
             Self::BarVwap(_) => Columns::HIGH | Columns::LOW | Columns::CLOSE | Columns::VOLUME,
             Self::HighestHigh(_) => Columns::HIGH,
             Self::LowestLow(_) => Columns::LOW,
-            Self::CrossAbove { .. } => Columns::NONE,
+            Self::Price(field) => field.column(),
+            Self::Custom { definition, .. } => definition.columns(),
+            Self::CrossAbove { .. } | Self::Band { .. } | Self::Nested { .. } | Self::Math { .. } | Self::Compare { .. } => Columns::NONE,
             _ => Columns::CLOSE,
         }
     }
@@ -46,12 +65,69 @@ impl IndicatorSpec {
             Self::HighestHigh(period) | Self::LowestLow(period) | Self::BarVwap(period) |
             Self::BollingerBands { period, .. } => Some(period.get()),
             Self::WeightedSum(weights) => Some(weights.len()),
-            Self::CrossAbove { .. } => Some(1),
+            Self::Custom { definition, .. } => Some(definition.history()),
+            // These keep their own state instead of reading the price history.
+            Self::CrossAbove { .. } | Self::Price(_) | Self::Band { .. } | Self::Nested { .. } | Self::Math { .. } | Self::Compare { .. } => Some(1),
         }
     }
 
     fn is_scalar(&self) -> bool {
-        !matches!(self, Self::BollingerBands { .. } | Self::CrossAbove { .. })
+        match self {
+            Self::BollingerBands { .. } | Self::CrossAbove { .. } | Self::Compare { .. } => false,
+            Self::Nested { indicator, .. } => indicator.is_scalar(),
+            _ => true,
+        }
+    }
+
+    fn is_bands(&self) -> bool {
+        match self {
+            Self::BollingerBands { .. } => true,
+            Self::Nested { indicator, .. } => indicator.is_bands(),
+            _ => false,
+        }
+    }
+
+    /// Whether it needs only one series of values, and so can be nested.
+    fn reads_one_series(&self) -> bool {
+        matches!(self, Self::Sma(_) | Self::Ema(_) | Self::Rsi(_) | Self::WeightedMovingAverage(_) | Self::HighestHigh(_) |
+            Self::LowestLow(_) | Self::RateOfChange(_) | Self::BollingerBands { .. } | Self::WeightedSum(_))
+    }
+
+    /// Visit the IDs of the indicators it reads.
+    fn for_each_input(&mut self, mut visit: impl FnMut(&mut IndicatorId)) {
+        match self {
+            Self::CrossAbove { left, right } => { visit(left); visit(right); }
+            Self::Band { input, .. } | Self::Nested { input, .. } => visit(input),
+            Self::Math { left, right, .. } | Self::Compare { left, right, .. } => {
+                for operand in [left, right] {
+                    if let Operand::Indicator(id) = operand { visit(id); }
+                }
+            }
+            Self::Custom { inputs, .. } => inputs.iter_mut().for_each(visit),
+            _ => {}
+        }
+    }
+
+    /// Checks everything except the inputs.
+    fn check(&self, id: IndicatorId) -> Result<(), PlanError> {
+        match self {
+            Self::BollingerBands { deviations, .. } if !deviations.is_finite() || *deviations < 0.0 => return Err(PlanError::InvalidDeviation(id)),
+            Self::WeightedSum(weights) if weights.is_empty() || weights.iter().any(|weight| !weight.is_finite()) => {
+                return Err(PlanError::InvalidWeights(id));
+            }
+            Self::Math { left, right, .. } | Self::Compare { left, right, .. } => {
+                if [left, right].into_iter().any(|operand| matches!(operand, Operand::Constant(value) if !value.is_finite())) {
+                    return Err(PlanError::InvalidConstant(id));
+                }
+            }
+            Self::Nested { indicator, .. } => {
+                if !indicator.reads_one_series() { return Err(PlanError::InvalidNesting(id)); }
+                indicator.check(id)?;
+            }
+            _ => {}
+        }
+        self.history_capacity().filter(|&length| length > 0 && length.checked_mul(2).is_some())
+            .map(|_| ()).ok_or(PlanError::InvalidLookback(id))
     }
 }
 
@@ -89,6 +165,8 @@ pub enum PlanError {
     InvalidDeviation(IndicatorId),
     InvalidWeights(IndicatorId),
     InvalidDependency(IndicatorId),
+    InvalidNesting(IndicatorId),
+    InvalidConstant(IndicatorId),
 }
 
 impl std::fmt::Display for PlanError {
@@ -97,15 +175,32 @@ impl std::fmt::Display for PlanError {
             Self::InvalidLookback(id) => write!(f, "Indicator {id} has an invalid history length"),
             Self::InvalidDeviation(id) => write!(f, "Indicator {id} has an invalid Bollinger deviation"),
             Self::InvalidWeights(id) => write!(f, "Indicator {id} has empty or non-finite weights"),
-            Self::InvalidDependency(id) => write!(f, "Indicator {id} must depend on earlier scalar indicators"),
+            Self::InvalidDependency(id) => write!(f, "Indicator {id} must read earlier indicators with a suitable value"),
+            Self::InvalidNesting(id) => write!(f, "Indicator {id} nests one that cannot read another indicator"),
+            Self::InvalidConstant(id) => write!(f, "Indicator {id} has a non-finite constant"),
         }
     }
 }
 
 impl std::error::Error for PlanError {}
 
+/// Collects strategy indicators and returns the ID of each, to read its value
+/// or to use it as an input of a later one.
+#[derive(Debug, Clone, Default)]
+pub struct IndicatorPlanBuilder { requests: Vec<IndicatorRequest> }
+
+impl IndicatorPlanBuilder {
+    pub fn add(&mut self, spec: IndicatorSpec) -> IndicatorId {
+        self.requests.push(IndicatorRequest { spec, usage: IndicatorUsage::Strategy });
+        self.requests.len() - 1
+    }
+
+    pub fn build(self) -> Result<IndicatorPlan, PlanError> { IndicatorPlan::new(self.requests) }
+}
+
 /// Stable indicator IDs are their positions in the request list. All requested
 /// indicators, including optional ones, are currently evaluated eagerly.
+/// Identical requests are calculated once, and each ID receives the value.
 #[derive(Debug, Clone)]
 pub struct IndicatorPlan {
     requests: Vec<IndicatorRequest>,
@@ -113,57 +208,60 @@ pub struct IndicatorPlan {
     history_capacity: NonZeroUsize,
     fused_windows: Vec<FusedWindowPlan>,
     fused_requests: Vec<bool>,
+    /// What to calculate, with inputs pointing at the first identical request.
+    specs: Vec<IndicatorSpec>,
+    /// Requests that receive the value of an earlier, identical one.
+    copies: Vec<(IndicatorId, IndicatorId)>,
 }
 
 impl IndicatorPlan {
     pub fn new(mut requests: Vec<IndicatorRequest>) -> Result<Self, PlanError> {
         let mut columns = Columns::NONE;
         let mut history_capacity = 1;
+        let mut specs: Vec<IndicatorSpec> = Vec::with_capacity(requests.len());
+        // The first identical request of each request, or itself.
+        let mut first: Vec<IndicatorId> = Vec::with_capacity(requests.len());
         for (id, request) in requests.iter().enumerate() {
-            let length = request.spec.history_capacity().ok_or(PlanError::InvalidLookback(id))?;
-            match &request.spec {
-                IndicatorSpec::BollingerBands { deviations, .. } if !deviations.is_finite() || *deviations < 0.0 => {
-                    return Err(PlanError::InvalidDeviation(id));
-                }
-                IndicatorSpec::WeightedSum(weights) if weights.is_empty() || weights.iter().any(|weight| !weight.is_finite()) => {
-                    return Err(PlanError::InvalidWeights(id));
-                }
-                IndicatorSpec::CrossAbove { left, right } => {
-                    if *left >= id || *right >= id || !requests[*left].spec.is_scalar() || !requests[*right].spec.is_scalar() {
-                        return Err(PlanError::InvalidDependency(id));
-                    }
-                }
-                _ => {}
-            }
-            if length.checked_mul(2).is_none() { return Err(PlanError::InvalidLookback(id)); }
-            history_capacity = history_capacity.max(length);
-            columns = columns | request.spec.input_columns();
+            request.spec.check(id)?;
+            let mut spec = request.spec.clone();
+            let needs_bands = matches!(spec, IndicatorSpec::Band { .. });
+            let mut valid = true;
+            spec.for_each_input(|input| {
+                valid &= *input < id && if needs_bands { specs[*input].is_bands() } else { specs[*input].is_scalar() };
+                if valid { *input = first[*input]; }
+            });
+            if !valid { return Err(PlanError::InvalidDependency(id)); }
+            history_capacity = history_capacity.max(spec.history_capacity().ok_or(PlanError::InvalidLookback(id))?);
+            columns = columns | spec.input_columns();
+            first.push(specs.iter().position(|earlier| *earlier == spec).unwrap_or(id));
+            specs.push(spec);
         }
 
-        // A strategy-required crossover also requires its inputs. The current
-        // eager policy computes both roles, but this dependency is explicit for
-        // future lazy/display-driven evaluation.
+        // An indicator the strategy requires also requires its inputs. The
+        // current eager policy computes both roles, but this dependency is
+        // explicit for future lazy/display-driven evaluation.
         for id in (0..requests.len()).rev() {
             if requests[id].usage == IndicatorUsage::Strategy {
-                if let IndicatorSpec::CrossAbove { left, right } = requests[id].spec {
-                    requests[left].usage = IndicatorUsage::Strategy;
-                    requests[right].usage = IndicatorUsage::Strategy;
-                }
+                requests[first[id]].usage = IndicatorUsage::Strategy;
+                requests[id].spec.clone().for_each_input(|input| requests[*input].usage = IndicatorUsage::Strategy);
             }
         }
-        let (fused_windows, fused_requests) = compile_windows(&requests);
+        let copies: Vec<_> = first.iter().enumerate().filter(|&(id, &source)| id != source).map(|(id, &source)| (id, source)).collect();
+        let (fused_windows, fused_requests) = compile_windows(&specs, &first);
         for window in &fused_windows {
             let length = window.period.get().checked_add(1).filter(|length| length.checked_mul(2).is_some())
                 .ok_or(PlanError::InvalidLookback(window.first))?;
             history_capacity = history_capacity.max(length);
         }
         Ok(Self { requests, columns, history_capacity: NonZeroUsize::new(history_capacity).unwrap(),
-                  fused_windows, fused_requests })
+                  fused_windows, fused_requests, specs, copies })
     }
 
     pub fn requests(&self) -> &[IndicatorRequest] { &self.requests }
     pub fn input_columns(&self) -> Columns { self.columns }
     pub fn history_capacity(&self) -> NonZeroUsize { self.history_capacity }
+    /// Requests that reuse the value of an earlier, identical one.
+    pub fn reused_indicator_count(&self) -> usize { self.copies.len() }
     pub fn fused_window_count(&self) -> usize { self.fused_windows.len() }
     pub fn fused_indicator_count(&self) -> usize { self.fused_requests.iter().filter(|&&fused| fused).count() }
 
@@ -171,14 +269,18 @@ impl IndicatorPlan {
     /// sharing this plan can reuse the same configurations and input projection.
     pub fn instantiate(&self) -> InstrumentIndicators {
         let count = self.requests.len();
-        let (price_kernels, kernels, crossings) = KernelGroups::from_requests(&self.requests, &self.fused_requests);
+        let mut skip = self.fused_requests.clone();
+        for &(id, _) in &self.copies { skip[id] = true; }
+        let (price_kernels, kernels, derived, crossings) = KernelGroups::from_specs(&self.specs, &skip);
         let crossing = (!crossings.is_empty()).then(|| Box::new(CrossingState { dependencies: crossings, previous: vec![IndicatorValue::Unavailable; count] }));
         InstrumentIndicators {
             history: BarHistory::with_columns(self.history_capacity, self.columns),
             price_kernels,
             kernels,
             fused_windows: self.fused_windows.iter().map(FusedWindowKernel::new).collect(),
+            derived: (!derived.is_empty()).then(|| Box::new(derived)),
             crossing,
+            copies: self.copies.clone().into(),
             current: vec![IndicatorValue::Unavailable; count],
         }
     }
@@ -218,15 +320,16 @@ fn window_candidate(spec: &IndicatorSpec) -> Option<(NonZeroUsize, WindowOutput)
     })
 }
 
-fn compile_windows(requests: &[IndicatorRequest]) -> (Vec<FusedWindowPlan>, Vec<bool>) {
+fn compile_windows(specs: &[IndicatorSpec], first: &[IndicatorId]) -> (Vec<FusedWindowPlan>, Vec<bool>) {
     let mut by_period: BTreeMap<NonZeroUsize, Vec<(IndicatorId, WindowOutput)>> = BTreeMap::new();
-    for (id, request) in requests.iter().enumerate() {
-        if let Some((period, output)) = window_candidate(&request.spec) {
+    for (id, spec) in specs.iter().enumerate() {
+        if first[id] != id { continue; }
+        if let Some((period, output)) = window_candidate(spec) {
             by_period.entry(period).or_default().push((id, output));
         }
     }
     let mut windows = Vec::new();
-    let mut fused = vec![false; requests.len()];
+    let mut fused = vec![false; specs.len()];
     for (period, outputs) in by_period {
         // Keep isolated indicator kernels simple. A shared period with multiple
         // selected outputs can reuse a single outgoing bar and rolling state.
@@ -344,15 +447,16 @@ struct KernelGroups {
     bands: Vec<Indexed<RollingBollingerBands>>,
     vwap: Vec<Indexed<RollingBarVwap>>,
     weighted: Vec<Indexed<Arc<[f64]>>>,
+    derived: DerivedKernels,
     crossings: Vec<Crossing>,
 }
 
 impl KernelGroups {
-    fn from_requests(requests: &[IndicatorRequest], fused: &[bool]) -> (PriceKernels, Vec<KernelGroup>, Vec<Crossing>) {
+    fn from_specs(specs: &[IndicatorSpec], skip: &[bool]) -> (PriceKernels, Vec<KernelGroup>, DerivedKernels, Vec<Crossing>) {
         let mut groups = Self::default();
-        for (id, request) in requests.iter().enumerate() {
-            if fused[id] { continue; }
-            match &request.spec {
+        for (id, spec) in specs.iter().enumerate() {
+            if skip[id] { continue; }
+            match spec {
                 IndicatorSpec::Sma(n) => groups.price.sma.push((id, Sma::new(*n))),
                 IndicatorSpec::Ema(n) => groups.price.ema.push((id, EmaState { alpha: 2.0 / (n.get() as f64 + 1.0), value: 0.0 })),
                 IndicatorSpec::Rsi(n) => groups.price.rsi.push((id, Rsi::new(*n))),
@@ -368,11 +472,14 @@ impl KernelGroups {
                 }
                 IndicatorSpec::WeightedSum(weights) => groups.weighted.push((id, weights.clone())),
                 IndicatorSpec::CrossAbove { left, right } => groups.crossings.push((id, *left, *right)),
+                IndicatorSpec::Price(_) | IndicatorSpec::Band { .. } | IndicatorSpec::Nested { .. } | IndicatorSpec::Math { .. } |
+                IndicatorSpec::Compare { .. } | IndicatorSpec::Custom { .. } => groups.derived.push(id, spec),
             }
         }
         let mut active = Vec::new();
-        // Only nonempty groups are dispatched during replay. Scalar indicators
-        // are independent and crossovers are evaluated after their inputs.
+        // Only nonempty groups are dispatched during replay. These read prices
+        // only, so their order is free. Derived indicators and then crossovers
+        // are evaluated after them.
         macro_rules! add_group {
             ($field:ident, $variant:ident) => {
                 if !groups.$field.is_empty() { active.push(KernelGroup::$variant(groups.$field)); }
@@ -385,7 +492,7 @@ impl KernelGroups {
         add_group!(bands, Bands);
         add_group!(vwap, Vwap);
         add_group!(weighted, Weighted);
-        (groups.price, active, groups.crossings)
+        (groups.price, active, groups.derived, groups.crossings)
     }
 }
 
@@ -417,7 +524,9 @@ pub struct InstrumentIndicators {
     price_kernels: PriceKernels,
     kernels: Vec<KernelGroup>,
     fused_windows: Vec<FusedWindowKernel>,
+    derived: Option<Box<DerivedKernels>>,
     crossing: Option<Box<CrossingState>>,
+    copies: Box<[(IndicatorId, IndicatorId)]>,
     /// Used by `update` only. The event producer brings its own buffers.
     current: Vec<IndicatorValue>,
 }
@@ -446,7 +555,9 @@ impl InstrumentIndicators {
         self.price_kernels.update(bar.close, output);
         for group in &mut self.kernels { group.update(&bar, &self.history, output); }
         for window in &mut self.fused_windows { window.update(&bar, &self.history, output); }
+        if let Some(derived) = &mut self.derived { derived.update(&bar, &self.history, output); }
         if let Some(crossing) = &mut self.crossing { crossing.update(output); }
+        for &(id, source) in &self.copies { output[id] = output[source]; }
     }
 }
 
