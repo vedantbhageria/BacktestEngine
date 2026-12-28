@@ -10,7 +10,7 @@ flowchart LR
     UI["Dashboard<br/>web/"] <-->|local HTTP| Server["server.rs"]
     Server --> Runs["Run manager<br/>run_manager.rs"]
     Panel --> Runs
-    Runs --> Data["Data manager<br/>data_manager.rs, candles.rs"]
+    Runs --> Data["Data manager<br/>data_manager.rs"]
     Runs --> Strategies["Strategy manager<br/>strategy_manager.rs"]
     Strategies --> Replay["Replay<br/>replay.rs"]
     Sandbox["Sandbox builder<br/>sandbox_builder.rs"] --> Replay

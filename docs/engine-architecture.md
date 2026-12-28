@@ -1,5 +1,7 @@
 # Backtest and live-testing engine
 
+For a detailed map with diagrams of every part, see [architecture/README.md](architecture/README.md).
+
 The core is a Rust library. Each independent strategy instance owns its consumer-side market state, strategy variables, order book and simulated execution state. Historical replay and live testing use the same market event, strategy and execution-report interfaces.
 
 ## The standalone app
@@ -148,7 +150,7 @@ Sandbox Settings is a typed Rust configuration with Execution Conditions (simula
 | Component | Status |
 |---|---|
 | Parquet page and timestamp-block layouts | Benchmarked |
-| Chronological scheduling and hidden index cache | Benchmarked; tick replay uses the cache |
+| Chronological scheduling and hidden index cache | Benchmarked in the scheduler benchmark only; `tick_replay` merges with a heap |
 | Ring buffers and compiled indicator functions | Implemented |
 | Zero-copy snapshot handoff | Implemented |
 | Per-market SoA entities and central consumer | Implemented |
