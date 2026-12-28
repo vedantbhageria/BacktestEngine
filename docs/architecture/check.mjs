@@ -14,7 +14,8 @@ const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer
 const SOURCE=/\.(rs|toml|js|mjs|cjs|html|css|ps1|py|c|json)$/, NOT_SOURCE=/(^docs\/architecture\/|arrow\.js$|\.build\/|^benchmarks\/.*\.json$|^charting\/benchmarks\/.*\.json$)/;
 const tracked=git('ls-files','--cached','--others','--exclude-standard'), sources=tracked.filter(file=>SOURCE.test(file)&&!NOT_SOURCE.test(file)&&existsSync(path.join(root,file)));
 const words=new Set(sources.flatMap(file=>readFileSync(path.join(root,file),'utf8').match(/[A-Za-z_][A-Za-z0-9_]*/g)??[]));
-const names=new Set(tracked.map(file=>path.basename(file)));
+// AGENTS.md is not in git, so other checkouts do not have it.
+const names=new Set(['AGENTS.md',...tracked.map(file=>path.basename(file))]);
 // snake_case or CamelCase: these can only be names from the code.
 const NAME=/\b(?:[a-z0-9]+(?:_[a-z0-9]+)+|[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+)\b/g;
 const FILE=/[\w./-]*\w\.(?:rs|js|mjs|cjs|ps1|py|toml|html|md|c)\b/g;
@@ -23,7 +24,7 @@ const OTHER=new Set(['AmiBroker','NautilusTrader','JavaScript','BinaryHeap','Has
 
 const problems=[], diagrams=[];
 for(const doc of readdirSync(here).filter(name=>name.endsWith('.md'))){
-  const text=readFileSync(path.join(here,doc),'utf8');
+  const text=readFileSync(path.join(here,doc),'utf8').replaceAll('\r\n','\n');
   const say=(at,message)=>problems.push(`${doc}:${text.slice(0,at).split('\n').length} ${message}`);
   for(const link of text.matchAll(/\]\((?!https?:)([^)#]+)/g))
     if(!existsSync(path.join(here,link[1])))say(link.index,'broken link '+link[1]);
